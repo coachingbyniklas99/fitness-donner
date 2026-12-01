@@ -159,7 +159,7 @@
       <a class="btn btn-ghost" href="#preise">Alle Preise ansehen &darr;</a>
     </div>
     <div class="pz-proof">
-      <span><span class="pz-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> <b>5,0</b> &middot; 80 Google-Bewertungen</span>
+      <span><span class="pz-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> <b data-g-rating>5,0</b> &middot; <span data-g-count>95</span> Google-Bewertungen</span>
       <span><b>Keine</b> Vertragsbindung</span>
       <span>Apple Pay &middot; Karte &middot; Lastschrift</span>
     </div>
@@ -255,7 +255,7 @@
     <div class="eyebrow">Stimmen</div>
     <h2>Das sagen die, die schon da waren.</h2>
     <div class="pz-quotes">
-      <div class="pz-score"><div class="pz-score-n">5,0</div><span class="pz-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><small>80 Bewertungen auf Google</small></div>
+      <div class="pz-score"><div class="pz-score-n" data-g-rating>5,0</div><span class="pz-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><small><span data-g-count>95</span> Bewertungen auf Google</small></div>
       <div class="pz-quote"><p>&bdquo;Ich (kompletter Neuling und Anti-Sportler der Nation) habe mich von der ersten Sekunde an ernst genommen und gut aufgehoben gef&uuml;hlt.&ldquo;</p><small>Sandra K. &middot; Google</small></div>
       <div class="pz-quote"><p>&bdquo;Man f&uuml;hlt sich einfach gut aufgehoben bei Niklas. Er verk&ouml;rpert Spa&szlig; und die dazu notwendige Ernsthaftigkeit, super Typ!&ldquo;</p><small>Silas K. &middot; Google</small></div>
     </div>
@@ -575,5 +575,20 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
+<script>
+/* Google-Bewertungen: Zahl und Schnitt live aus dem Buchungssystem (das fragt alle paar Stunden bei Google nach).
+   Klappt das nicht, bleiben die Werte stehen, die hier im HTML stehen. */
+(function(){
+  var c = document.querySelectorAll('[data-g-count]'), r = document.querySelectorAll('[data-g-rating]');
+  if (!c.length && !r.length) return;
+  fetch('https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.dev/api/bewertungen')
+    .then(function(x){ return x.ok ? x.json() : null; })
+    .then(function(d){
+      if (!d || !d.count) return;
+      Array.prototype.forEach.call(c, function(e){ e.textContent = d.count; });
+      if (d.rating) Array.prototype.forEach.call(r, function(e){ e.textContent = Number(d.rating).toFixed(1).replace('.', ','); });
+    }).catch(function(){});
+})();
+</script>
 </body>
 </html>
