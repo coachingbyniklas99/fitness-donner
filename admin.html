@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="FD Verwaltung">
 <meta name="theme-color" content="#15171C">
 <link rel="stylesheet" href="style.css?v=48">
-<link rel="stylesheet" href="admin.css?v=23">
+<link rel="stylesheet" href="admin.css?v=24">
 </head>
 <body class="ad-body">
 
@@ -103,16 +103,16 @@
     <!-- MEHR -->
     <section class="ad-panel" data-panel="mehr" hidden>
       <div class="mh-group">
-      <h3 style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 2px 8px">Geld &amp; Karten</h3>
-        <button type="button" class="mh-row" data-go="karten"><span class="mh-ico">&#127915;</span><span class="mh-txt"><b>Karten &amp; Gutscheine</b><small>Alle Codes suchen, Einheiten korrigieren, Wertgutschein ausstellen. Die Karten eines Kunden stehen auch in seinem Profil.</small></span><span class="hd-chev">&rsaquo;</span></button>
+      <h3 class="mh-h">Geld</h3>
         <button type="button" class="mh-row" data-go="rechnungen"><span class="mh-ico">&euro;</span><span class="mh-txt"><b>Rechnungen</b><small id="mhRechSub">Offen und bezahlt, als bezahlt markieren</small></span><span class="hd-chev">&rsaquo;</span></button>
-        <button type="button" class="mh-row" data-go="reserviert"><span class="mh-ico">&#9203;</span><span class="mh-txt"><b>Offene Zahlungen</b><small>Termine, bei denen gerade jemand bezahlt</small></span><span class="hd-chev">&rsaquo;</span></button>
+        <button type="button" class="mh-row" data-go="reserviert"><span class="mh-ico">&#9203;</span><span class="mh-txt"><b>Offene Zahlungen</b><small id="mhResSub">Termine, bei denen gerade jemand bezahlt</small></span><span class="hd-chev">&rsaquo;</span></button>
+        <button type="button" class="mh-row" data-go="karten"><span class="mh-ico">&#127915;</span><span class="mh-txt"><b>Karten &amp; Gutscheine</b><small>Alle Codes suchen, Einheiten korrigieren, Wertgutschein ausstellen</small></span><span class="hd-chev">&rsaquo;</span></button>
       </div>
       <div class="mh-group">
-      <h3 style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 2px 8px">Einstellungen</h3>
-        <button type="button" class="mh-row" data-go="preise"><span class="mh-ico">&euro;</span><span class="mh-txt"><b>Preise &amp; Fristen</b><small>Personal Training, Karten, Vorlauf</small></span><span class="hd-chev">&rsaquo;</span></button>
-        <button type="button" class="mh-row" data-go="vorlage"><span class="mh-ico">&#128196;</span><span class="mh-txt"><b>Rechnungsvorlage &amp; Mailtexte</b><small>Rechnungstext, Zahlungsfrist, Mail an neue Kartenkunden</small></span><span class="hd-chev">&rsaquo;</span></button>
-        <button type="button" class="mh-row" data-go="erinnerung"><span class="mh-ico">&#9993;</span><span class="mh-txt"><b>Automatische Erinnerung</b><small>Mail an Kunden, die lange nicht da waren</small></span><span class="hd-chev">&rsaquo;</span></button>
+      <h3 class="mh-h">Einstellungen</h3>
+        <button type="button" class="mh-row" data-go="preise"><span class="mh-ico">&euro;</span><span class="mh-txt"><b>Preise &amp; Buchungsregeln</b><small>Personal Training, Probetraining, Karten, Vorlauf. Kurspreise stehen bei den Kursen.</small></span><span class="hd-chev">&rsaquo;</span></button>
+        <button type="button" class="mh-row" data-go="vorlage"><span class="mh-ico">&#128196;</span><span class="mh-txt"><b>Rechnungen &amp; E-Mails</b><small>Rechnungstext, Zahlungsfrist, Mail an neue Kartenkunden</small></span><span class="hd-chev">&rsaquo;</span></button>
+        <button type="button" class="mh-row" data-go="erinnerung"><span class="mh-ico">&#9993;</span><span class="mh-txt"><b>Erinnerungs-Mail</b><small>Meldet sich automatisch bei Kunden, die lange nicht da waren</small></span><span class="hd-chev">&rsaquo;</span></button>
         <button type="button" class="mh-row" data-go="mitteilungen"><span class="mh-ico">&#128276;</span><span class="mh-txt"><b>Mitteilungen aufs Handy</b><small id="mhPushSub">Meldung bei neuer Buchung</small></span><span class="hd-chev">&rsaquo;</span></button>
       </div>
       <div class="mh-group">
@@ -208,7 +208,7 @@
 
     <!-- Unterseite: Preise -->
     <section class="ad-panel" data-panel="preise" hidden>
-      <p class="ad-hint">Gilt sofort f&uuml;r alle neuen Buchungen. Schon verkaufte Karten und Gutscheine bleiben, wie sie sind. Preise und Regeln f&uuml;r Kurse stellst du unter &bdquo;Kurse&ldquo; ein.</p>
+      <p class="ad-hint">Gilt sofort f&uuml;r alle neuen Buchungen. Schon verkaufte Karten und Gutscheine bleiben, wie sie sind. Preise und Regeln f&uuml;r Kurse stellst du bei den Kursen ein. <button type="button" class="ad-linkbtn" data-go="kurse">Zu den Kursen</button></p>
       <form id="settingsForm">
         <div class="ad-field">
           <label for="pTraining">Personal Training, pro Einheit</label>
@@ -358,8 +358,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
 
   /* ---------- Bereiche und Unterseiten ---------- */
   var TITLES = { heute: 'Heute', termine: 'Termine', kunden: 'Kunden', kurse: 'Kurse', mehr: 'Mehr',
-    blockieren: 'Zeit blockieren', reserviert: 'In Zahlung', karten: 'Karten & Gutscheine', preise: 'Preise', vorlage: 'Rechnung & Mails', rechnungen: 'Rechnungen',
-    erinnerung: 'Erinnerung', mitteilungen: 'Mitteilungen' };
+    blockieren: 'Zeit blockieren', reserviert: 'Offene Zahlungen', karten: 'Karten & Gutscheine', preise: 'Preise & Buchungsregeln', vorlage: 'Rechnungen & E-Mails', rechnungen: 'Rechnungen',
+    erinnerung: 'Erinnerungs-Mail', mitteilungen: 'Mitteilungen' };
   var PARENT = { blockieren: 'termine', reserviert: 'termine', karten: 'mehr', vorlage: 'mehr', rechnungen: 'mehr', preise: 'mehr', erinnerung: 'mehr', mitteilungen: 'mehr' };
   var current = 'heute', backTo = '';
 
@@ -702,6 +702,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   function renderReserved() {
     var list = state.data.bookings.filter(function (b) { return b.status === 'pending'; });
     var hint = el('reservedHint');
+    var rs = el('mhResSub'); if (rs) rs.textContent = list.length ? (list.length === 1 ? '1 Termin wartet auf Zahlung' : list.length + ' Termine warten auf Zahlung') : 'Gerade zahlt niemand';
     if (list.length) {
       hint.innerHTML = (list.length === 1 ? '1 Termin ist' : list.length + ' Termine sind')
         + ' gerade w&auml;hrend der Zahlung reserviert. <button type="button" class="ad-linkbtn" id="toReserved">Ansehen &amp; freigeben</button>';
