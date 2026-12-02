@@ -538,3 +538,5 @@ details.pf-d>.pf-in{padding:0 14px 14px}
 .ak-pr .ad-eur input:focus{outline:0}
 .ak-bar .ad-undo{background:var(--panel);min-width:96px;border-radius:12px}
 .ak-bar .btn{border-radius:12px}
+
+.mh-h{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 2px 8px}
