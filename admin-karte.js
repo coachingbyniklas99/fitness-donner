@@ -117,7 +117,7 @@
   /* ---------- Neue Karte ausstellen ---------- */
   function ausstellen(v, fertig) {
     v = v || {};
-    var F = { person: v.person || '', person_name: v.person_name || '', name: v.name || '', email: v.email || '', card: '', zahlart: '', faellig: '', gueltig: '', preis: '', mail: true, zustimmung: false, besch: '', hinweis: '', zhd: '', notiz: '', opt: null };
+    var F = { person: v.person || '', person_name: v.person_name || '', name: v.name || '', email: v.email || '', card: '', zahlart: '', faellig: '', gueltig: '', preis: '', mail: true, zustimmung: false, besch: '', hinweis: '', zhd: '', notiz: '', opt: null, probe: true };
     var o = fenster('Neue Karte ausstellen', '<div class="ad-empty">L&auml;dt &hellip;</div>');
     var busy = false;
 
@@ -138,16 +138,22 @@
       var unit = F.preis !== '' && !isNaN(Number(F.preis)) ? Math.round(Number(F.preis) * 100) : k.unitCents;
       return unit * k.sessions;
     }
+    function abzug() {
+      var p = F.opt && F.opt.probe_gutschrift; if (!p || F.probe === false) return 0;
+      return Math.min(p.cents, summe());
+    }
     function schritte() {
       var d = F.opt, k = d.karten[F.card] || {}, mandatFehlt = F.zahlart === 'lastschrift' && !d.mandat, sm = summe();
       if (F.zahlart === 'offen') {
         return ['Karte mit Code wird angelegt (' + esc(k.label || '') + ', gültig bis ' + esc(fd(F.gueltig)) + ', Wert ' + eur(sm) + ').',
           'Status: <b>nicht bezahlt</b>. Es wird keine Rechnung erstellt und <b>keine Mail</b> verschickt.',
+          (abzug() > 0 ? 'Probetraining-Gutschrift (&minus;' + eur(abzug()) + ') wird abgezogen &ndash; schreibe die Rechnung sp&auml;ter &uuml;ber <b>' + eur(sm - abzug()) + '</b>.' : ''),
           'Danach trägst du die Termine ein &ndash; alle auf einmal, der Kunde bekommt <b>eine</b> Mail mit allen Terminen und dem Hinweis auf die fehlenden Rechnungsangaben.',
-          'Sobald du die Rechnung geschrieben hast, trägst du die Nummer ein und markierst die Karte als bezahlt.'];
+          'Sobald du die Rechnung geschrieben hast, trägst du die Nummer ein und markierst die Karte als bezahlt.'].filter(Boolean);
       }
       var l = ['Karte mit Code wird angelegt (' + esc(k.label || '') + ', gültig bis ' + esc(fd(F.gueltig)) + ').',
-        F.zahlart === 'bar' ? 'Rechnung über ' + eur(sm) + ' wird erstellt und gleich als bezahlt markiert.' : 'Rechnung über ' + eur(sm) + ' wird erstellt (wie deine bisherigen Rechnungen).'];
+        F.zahlart === 'bar' ? 'Rechnung über ' + eur(sm - abzug()) + ' wird erstellt und gleich als bezahlt markiert.' : 'Rechnung über ' + eur(sm - abzug()) + ' wird erstellt (wie deine bisherigen Rechnungen).'];
+      if (abzug() > 0) l.push('Darin enthalten: Abzug <b>Probetraining &minus;' + eur(abzug()) + '</b> (Kartenpreis ' + eur(sm) + ').');
       if (F.zahlart === 'qr') {
         l.push('Du bekommst sofort einen <b>QR-Code</b>. Der Kunde scannt ihn und bezahlt mit Apple Pay, Karte oder Lastschrift.');
         l.push(F.mail ? 'Sobald bezahlt wird, geht die Mail an <b>' + esc(F.email || '…') + '</b> raus (Code, Rechnung als PDF, Widerrufsbelehrung).' : 'Keine Mail an den Kunden (du gibst ihm den Code selbst).');
@@ -179,6 +185,7 @@
         '<div id="ktSug"></div>' +
         (F.person ? '<div class="kc-nudge" style="margin-top:0"><span>Die Karte l&auml;uft auf <b>' + esc(F.person_name || 'die trainierte Person') + '</b>. Rechnung und Mails gehen an den Zahler (<b>' + esc(F.name) + '</b>).</span></div>' : '') + '</div>' +
         '<div class="kt-sec"><span class="kt-lab">Welche Karte?</span><div class="kt-opts two">' + kartenHtml + '</div></div>' +
+        (d.probe_gutschrift ? '<div class="kt-sec"><label class="ak-check"><input type="checkbox" id="ktProbe"' + (F.probe !== false ? ' checked' : '') + '> <span><b>Probetraining anrechnen:</b> Der Kunde hatte ein bezahltes Probetraining. &minus;' + eur(d.probe_gutschrift.cents) + ' werden von dieser Karte abgezogen &ndash; Rechnung dann &uuml;ber <b>' + eur(s - abzug()) + '</b>.</span></label></div>' : '') +
         '<div class="kt-sec"><span class="kt-lab">Wie bezahlt der Kunde?</span><div class="kt-pay">' + zahlHtml + '</div>' +
         (d.zahlart_hinweis ? '<div class="ad-meta" style="margin-top:8px">' + esc(d.zahlart_hinweis) + '</div>' : '') +
         (mandatFehlt ? '<div class="kt-warn">F&uuml;r diesen Kunden ist kein SEPA-Mandat gespeichert, deshalb kann ich nicht einfach abbuchen. Beim Klick schicke ich ihm stattdessen die Rechnung mit Zahlungslink (dort w&auml;hlt er Lastschrift oder &Uuml;berweisung). Tipp: Im Kundenprofil kannst du ein Mandat anfordern (Knopf &bdquo;Mandat anfordern&ldquo;). Neue Online-K&auml;ufe mit Lastschrift speichern es k&uuml;nftig automatisch.</div>' : '') + '</div>' +
@@ -217,11 +224,13 @@
       if (q('ktHinw') !== null) F.hinweis = q('ktHinw');
       var m = o.querySelector('#ktMailOn'); if (m) F.mail = m.checked;
       var z = o.querySelector('#ktZust'); if (z) F.zustimmung = z.checked;
+      var pr = o.querySelector('#ktProbe'); if (pr) F.probe = pr.checked;
     }
     function bodyFor(extra) {
       var b = { name: F.name, email: F.email, card: F.card, zahlart: F.zahlart, faellig: F.zahlart === 'bar' || F.zahlart === 'qr' ? '' : F.faellig, gueltig_bis: F.gueltig, mail: F.mail,
         zustimmung: F.zustimmung, zhd: F.zhd, beschreibung: F.besch, hinweis: F.hinweis };
       if (F.person) { b.person = F.person; b.person_name = F.person_name; }
+      if (F.opt && F.opt.probe_gutschrift) b.probe_anrechnen = F.probe !== false;
       if (F.preis !== '' && !isNaN(Number(F.preis))) b.einheitspreis = Number(F.preis);
       if (F.zahlart === 'offen') { b.mail = false; b.notiz = F.notiz; }
       if (extra) for (var k in extra) b[k] = extra[k];
@@ -235,7 +244,7 @@
       ['ktName', 'ktMail', 'ktPreis', 'ktBis', 'ktFael', 'ktZhd', 'ktBesch', 'ktHinw', 'ktNotiz'].forEach(function (id) {
         var e = o.querySelector('#' + id); if (e) e.oninput = function () { lesen(); schritteAktualisieren(); var go = o.querySelector('#ktGo'); if (go) go.disabled = !F.email || !F.name; };
       });
-      Array.prototype.forEach.call(o.querySelectorAll('#ktMailOn,#ktZust'), function (e) { e.onchange = function () { lesen(); zeigen(); }; });
+      Array.prototype.forEach.call(o.querySelectorAll('#ktMailOn,#ktZust,#ktProbe'), function (e) { e.onchange = function () { lesen(); zeigen(); }; });
       var mailEl = o.querySelector('#ktMail');
       mailEl.onchange = function () { lesen(); F.zahlart = ''; F.faellig = ''; optionen().then(zeigen).catch(fail); };
       // Kundensuche beim Tippen im Namensfeld
