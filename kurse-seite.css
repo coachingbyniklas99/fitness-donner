@@ -96,3 +96,8 @@
   .kh-in{padding-top:36px;padding-bottom:36px;gap:28px}
   .kh .hero-sub{font-size:16px}
 }
+/* Zweiter Kursort (PRIDE): Standortkarte ohne Foto */
+.studio.studio-solo{grid-template-columns:1fr;margin-top:0}
+.studio.studio-solo .studio-body{max-width:820px}
+#pride{margin-top:-96px}
+@media(max-width:700px){#pride{margin-top:-36px}}
