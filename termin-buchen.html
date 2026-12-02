@@ -566,6 +566,9 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     });
 
   /* ---------- Ortswahl ---------- */
+  /* Anzeigename des Ortes: Das Hauptstudio heißt im Worker nur „Solingen“ */
+  function ortLabel(c) { return c === 'Solingen' ? 'Forged Studio Solingen' : c; }
+
   function renderCities() {
     var cities = state.locations
       .map(function (l) { return l.city; })
@@ -584,7 +587,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'gs-chip' + (!isAll && c === state.city ? ' on' : '');
-      b.textContent = c;
+      b.textContent = ortLabel(c);
       b.onclick = function () {
         state.city = isAll ? '' : c;
         state.day = '';
@@ -609,7 +612,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     auf.type = 'button';
     auf.className = 'tk-ortlink';
     var andere = cities.filter(function (c) { return c !== state.city; });
-    auf.textContent = 'Auch in ' + andere.join(' oder ') + '?';
+    auf.textContent = 'Auch in ' + andere.map(ortLabel).join(' oder ') + '?';
     auf.onclick = function () { chips.classList.add('offen'); auf.hidden = true; };
 
     zeile.appendChild(chips);
@@ -744,7 +747,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
         : (state.chosen && state.chosen.slotId === s.slotId && state.chosen.date === s.date);
       b.className = 'tk-time' + (active ? ' on' : '');
       b.innerHTML = '<span class="t">' + esc(s.start) + '&ndash;' + esc(s.end) + '</span>'
-        + '<span class="c">' + esc(s.city) + '</span>';
+        + '<span class="c">' + esc(ortLabel(s.city)) + '</span>';
       b.onclick = function () { isMulti() ? togglePick(s) : chooseSlot(s); };
       box.appendChild(b);
     });
