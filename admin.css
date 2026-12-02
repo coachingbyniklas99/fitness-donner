@@ -540,3 +540,23 @@ details.pf-d>.pf-in{padding:0 14px 14px}
 .ak-bar .btn{border-radius:12px}
 
 .mh-h{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 2px 8px}
+
+/* ---------- Laptop: breiter, zwei Spalten wo es sich lohnt ---------- */
+@media(min-width:1100px){
+  .ad-main{max-width:1160px}
+  .ad-head-in{max-width:1160px}
+  .ad-panel:not([data-panel=heute]):not([data-panel=kunden]):not([data-panel=kurse]){max-width:780px}
+  .hd-cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0 34px;align-items:start}
+  .hd-quick:not(.hd-quick-2){grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  #kundenNeu,#kundenAnlegen{width:auto!important;margin-right:10px;padding-left:22px;padding-right:22px}
+  #kundenApp .ad-list:has(.kd-item){display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #kundenApp .ad-list:has(.kd-item) .kd-item{height:100%}
+  #kurseApp .mh-group,#kurseApp .ad-hint,#kurseApp .ad-empty{max-width:780px}
+  #kurseApp .ak-courses{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+}
+/* Handy: größere Tippflächen */
+@media(max-width:560px){
+  .ad-mini{min-height:44px;padding:0 16px}
+  .ad-undo{min-height:44px}
+  .ad-field input,.ad-field select,.ad-field textarea{font-size:16px}
+}
