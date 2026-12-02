@@ -43,7 +43,7 @@
     var anb = d.anbieterinnen.length > 1 ? '<div class="ad-chips ak-anb">' + d.anbieterinnen.map(function (a) {
       return '<button type="button" class="ad-chip' + (a.id === S.p ? ' ak-on' : '') + '" data-anb="' + esc(a.id) + '">' + esc(a.name) + '<span>' + (a.aktiv ? (a.zahlung_bereit ? 'aktiv' : 'Stripe fehlt') : 'vorbereitet, inaktiv') + '</span></button>';
     }).join('') + '</div>' : '';
-    var TITEL = { termine: 'Termine', usc: 'Urban Sports', erstattungen: 'Erstattungen', bestellungen: 'Bestellungen', karten: 'Kurskarten', mitteilung: 'Mitteilung an Mitglieder', einstellungen: 'Preise & Regeln', kurse: S.edit && S.edit.neu ? 'Neuer Kurs' : 'Kurs bearbeiten' };
+    var TITEL = { termine: 'Termine', usc: 'Urban Sports', erstattungen: 'Erstattungen', bestellungen: 'Bestellungen', karten: 'Kurskarten', mitteilung: 'Mitteilung an Mitglieder', einstellungen: 'Preise & Regeln', kurse: S.edit && (S.edit.neu || S.edit.wahl) ? 'Neuer Kurs' : 'Kurs bearbeiten' };
     var kopf = S.view === 'home' ? '' : '<div class="ak-nav"><button type="button" class="ak-back" data-view="home">&lsaquo; Kurse</button><span class="ak-nav-t">' + esc(TITEL[S.view] || '') + (S.kurs && (S.view === 'termine' || S.view === 'bestellungen') ? ' &middot; ' + esc(kursTitel(S.kurs)) : '') + '</span></div>';
     box.innerHTML = anb + kopf + '<div id="akBody"></div>';
     on('[data-anb]', function (b) { S.p = b.getAttribute('data-anb'); S.data = null; S.view = 'home'; S.kurs = ''; S.edit = null; laden(); });
@@ -537,6 +537,7 @@
   /* ---------- Kurse ---------- */
   function vKurse() {
     if (!S.edit) { S.view = 'home'; return render(); }
+    if (S.edit.wahl) return kursStart();
     kursForm();
   }
 
@@ -559,8 +560,9 @@
           + '<div class="ad-actions"><button type="button" class="ad-mini" data-view="termine" data-kurs="' + esc(k.id) + '">Termine &amp; Teilnehmende</button>'
           + '<button type="button" class="ad-mini" data-view="bestellungen" data-kurs="' + esc(k.id) + '">Bestellungen</button>'
           + '<button type="button" class="ad-mini" data-ed="' + esc(k.id) + '">Bearbeiten</button>'
+          + '<button type="button" class="ad-mini" data-kop="' + esc(k.id) + '">Kopieren</button>'
           + '<button type="button" class="ad-mini" data-pause="' + esc(k.id) + '">Pause</button></div>' + pauseBox(k) + '</div>';
-      }).join('') + '</div>' : '<div class="ad-empty"><b>Noch kein Kurs.</b><br>So legst du den ersten an: 1) &bdquo;+ Neuer Kurs&ldquo; tippen, 2) Wochentag, Uhrzeit und Pl&auml;tze eintragen, 3) &bdquo;aktiv&ldquo; setzen und speichern.</div>')
+      }).join('') + '</div>' : '<div class="ad-empty"><b>Noch kein Kurs.</b><br>So legst du den ersten an: 1) &bdquo;+ Neuer Kurs&ldquo; tippen, 2) Name, Wochentag, Uhrzeit und Pl&auml;tze eintragen, 3) auf &bdquo;Weiter&ldquo; tippen, am Ende &bdquo;Online buchbar&ldquo; w&auml;hlen und speichern.</div>')
       + '<h3 class="hd-h">Weiteres</h3><div class="mh-group">'
       + zeile('karten', '&#127903;', 'Kurskarten', '5er- und 10er-Karten: Stand, Ausnahmen gutschreiben')
       + zeile('mitteilung', '&#128276;', 'Mitteilung an Mitglieder', 'Kurs f&auml;llt aus, freie Pl&auml;tze, Specials aufs Handy')
@@ -571,75 +573,192 @@
     body(html);
     on('[data-view]', gehe);
     pauseBind();
-    q('#akNeu').onclick = function () { S.edit = { neu: true }; S.view = 'kurse'; render(); window.scrollTo(0, 0); };
+    q('#akNeu').onclick = function () { S.edit = d.kurse.length ? { wahl: true } : { neu: true }; S.view = 'kurse'; render(); window.scrollTo(0, 0); };
+    on('[data-kop]', function (b) { kopieren(b.getAttribute('data-kop')); });
     on('[data-ed]', function (b) { S.edit = S.data.kurse.filter(function (k) { return k.id === b.getAttribute('data-ed'); })[0]; S.view = 'kurse'; render(); window.scrollTo(0, 0); });
   }
 
+  /* Start von „Neuer Kurs“: ganz neu oder von einem bestehenden Kurs ableiten */
+  function kursStart() {
+    var d = S.data;
+    body('<h2>Neuer Kurs</h2><p class="ad-hint">Wie m&ouml;chtest du starten? Ein bestehender Kurs spart Tipparbeit: Bild, Beschreibung, Preise und Ort werden &uuml;bernommen, du &auml;nderst nur, was anders ist.</p>'
+      + '<div class="mh-group"><button type="button" class="mh-row" id="akLeer"><span class="mh-ico">+</span><span class="mh-txt"><b>Ganz neu</b><small>Leeres Formular mit sinnvollen Vorgaben</small></span><span class="hd-chev">&rsaquo;</span></button></div>'
+      + '<h3 class="hd-h">Oder von einem Kurs ableiten</h3><div class="mh-group">'
+      + d.kurse.map(function (k) {
+        return '<button type="button" class="mh-row" data-kop="' + esc(k.id) + '"><span class="mh-ico">&#8627;</span><span class="mh-txt"><b>' + esc(k.titel) + '</b><small>' + esc(WDL[k.wochentag]) + 's ' + esc(k.start) + ' &middot; ' + esc(k.ort) + '</small></span><span class="hd-chev">&rsaquo;</span></button>';
+      }).join('') + '</div>'
+      + '<div class="ad-actions" style="margin-top:18px"><button type="button" class="ad-undo" id="akAbbr">Abbrechen</button></div>');
+    q('#akLeer').onclick = function () { S.edit = { neu: true }; render(); window.scrollTo(0, 0); };
+    on('[data-kop]', function (b) { kopieren(b.getAttribute('data-kop')); });
+    q('#akAbbr').onclick = function () { S.edit = null; S.view = 'home'; render(); };
+  }
+  function kopieren(id) {
+    var k = S.data.kurse.filter(function (x) { return x.id === id; })[0];
+    if (!k) return;
+    var c = JSON.parse(JSON.stringify(k));
+    delete c.id; delete c.ausfall;
+    c.titel = (k.titel || '') + ' (Kopie)'; c.aktiv = false; c.start_datum = new Date().toISOString().slice(0, 10); c.end_datum = '';
+    S.edit = { neu: true, daten: c }; S.view = 'kurse'; render(); window.scrollTo(0, 0);
+  }
+
   function kursForm() {
-    var k = S.edit.neu ? { wochentag: 1, start: '18:00', minuten: 60, kapazitaet: 12, ort: 'Forged Studio Solingen', adresse: 'Prinzenstraße 2a, 42697 Solingen', start_datum: new Date().toISOString().slice(0, 10), produkte: {}, preise: {}, aktiv: false, sichtbar: true } : S.edit;
+    var neu = !!S.edit.neu;
+    var k = neu ? (S.edit.daten || { wochentag: 1, start: '18:00', minuten: 60, kapazitaet: 12, ort: 'Forged Studio Solingen', adresse: 'Prinzenstraße 2a, 42697 Solingen', start_datum: new Date().toISOString().slice(0, 10), produkte: {}, preise: {}, aktiv: false, sichtbar: true }) : S.edit;
     var s = S.data.einstellungen;
     var pr = k.preise || {}, pd = k.produkte || {};
     var cent = function (v) { return v == null ? '' : Math.round(v / 100); };
-    var prod = function (art, label) {
+    var status = !k.aktiv ? 'entwurf' : (k.sichtbar === false ? 'versteckt' : 'online');
+    var orte = {}, orteListe = [];
+    (S.data.kurse || []).forEach(function (x) { if (x.ort && !orte[x.ort]) { orte[x.ort] = x.adresse || ''; orteListe.push(x.ort); } });
+    var preisZeile = function (art, label, sub, name, std) {
       var x = pd[art] || {};
-      return '<div class="ak-prod"><b>' + label + '</b><label class="ak-check"><input type="checkbox" name="' + art + '_aktiv"' + (x.aktiv !== false ? ' checked' : '') + '> angeboten</label>'
-        + '<label class="ak-check"><input type="checkbox" name="' + art + '_wr"' + (x.widerruf_ausgeschlossen !== false ? ' checked' : '') + '> widerruf_ausgeschlossen (§ 312g Abs. 2 Nr. 9 BGB)</label></div>';
+      var wert = art === 'tageskarte' ? pr.tageskarte_cents : art === 'karte5' ? pr.karte5_cents : pr.karte10_cents;
+      return '<div class="ak-pr"><div class="ak-pr-n"><b>' + label + '</b><small>' + sub + '</small></div>'
+        + '<div class="ad-eur"><input type="number" name="' + name + '" inputmode="decimal" value="' + cent(wert) + '" min="0" placeholder="' + cent(std) + '" aria-label="Preis ' + label + '"><span>&euro;</span></div>'
+        + '<label class="ak-sw"><input type="checkbox" name="' + art + '_aktiv"' + (x.aktiv !== false ? ' checked' : '') + '><span>angeboten</span></label></div>';
     };
-    var html = '<h2>' + (S.edit.neu ? 'Neuer Kurs' : 'Kurs bearbeiten') + '</h2><form class="ak-kurs" id="akKursForm">'
+    var wrZeile = function (art, label) {
+      var x = pd[art] || {};
+      return '<label class="ak-check"><input type="checkbox" name="' + art + '_wr"' + (x.widerruf_ausgeschlossen !== false ? ' checked' : '') + '><span>' + label + ': kein Widerrufsrecht <small>(Terminbuchung, &sect; 312g Abs. 2 Nr. 9 BGB &ndash; Standard: an)</small></span></label>';
+    };
+    var rad = function (v, t, sub) {
+      return '<label class="ak-rad"><input type="radio" name="status" value="' + v + '"' + (status === v ? ' checked' : '') + '><span><b>' + t + '</b><small>' + sub + '</small></span></label>';
+    };
+    var html = '<h2>' + (neu ? 'Neuer Kurs' : 'Kurs bearbeiten') + '</h2>'
+      + '<div class="ak-steps" role="tablist" aria-label="Schritte"><button type="button" class="ak-st on" data-st="1"><i>1</i><span>Was &amp; wann</span></button><button type="button" class="ak-st" data-st="2"><i>2</i><span>Darstellung</span></button><button type="button" class="ak-st" data-st="3"><i>3</i><span>Preis &amp; Start</span></button></div>'
+      + '<div class="ak-sum" id="akSum" aria-live="polite"></div>'
+      + '<form class="ak-kurs" id="akKursForm" novalidate><input type="hidden" name="p" value="' + esc(S.p) + '">'
+      /* Schritt 1 */
+      + '<div class="ak-sec" data-sec="1">'
+      + '<div class="ad-field"><label for="akT">Name des Kurses</label><input id="akT" name="titel" value="' + esc(k.titel || '') + '" placeholder="z. B. Bootcamp" autocomplete="off"></div>'
       + '<div class="ak-grid">'
-      + '<div class="ad-field"><label>Name</label><input name="titel" value="' + esc(k.titel || '') + '" required placeholder="z. B. Bootcamp"></div>'
-      + '<div class="ad-field"><label>Anbieterin</label><select name="p">' + S.data.anbieterinnen.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === S.p ? ' selected' : '') + ' disabled>' + esc(a.name) + '</option>'; }).join('') + '</select></div>'
-      + '<div class="ad-field"><label>Wochentag</label><select name="wochentag">' + WDL.map(function (w, i) { return '<option value="' + i + '"' + (Number(k.wochentag) === i ? ' selected' : '') + '>' + w + '</option>'; }).join('') + '</select></div>'
-      + '<div class="ad-field"><label>Uhrzeit</label><input type="time" name="start" value="' + esc(k.start) + '"></div>'
-      + '<div class="ad-field"><label>Dauer (Min.)</label><input type="number" name="minuten" value="' + esc(k.minuten) + '" min="15" max="240"></div>'
-      + '<div class="ad-field"><label>Kapazität pro Termin</label><input type="number" name="kapazitaet" value="' + esc(k.kapazitaet) + '" min="1" max="100"></div>'
-      + '<div class="ad-field"><label>Erster Termin ab</label><input type="date" name="start_datum" value="' + esc(k.start_datum) + '"></div>'
-      + '<div class="ad-field"><label>Letzter Termin (leer = laufend)</label><input type="date" name="end_datum" value="' + esc(k.end_datum || '') + '"></div>'
-      + '<div class="ad-field"><label>Ort</label><input name="ort" value="' + esc(k.ort) + '"></div>'
-      + '<div class="ad-field"><label>Raum im Studio</label><input name="raum" list="akRaeume" value="' + esc(k.raum || '') + '" maxlength="40" placeholder="z. B. Functional Area"><datalist id="akRaeume"><option value="Functional Area"><option value="Kursraum"></datalist></div>'
-      + '<div class="ad-field"><label>Adresse</label><input name="adresse" value="' + esc(k.adresse || '') + '"></div>'
-      + '<div class="ad-field"><label>Mindestteilnehmer (nur Info)</label><input type="number" name="min_teilnehmer" value="' + esc(k.min_teilnehmer || '') + '" min="1"></div>'
-      + '<div class="ad-field"><label>Puffer fürs PT (Min.)</label><input type="number" name="puffer_min" value="' + esc(k.puffer_min || 0) + '" min="0" max="120"></div>'
+      + '<div class="ad-field"><label for="akWt">Wochentag</label><select id="akWt" name="wochentag">' + WDL.map(function (w, i) { return '<option value="' + i + '"' + (Number(k.wochentag) === i ? ' selected' : '') + '>' + w + '</option>'; }).join('') + '</select></div>'
+      + '<div class="ad-field"><label for="akUz">Uhrzeit</label><input id="akUz" type="time" name="start" value="' + esc(k.start) + '"></div>'
+      + '<div class="ad-field"><label for="akDa">Dauer (Minuten)</label><input id="akDa" type="number" inputmode="numeric" name="minuten" value="' + esc(k.minuten) + '" min="15" max="240"></div>'
+      + '<div class="ad-field"><label for="akKa">Pl&auml;tze pro Termin</label><input id="akKa" type="number" inputmode="numeric" name="kapazitaet" value="' + esc(k.kapazitaet) + '" min="1" max="100"></div>'
       + '</div>'
-      + '<div class="ad-field"><label>Kurzbeschreibung (1–2 Sätze, steht in der Kursübersicht; leer = erster Satz der Beschreibung)</label><textarea name="kurz" rows="2" maxlength="220">' + esc(k.kurz || '') + '</textarea></div>'
-      + '<div class="ad-field"><label>Beschreibung (öffentlich, erscheint beim Aufklappen)</label><textarea name="beschreibung" rows="6" maxlength="700">' + esc(k.beschreibung || '') + '</textarea></div>'
+      + '<div class="ad-field"><label for="akOr">Ort</label><input id="akOr" name="ort" list="akOrte" value="' + esc(k.ort) + '" autocomplete="off"><datalist id="akOrte">' + orteListe.map(function (o) { return '<option value="' + esc(o) + '">'; }).join('') + '</datalist></div>'
       + '<div class="ak-grid">'
-      + '<div class="ad-field"><label>Art (z. B. Fitness, Mobility)</label><input name="kategorie" value="' + esc(k.kategorie || '') + '" maxlength="40"></div>'
-      + '<div class="ad-field"><label>Farbe Platzhalterbild</label><input type="color" name="farbe" value="' + esc(k.farbe || '#7a5c12') + '" style="height:50px;padding:4px"></div>'
+      + '<div class="ad-field"><label for="akSd">Erster Termin ab</label><input id="akSd" type="date" name="start_datum" value="' + esc(k.start_datum) + '"></div>'
+      + '<div class="ad-field"><label for="akEd">L&auml;uft bis <span class="ak-opt">optional &ndash; leer = laufend</span></label><input id="akEd" type="date" name="end_datum" value="' + esc(k.end_datum || '') + '"></div>'
       + '</div>'
+      + '<details class="pf-d"><summary>Mehr zu Ort &amp; Ablauf <span class="ad-meta" style="margin:0">Raum, Adresse, Puffer</span></summary><div class="pf-in">'
+      + '<div class="ad-field"><label for="akRa">Raum im Studio</label><input id="akRa" name="raum" list="akRaeume" value="' + esc(k.raum || '') + '" maxlength="40" placeholder="z. B. Functional Area"><datalist id="akRaeume"><option value="Functional Area"><option value="Kursraum"></datalist></div>'
+      + '<div class="ad-field"><label for="akAd">Adresse</label><input id="akAd" name="adresse" value="' + esc(k.adresse || '') + '"></div>'
+      + '<div class="ak-grid">'
+      + '<div class="ad-field"><label for="akMt">Mindestteilnehmer <span class="ak-opt">nur zur Info</span></label><input id="akMt" type="number" inputmode="numeric" name="min_teilnehmer" value="' + esc(k.min_teilnehmer || '') + '" min="1"></div>'
+      + '<div class="ad-field"><label for="akPu">Puffer f&uuml;rs Personal Training (Min.)</label><input id="akPu" type="number" inputmode="numeric" name="puffer_min" value="' + esc(k.puffer_min || 0) + '" min="0" max="120"></div>'
+      + '</div>'
+      + '<label class="ak-check"><input type="checkbox" name="blockiert_pt"' + (k.blockiert_pt !== false ? ' checked' : '') + '><span>Personal-Training-Termine w&auml;hrend des Kurses sperren <small>(empfohlen: verhindert Doppelbuchungen)</small></span></label>'
+      + '</div></details>'
+      + '</div>'
+      /* Schritt 2 */
+      + '<div class="ak-sec" data-sec="2" hidden>'
+      + '<div class="ad-field"><label for="akKz">Kurzbeschreibung <span class="ak-opt">1&ndash;2 S&auml;tze f&uuml;r die &Uuml;bersicht</span></label><textarea id="akKz" name="kurz" rows="2" maxlength="220">' + esc(k.kurz || '') + '</textarea></div>'
+      + '<div class="ad-field"><label for="akBe">Beschreibung <span class="ak-opt">erscheint beim Aufklappen</span></label><textarea id="akBe" name="beschreibung" rows="5" maxlength="700">' + esc(k.beschreibung || '') + '</textarea></div>'
       + '<div class="ad-field"><label>Bild</label><input type="hidden" name="bild" value="' + esc(k.bild || '') + '">'
       + '<div class="ak-bildwahl"><div class="ak-bild-prev" id="akBildPrev"></div><div class="ak-bild-side"><div class="ad-meta" id="akBildName"></div>'
       + '<div class="ad-actions"><button type="button" class="ad-mini" id="akBildOpen">Bild w&auml;hlen</button><button type="button" class="ad-mini" id="akBildWeg">Kein Bild</button></div></div></div>'
       + '<div id="akBildPanel" class="ak-bildpanel" hidden></div></div>'
-      + '<h2 style="margin-top:22px">Vorschau</h2><p class="ad-hint">So erscheint der Kurs in der \u00dcbersicht auf der Website. Die Vorschau aktualisiert sich beim Tippen und beim Bild-W\u00e4hlen. Tipp in der Vorschau auf \u201eMehr erfahren\u201c, um die ganze Beschreibung zu sehen.</p>'
-      + '<div class="ak-vorschau"><div class="ak-vl">Am Computer</div><div class="ak-vp" id="akVpD"></div><div class="ak-vl">Am Handy</div><div class="ak-vp ak-vpm" id="akVpM"></div></div>'
-      + '<h2 style="margin-top:22px">Freischaltung &amp; USC</h2><div class="ak-grid">'
-      + '<div class="ad-field"><label>Tageskarten X Tage vorher (leer = ' + s.freischalt_tage + ')</label><input type="number" name="freischalt_tage" value="' + esc(k.freischalt_tage == null ? '' : k.freischalt_tage) + '" min="0" max="60"></div>'
-      + '<div class="ad-field"><label>USC-Plätze</label><select name="usc_gemeinsam"><option value="">Standard (' + (s.usc_gemeinsam ? 'gemeinsam' : 'zusätzlich') + ')</option><option value="true"' + (k.usc_gemeinsam === true ? ' selected' : '') + '>vom selben Restkontingent</option><option value="false"' + (k.usc_gemeinsam === false ? ' selected' : '') + '>zusätzlich zur Kapazität</option></select></div>'
+      + '<div class="ak-grid">'
+      + '<div class="ad-field"><label for="akKt">Art <span class="ak-opt">z. B. Fitness, Mobility</span></label><input id="akKt" name="kategorie" value="' + esc(k.kategorie || '') + '" maxlength="40"></div>'
+      + '<div class="ad-field"><label for="akFa">Farbe <span class="ak-opt">wenn kein Bild gew&auml;hlt ist</span></label><input id="akFa" type="color" name="farbe" value="' + esc(k.farbe || '#7a5c12') + '" style="height:50px;padding:4px"></div>'
       + '</div>'
-      + '<h2 style="margin-top:22px">Preise (leer = Standard)</h2><div class="ak-grid">'
-      + '<div class="ad-field"><label>Tageskarte (' + eur(s.tageskarte_cents) + ')</label><div class="ad-eur"><input type="number" name="tk" value="' + cent(pr.tageskarte_cents) + '" min="0"><span>&euro;</span></div></div>'
-      + '<div class="ad-field"><label>5er-Karte (' + eur(s.karten.karte5.cents) + ')</label><div class="ad-eur"><input type="number" name="k5" value="' + cent(pr.karte5_cents) + '" min="0"><span>&euro;</span></div></div>'
-      + '<div class="ad-field"><label>10er-Karte (' + eur(s.karten.karte10.cents) + ')</label><div class="ad-eur"><input type="number" name="k10" value="' + cent(pr.karte10_cents) + '" min="0"><span>&euro;</span></div></div>'
+      + '<h3 class="hd-h" style="margin-top:8px">So sieht der Kurs auf der Website aus</h3>'
+      + '<div class="ak-seg" role="tablist"><button type="button" class="on" data-vs="m">Am Handy</button><button type="button" data-vs="d">Am Computer</button></div>'
+      + '<div class="ak-vorschau"><div data-vw="m"><div class="ak-vp ak-vpm" id="akVpM"></div></div><div data-vw="d" hidden><div class="ak-vp" id="akVpD"></div></div></div>'
+      + '<p class="ad-hint" style="margin-top:8px">Die Vorschau aktualisiert sich beim Tippen. Tippe darin auf &bdquo;Mehr erfahren&ldquo;, um die ganze Beschreibung zu sehen.</p>'
       + '</div>'
-      + '<h2 style="margin-top:22px">Angebote</h2>' + prod('karte5', '5er-Karte') + prod('karte10', '10er-Karte') + prod('tageskarte', 'Tageskarte')
-      + '<h2 style="margin-top:22px">Status</h2>'
-      + '<label class="ak-check"><input type="checkbox" name="aktiv"' + (k.aktiv ? ' checked' : '') + '> aktiv (buchbar, blockiert dein Personal Training)</label>'
-      + '<label class="ak-check"><input type="checkbox" name="sichtbar"' + (k.sichtbar !== false ? ' checked' : '') + '> auf der Website sichtbar</label>'
-      + '<label class="ak-check"><input type="checkbox" name="blockiert_pt"' + (k.blockiert_pt !== false ? ' checked' : '') + '> blockiert Personal-Training-Slots</label>'
+      /* Schritt 3 */
+      + '<div class="ak-sec" data-sec="3" hidden>'
+      + '<h3 class="hd-h" style="margin-top:0">Preise</h3><p class="ad-hint" style="margin-top:0">Leer lassen = Standardpreis. In der Zeile steht grau, was dann gilt.</p>'
+      + '<div class="ak-preise">'
+      + preisZeile('tageskarte', 'Einzelticket', 'ein Termin', 'tk', s.tageskarte_cents)
+      + preisZeile('karte5', '5er-Karte', '5 Termine', 'k5', s.karten.karte5.cents)
+      + preisZeile('karte10', '10er-Karte', '10 Termine', 'k10', s.karten.karte10.cents)
+      + '</div>'
+      + '<h3 class="hd-h">Wann soll der Kurs online gehen?</h3><div class="ak-status">'
+      + rad('entwurf', 'Entwurf', 'Nicht buchbar und nicht auf der Website. Zum Vorbereiten.')
+      + rad('online', 'Online buchbar', 'Steht in der Kurs&uuml;bersicht, Kunden k&ouml;nnen buchen.')
+      + rad('versteckt', 'Buchbar, aber versteckt', 'Nicht in der &Uuml;bersicht der Website &ndash; z.&nbsp;B. f&uuml;r einen privaten Link.')
+      + '</div>'
+      + '<details class="pf-d"><summary>Erweitert <span class="ad-meta" style="margin:0">Freischaltung, Urban Sports, Rechtliches</span></summary><div class="pf-in">'
+      + '<div class="ak-grid">'
+      + '<div class="ad-field"><label for="akFt">Einzeltickets ab (Tage vorher) <span class="ak-opt">leer = ' + s.freischalt_tage + '</span></label><input id="akFt" type="number" inputmode="numeric" name="freischalt_tage" value="' + esc(k.freischalt_tage == null ? '' : k.freischalt_tage) + '" min="0" max="60"></div>'
+      + '<div class="ad-field"><label for="akUs">Urban-Sports-Pl&auml;tze</label><select id="akUs" name="usc_gemeinsam"><option value="">Standard (' + (s.usc_gemeinsam ? 'gemeinsam' : 'zus&auml;tzlich') + ')</option><option value="true"' + (k.usc_gemeinsam === true ? ' selected' : '') + '>vom selben Restkontingent</option><option value="false"' + (k.usc_gemeinsam === false ? ' selected' : '') + '>zus&auml;tzlich zu den Pl&auml;tzen</option></select></div>'
+      + '</div>'
+      + '<div class="ak-lab2">Rechtliches</div>' + wrZeile('tageskarte', 'Einzelticket') + wrZeile('karte5', '5er-Karte') + wrZeile('karte10', '10er-Karte')
+      + '</div></details>'
+      + '</div>'
       + '<div id="akKonf"></div>'
-      + '<div class="ad-actions"><button type="submit" class="btn btn-blitz">Speichern</button><button type="button" class="ad-undo" id="akAbbr">Abbrechen</button></div></form>';
+      + '<div class="ak-bar"><button type="button" class="ad-undo" id="akZur">Abbrechen</button>'
+      + '<button type="button" class="btn btn-blitz" id="akWeiter">Weiter</button>'
+      + '<button type="submit" class="btn btn-blitz" id="akSave">' + (neu ? 'Kurs speichern' : 'Speichern') + '</button></div></form>';
     body(html);
-    q('#akAbbr').onclick = function () { S.edit = null; render(); };
-    var f = q('#akKursForm');
+    var f = q('#akKursForm'), step = 1;
+    var STATUSTXT = { entwurf: 'Entwurf', online: 'online buchbar', versteckt: 'versteckt' };
+    function el(n) { return f.elements[n]; }
+    function status_() { var r = f.querySelector('[name=status]:checked'); return r ? r.value : 'entwurf'; }
+    function endzeit(st, min) { var p = String(st || '18:00').split(':'), t = (+p[0]) * 60 + (+p[1] || 0) + (+min || 60); return ('0' + Math.floor(t / 60) % 24).slice(-2) + ':' + ('0' + t % 60).slice(-2); }
+    function summe() {
+      var t = el('titel').value.trim();
+      q('#akSum').innerHTML = '<b>' + esc(t || 'Neuer Kurs') + '</b> &middot; ' + esc(WDL[Number(el('wochentag').value)]) + 's ' + esc(el('start').value) + '&ndash;' + esc(endzeit(el('start').value, el('minuten').value))
+        + ' &middot; ' + esc(el('kapazitaet').value) + ' Pl&auml;tze &middot; ' + esc(el('ort').value) + ' &middot; <span class="ak-s-' + status_() + '">' + STATUSTXT[status_()] + '</span>';
+    }
+    function zeige(n) {
+      step = n;
+      Array.prototype.forEach.call(f.querySelectorAll('.ak-sec'), function (x) { x.hidden = Number(x.getAttribute('data-sec')) !== n; });
+      Array.prototype.forEach.call(qa('.ak-st'), function (b) { var on_ = Number(b.getAttribute('data-st')) === n; b.classList.toggle('on', on_); b.setAttribute('aria-selected', on_ ? 'true' : 'false'); });
+      var letzter = n === 3;
+      q('#akWeiter').hidden = neu ? letzter : true;
+      q('#akSave').hidden = neu ? !letzter : false;
+      q('#akZur').textContent = n === 1 ? 'Abbrechen' : 'Zurück';
+      q('#akKonf').innerHTML = '';
+      window.scrollTo(0, 0);
+      if (n === 2) { f.dispatchEvent(new Event('change', { bubbles: true })); setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60); }
+    }
+    function pruefen() {
+      var fehl = [];
+      if (!el('titel').value.trim()) fehl.push([1, el('titel'), 'Bitte gib dem Kurs einen Namen.']);
+      else if (!el('start').value) fehl.push([1, el('start'), 'Bitte eine Uhrzeit angeben.']);
+      else if (!(Number(el('minuten').value) >= 15)) fehl.push([1, el('minuten'), 'Die Dauer muss mindestens 15 Minuten sein.']);
+      else if (!(Number(el('kapazitaet').value) >= 1)) fehl.push([1, el('kapazitaet'), 'Bitte mindestens 1 Platz angeben.']);
+      else if (!el('start_datum').value) fehl.push([1, el('start_datum'), 'Bitte das Datum des ersten Termins angeben.']);
+      else if (!el('ort').value.trim()) fehl.push([1, el('ort'), 'Bitte einen Ort angeben.']);
+      return fehl[0] || null;
+    }
+    function fehler(x) {
+      zeige(x[0]);
+      q('#akKonf').innerHTML = '<div class="ad-resv-hint" style="margin-top:14px">' + esc(x[2]) + '</div>';
+      try { x[1].focus(); x[1].scrollIntoView({ block: 'center' }); } catch (e) { /* egal */ }
+    }
+    on('.ak-st', function (b) { var n = Number(b.getAttribute('data-st')); if (n > step && neu) { var x = pruefen(); if (x) return fehler(x); } zeige(n); });
+    q('#akWeiter').onclick = function () { if (step === 1) { var x = pruefen(); if (x) return fehler(x); } zeige(Math.min(3, step + 1)); };
+    q('#akZur').onclick = function () { if (step === 1) { S.edit = null; if (neu && S.data.kurse.length) S.edit = { wahl: true }; if (!S.edit) S.view = 'home'; render(); window.scrollTo(0, 0); } else zeige(step - 1); };
+    on('[data-vs]', function (b) {
+      Array.prototype.forEach.call(qa('[data-vs]'), function (x) { x.classList.toggle('on', x === b); });
+      var m = b.getAttribute('data-vs') === 'm';
+      q('[data-vw=m]').hidden = !m; q('[data-vw=d]').hidden = m;
+      setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60);
+    });
+    var ad = el('adresse'); ad.addEventListener('input', function () { ad.dataset.auto = ''; });
+    el('ort').addEventListener('change', function () {
+      var a = orte[el('ort').value];
+      if (a && (!ad.value || ad.dataset.auto === '1')) { ad.value = a; ad.dataset.auto = '1'; }
+    });
+    f.addEventListener('input', summe); f.addEventListener('change', summe);
+    summe();
     bildWahl(f);
     vorschau(f);
+    zeige(1);
     var senden = function (force) {
+      var x = pruefen(); if (x) return fehler(x);
       var e = f.elements;
       var num = function (v) { return v === '' ? null : Number(v); };
       var euro = function (v) { return v === '' ? null : Math.round(Number(v) * 100); };
+      var st = status_();
       var kurs = {
-        id: S.edit.neu ? undefined : S.edit.id, titel: e.titel.value, wochentag: Number(e.wochentag.value), start: e.start.value,
+        id: neu ? undefined : S.edit.id, titel: e.titel.value.trim(), wochentag: Number(e.wochentag.value), start: e.start.value,
         minuten: Number(e.minuten.value), kapazitaet: Number(e.kapazitaet.value), start_datum: e.start_datum.value, end_datum: e.end_datum.value,
         ort: e.ort.value, adresse: e.adresse.value, min_teilnehmer: num(e.min_teilnehmer.value), puffer_min: num(e.puffer_min.value),
         beschreibung: e.beschreibung.value, kurz: e.kurz.value, raum: e.raum.value, freischalt_tage: num(e.freischalt_tage.value),
@@ -651,18 +770,20 @@
           karte10: { aktiv: e.karte10_aktiv.checked, widerruf_ausgeschlossen: e.karte10_wr.checked },
           tageskarte: { aktiv: e.tageskarte_aktiv.checked, widerruf_ausgeschlossen: e.tageskarte_wr.checked },
         },
-        aktiv: e.aktiv.checked, sichtbar: e.sichtbar.checked, blockiert_pt: e.blockiert_pt.checked,
+        aktiv: st !== 'entwurf', sichtbar: st !== 'versteckt', blockiert_pt: e.blockiert_pt.checked,
       };
+      var sv = q('#akSave'); sv.disabled = true;
       A.api('kurse/kurs', { body: { p: S.p, kurs: kurs, force: !!force } }).then(function () {
-        A.note('Kurs gespeichert.'); S.edit = null; return laden();
+        A.note(st === 'entwurf' ? 'Kurs als Entwurf gespeichert.' : 'Kurs gespeichert.'); S.edit = null; S.view = 'home'; return laden();
       }).catch(function (err) {
+        sv.disabled = false;
         // 409 mit Konflikten: Liste zeigen und bewusst bestätigen lassen
         A.note(err.message, true);
         q('#akKonf').innerHTML = '<div class="ad-resv-hint" style="margin-top:14px">' + esc(err.message) + '<br><button type="button" class="ad-linkbtn" id="akForce">Trotzdem speichern</button></div>';
         q('#akForce').onclick = function () { senden(true); };
       });
     };
-    f.onsubmit = function (ev) { ev.preventDefault(); senden(false); };
+    f.onsubmit = function (ev) { ev.preventDefault(); if (neu && step < 3) { q('#akWeiter').click(); return; } senden(false); };
   }
 
   /* ---------- Bestellungen ---------- */
