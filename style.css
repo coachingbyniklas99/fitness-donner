@@ -832,3 +832,10 @@ html.fdx-gr .xg-shade{background:linear-gradient(180deg,rgba(14,16,20,.55) 0,rgb
 a.ort{display:block;color:inherit;text-decoration:none}
 .alt-head{margin-top:44px;max-width:760px}
 .alt-head p{color:var(--muted);font-size:15.5px;margin:12px 0 22px}
+/* Karte mit Foto im Hintergrund, Text darüber (Studio-Alternativen) */
+.ort-foto{position:relative;overflow:hidden}
+.ort-foto .ort-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(15%)}
+.ort-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(21,23,28,.5) 0%,rgba(21,23,28,.74) 55%,rgba(21,23,28,.92) 100%)}
+.ort-foto .ort-in{position:relative;z-index:1}
+.ort-foto .addr{color:#c9cbd0}
+.ort-foto ul li{background:rgba(21,23,28,.55);color:#c9cbd0}
