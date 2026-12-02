@@ -70,7 +70,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="style.css?v=47">
 <style>
 /* Hyrox-Format als dunkles Skizzenbuch */
 .hx-nb{overflow-x:clip;--ink:#F3F0E8;--hand:'Caveat','Segoe Print','Bradley Hand',cursive}
@@ -453,8 +453,10 @@
 .rvA-btn:hover:not([disabled]){background:var(--blitz);border-color:var(--blitz);color:#15171C}
 .rvA-btn[disabled]{opacity:.25;cursor:default}
 .rvA-btn svg{width:20px;height:20px}
+.hxh-loc a,.vz-go,.rv-g{position:relative}
+.hxh-loc a::before,.vz-go::before,.rv-g::before{content:"";position:absolute;inset:-12px -4px}
 .rvA-bars{display:flex;gap:6px;flex:1;max-width:300px}
-.rvA-bars button{appearance:none;border:0;padding:12px 0;background:none;flex:1;cursor:pointer}
+.rvA-bars button{appearance:none;border:0;padding:18px 0;background:none;flex:1;cursor:pointer}
 .rvA-bars button i{display:block;height:3px;background:rgba(236,233,226,.18);transition:background .4s}
 .rvA-bars button[aria-current="true"] i{background:var(--blitz)}
 .rvA-cnt{font-family:var(--display);font-size:20px;letter-spacing:.06em;color:var(--muted)}
@@ -938,5 +940,6 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="menue.js?v=1" defer></script>
 </body>
 </html>

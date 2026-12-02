@@ -839,3 +839,17 @@ a.ort{display:block;color:inherit;text-decoration:none}
 .ort-foto .ort-in{position:relative;z-index:1}
 .ort-foto .addr{color:#c9cbd0}
 .ort-foto ul li{background:rgba(21,23,28,.55);color:#c9cbd0}
+
+/* ---- Tippflächen auf dem Handy (mind. ca. 36–44 px Trefferfläche, ohne Layoutänderung) ---- */
+.foot .legal{gap:0 22px}
+.foot .legal a{display:inline-block;padding:13px 0}
+.slider-dots button{position:relative}
+.slider-dots button::after{content:"";position:absolute;inset:-14px -4px}
+.card-link,.studio-adr a{position:relative}
+.card-link::before,.studio-adr a::before{content:"";position:absolute;inset:-12px -4px}
+.race-pin{position:relative}
+.race-pin::after{content:"";position:absolute;inset:-8px}
+
+/* ---- Menü per Tastatur und Touch ---- */
+@media(min-width:901px){.has-sub.sub-open .sub{display:flex}.has-sub.sub-esc .sub{display:none!important}}
+.menu-btn:focus-visible,.nav-links a:focus-visible,.nav-links button:focus-visible,.nav-cta:focus-visible,.nav-logo:focus-visible{outline:2px solid var(--blitz);outline-offset:3px}
