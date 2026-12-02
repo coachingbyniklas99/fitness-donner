@@ -492,3 +492,49 @@ details.pf-d>.pf-in{padding:0 14px 14px}
 .tm-sum.bad{color:#ff8f7e}
 .tm-pending{border-left:3px solid var(--line);padding:8px 12px;margin:0 0 14px;background:var(--panel)}
 .tm-pending .tm-check{margin:0 0 8px}
+
+/* ---------- Kurs anlegen/bearbeiten: Schritte, Preiszeilen, Status, feste Leiste ---------- */
+.ak-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.ak-st{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--muted);font-family:var(--body);font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+.ak-st i{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:1px solid currentColor;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}
+.ak-st.on{border-color:var(--blitz);color:var(--blitz);background:rgba(239,185,46,.08)}
+.ak-st.on i{background:var(--blitz);color:#15171C;border-color:var(--blitz)}
+@media(max-width:420px){.ak-st{flex-direction:column;justify-content:center;gap:4px;text-align:center;font-size:12px}}
+.ak-sum{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 18px;padding:10px 12px;border-left:3px solid var(--blitz);background:var(--panel)}
+.ak-sum b{color:var(--bone)}
+.ak-s-entwurf{color:var(--muted)}.ak-s-online{color:#6fd38a}.ak-s-versteckt{color:var(--blitz)}
+.ak-opt{font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px;font-size:12px}
+.ak-sec[hidden]{display:none}
+.ak-lab2{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 10px}
+.ak-check small,.ak-rad small{color:var(--muted);font-size:12px}
+.ak-preise{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:6px}
+.ak-pr{display:grid;grid-template-columns:1fr 120px auto;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.ak-pr:first-child{border-top:0}
+.ak-pr-n b{display:block;font-size:15px}
+.ak-pr-n small{color:var(--muted);font-size:12px}
+.ak-pr .ad-eur{background:var(--bg)}
+.ak-sw{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--bone);cursor:pointer}
+.ak-sw input{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:12px;background:#3a3f4b;position:relative;cursor:pointer;margin:0;transition:background .2s;flex:0 0 42px}
+.ak-sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.ak-sw input:checked{background:var(--blitz)}
+.ak-sw input:checked::after{transform:translateX(18px);background:#15171C}
+.ak-sw input:focus-visible{outline:2px solid var(--blitz);outline-offset:2px}
+@media(max-width:480px){.ak-pr{grid-template-columns:1fr 110px}.ak-pr .ak-sw{grid-column:1 / -1;justify-content:flex-start}}
+.ak-status{display:grid;gap:8px;margin-bottom:14px}
+.ak-rad{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer}
+.ak-rad input{margin-top:3px;accent-color:var(--blitz);width:18px;height:18px;flex:0 0 18px}
+.ak-rad b{display:block;font-size:15px}
+.ak-rad:has(input:checked){border-color:var(--blitz);background:rgba(239,185,46,.08)}
+.ak-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:12px}
+.ak-seg button{min-height:40px;padding:0 18px;background:transparent;border:0;color:var(--muted);font-family:var(--body);font-size:13px;font-weight:600;cursor:pointer}
+.ak-seg button.on{background:var(--blitz);color:#15171C}
+.ak-bar{position:sticky;bottom:calc(58px + env(safe-area-inset-bottom) + 8px);z-index:20;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:22px -4px 0;padding:12px 4px;background:linear-gradient(180deg,rgba(21,23,28,0),var(--bg) 24%)}
+.ak-bar .btn{flex:1;min-height:52px}
+.ak-bar .ad-undo{min-height:52px;padding:0 16px;white-space:nowrap}
+.ak-bar [hidden]{display:none!important}
+@media(min-width:900px){.ak-bar{bottom:0}}
+.ak-pr .ad-eur input{background:transparent;color:var(--bone);border:0;padding:12px 4px 12px 12px;width:100%;min-width:0;font:inherit;font-size:16px}
+.ak-pr .ad-eur input::placeholder{color:#6b7080}
+.ak-pr .ad-eur input:focus{outline:0}
+.ak-bar .ad-undo{background:var(--panel);min-width:96px;border-radius:12px}
+.ak-bar .btn{border-radius:12px}
