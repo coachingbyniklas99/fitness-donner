@@ -551,7 +551,7 @@
     if (d.usc.length) todo.push(zeile('usc', '&#9889;', d.usc.length + (d.usc.length === 1 ? ' Termin' : ' Termine') + ' f&uuml;r Urban Sports melden', 'Freie Pl&auml;tze bei Urban Sports Club eintragen'));
     var html = (todo.length ? '<h3 class="hd-h" style="margin-top:4px">Zu tun</h3><div class="mh-group">' + todo.join('') + '</div>' : '')
       + '<div class="ad-sec-head"><h2>Meine Kurse</h2><button type="button" class="ad-refresh" id="akNeu">+ Neuer Kurs</button></div>'
-      + (d.kurse.length ? '<div class="ad-list">' + d.kurse.map(function (k) {
+      + (d.kurse.length ? '<div class="ad-list ak-courses">' + d.kurse.map(function (k) {
         var next = d.termine.filter(function (t) { return t.kurs === k.id && !t.vorbei && !t.abgesagt; })[0];
         var bel = next ? next.belegung.gebucht + next.belegung.reserviert + (next.usc_gemeinsam ? next.belegung.usc : 0) : 0;
         return '<div class="ad-card"><div class="ad-card-top"><span class="ad-when">' + esc(k.titel) + '</span><span class="ad-tagline">' + (k.aktiv ? (k.sichtbar === false ? 'aktiv · versteckt' : 'aktiv') : 'Entwurf') + '</span></div>'

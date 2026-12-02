@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="FD Verwaltung">
 <meta name="theme-color" content="#15171C">
 <link rel="stylesheet" href="style.css?v=48">
-<link rel="stylesheet" href="admin.css?v=24">
+<link rel="stylesheet" href="admin.css?v=25">
 </head>
 <body class="ad-body">
 
@@ -68,14 +68,19 @@
 
       <div id="heuteSetup"></div>
 
-      <h3 class="hd-h">Heute</h3>
-      <div id="heuteList" class="ad-list"></div>
+      <div class="hd-cols">
+        <div class="hd-col">
+          <h3 class="hd-h">Heute</h3>
+          <div id="heuteList" class="ad-list"></div>
 
-      <h3 class="hd-h">Als N&auml;chstes</h3>
-      <div id="heuteNext" class="ad-list"></div>
-
-      <h3 class="hd-h">Offene Aufgaben</h3>
-      <div id="heuteTodo" class="ad-list"></div>
+          <h3 class="hd-h">Als N&auml;chstes</h3>
+          <div id="heuteNext" class="ad-list"></div>
+        </div>
+        <div class="hd-col">
+          <h3 class="hd-h">Offene Aufgaben</h3>
+          <div id="heuteTodo" class="ad-list"></div>
+        </div>
+      </div>
     </section>
 
     <!-- TERMINE -->
@@ -909,7 +914,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   }
 })();
 </script>
-<script src="admin-kurse.js?v=21"></script>
+<script src="admin-kurse.js?v=22"></script>
 <script src="admin-wiedervorlage.js?v=3"></script>
 <script src="admin-termine.js?v=4"></script>
 <script src="qr.js?v=1"></script>
