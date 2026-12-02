@@ -67,7 +67,7 @@
   }
   function ortText(k) {
     var o = String(k.ort || '').trim() || 'Forged Studio Solingen';
-    return /ohligs/i.test(o) ? o : o + ' – Ohligs';
+    return /forged|new ?forge/i.test(o) && !/ohligs/i.test(o) ? o + ' – Ohligs' : o;
   }
   /** Aufgeklappter Bereich: ganze Beschreibung und die wichtigsten Angaben */
   function mehrBox(k) {
