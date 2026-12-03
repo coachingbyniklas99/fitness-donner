@@ -136,7 +136,7 @@
         '<option value="ja">Ja, schon bezahlt (bar oder privat)</option></select>' +
         '<div class="ad-sub" id="tmPayHint">Nichts wird berechnet, keine Gutschrift. Der Kunde bekommt nur die Terminbestätigung, du vermerkst „noch nicht bezahlt“ intern.</div></div>' +
         '<div class="ad-field"><label for="tmName">Name</label><input type="text" id="tmName" autocomplete="off" value="' + esc(vor.name || '') + '"></div>' +
-        '<div class="ad-field"><label for="tmEmail">E-Mail</label><input type="email" id="tmEmail" autocomplete="off"' + (intern ? ' disabled placeholder="Kunde ohne E-Mail-Adresse"' : '') + ' value="' + (intern ? '' : esc(vor.email || '')) + '"></div>' +
+        '<div class="ad-field"><label for="tmEmail">E-Mail' + (intern ? '' : ' <span class="ad-meta" style="margin:0">optional</span>') + '</label><input type="email" id="tmEmail" autocomplete="off"' + (intern ? ' disabled placeholder="Kunde ohne E-Mail-Adresse"' : ' placeholder="leer lassen, wenn keine vorhanden"') + ' value="' + (intern ? '' : esc(vor.email || '')) + '"></div>' +
         '<div class="ad-field"><label for="tmPhone">Telefon (optional)</label><input type="tel" id="tmPhone" autocomplete="off" value="' + esc(vor.phone || '') + '"></div>' +
         '<div class="tm-sec"><div class="tm-lab"><span id="tmTermLab">Termine</span> <span id="tmZahl"></span></div><div class="tm-rows" id="tmRows"></div>' +
         '<button type="button" class="ad-mini" id="tmAdd">+ Weiteren Termin</button><div class="tm-sum" id="tmSum"></div></div>' +
@@ -155,7 +155,15 @@
       var art = o.querySelector('#tmArt'), kf = o.querySelector('#tmKarteF'), ks = o.querySelector('#tmKarte');
       var typ = o.querySelector('#tmTyp'), typF = o.querySelector('#tmTypF'), payF = o.querySelector('#tmPayF'), pay = o.querySelector('#tmPay');
       var mailEl = o.querySelector('#tmMail'), hintEl = o.querySelector('#tmHint');
-      function emailWert() { return intern ? String(vor.email || '') : String(o.querySelector('#tmEmail').value || '').trim(); }
+      var autoKey = '';   /* ohne E-Mail: Kunde wird beim Speichern nur mit Namen angelegt, dieser interne Schlüssel steht dann statt der Adresse */
+      function getippt() { return intern ? '' : String(o.querySelector('#tmEmail').value || '').trim(); }
+      function emailWert() { return intern ? String(vor.email || '') : (getippt() || autoKey); }
+      function ohneMail() { return intern ? vor.mailOk !== true : !getippt(); }
+      function schluessel(name) {
+        var m = emailWert();
+        if (m) return Promise.resolve(m);
+        return A.api('kunde2/anlegen', { body: { name: name, email: '', telefon: o.querySelector('#tmPhone').value, geburtsdatum: '' } }).then(function (r) { autoKey = r.key; return autoKey; });
+      }
 
       function karte() { return art.value === 'karte' ? karten.filter(function (x) { return x.code === ks.value; })[0] : null; }
       function istProbe() { return art.value === 'bar' && typ.value === 'probe'; }
@@ -271,24 +279,26 @@
 
       /* Probetraining speichern: eigener Weg im Worker (probe/eintragen) */
       function losProbe(force) {
-        var name = String(o.querySelector('#tmName').value || '').trim(), mail = emailWert();
+        var name = String(o.querySelector('#tmName').value || '').trim();
         if (!name) { meldung('Bitte einen Namen angeben.', true); return; }
-        if (!mail) { meldung('Bitte eine E-Mail-Adresse angeben.', true); return; }
         if (!pay.value) { meldung('Bitte wählen, ob das Probetraining schon bezahlt wurde.', true); return; }
         var r0 = rows[0];
         if (!r0.date || !r0.start) { meldung('Bitte Tag und Uhrzeit angeben.', true); return; }
-        var bezahlt = pay.value === 'ja', mitMail = mailEl.checked;
+        var bezahlt = pay.value === 'ja', mitMail = mailEl.checked && !ohneMail();
+        var gob = force === true ? o.querySelector('#tmForce') : o.querySelector('#tmGo'); gob.disabled = true;
+        schluessel(name).then(function (mail) {
         absenden('probe/eintragen', {
           name: name, email: mail, phone: o.querySelector('#tmPhone').value,
           date: r0.date, start: r0.start, minutes: Number(r0.minutes), ort: r0.ort,
           bezahlt: bezahlt, mail: mitMail, hinweis: mitMail ? hintEl.value : '', force: force === true
         }, force === true ? o.querySelector('#tmForce') : o.querySelector('#tmGo'), function (r) {
           info = null;
-          return (neukunde ? 'Kunde angelegt, Probetraining eingetragen: ' : 'Probetraining eingetragen: ') + fd(r.date) + ' ' + r.start + ' Uhr. ' +
+          return (neukunde || autoKey ? 'Kunde angelegt, Probetraining eingetragen: ' : 'Probetraining eingetragen: ') + fd(r.date) + ' ' + r.start + ' Uhr. ' +
             (bezahlt ? 'Bezahlt.' + (r.credit ? ' Gutschrift ' + A.eur(r.credit.amount) + ' (Code ' + r.credit.code + ') ist angelegt.' : r.credit_fehler ? ' Achtung: Die Gutschrift konnte nicht angelegt werden.' : '') : 'Noch nicht bezahlt (intern vermerkt).') +
             kalenderText(r) +
             (r.mail ? ' Der Kunde hat die Terminbestätigung bekommen.' : mitMail ? ' Achtung: Die Mail ging nicht raus.' : ' Keine Mail verschickt.');
         }, fertig);
+        }).catch(function (e) { gob.disabled = false; if (e && e.message === 'abgemeldet') return; meldung((e && e.message) || 'Der Kunde konnte nicht angelegt werden.', true); });
       }
 
       function los(force) {
@@ -300,9 +310,13 @@
         }
         var c = karte();
         if (c && rows.length > c.left) { meldung('Auf der Karte ' + (c.left === 1 ? 'ist nur noch 1 Einheit' : 'sind nur noch ' + c.left + ' Einheiten') + ' frei.', true); return; }
-        var mail = mailEl.checked, pendEl = o.querySelector('#tmPend');
+        var mail = mailEl.checked && !ohneMail(), pendEl = o.querySelector('#tmPend');
+        var nm = String(o.querySelector('#tmName').value || '').trim();
+        if (!nm) { meldung('Bitte einen Namen angeben.', true); return; }
+        var gob2 = force === true ? o.querySelector('#tmForce') : o.querySelector('#tmGo'); gob2.disabled = true;
+        schluessel(nm).then(function (schl) {
         absenden('termin/eintragen-mehrere', {
-          art: mk ? 'karte' : 'bar', code: mk ? ks.value : '', name: o.querySelector('#tmName').value, email: emailWert(),
+          art: mk ? 'karte' : 'bar', code: mk ? ks.value : '', name: o.querySelector('#tmName').value, email: schl,
           phone: o.querySelector('#tmPhone').value,
           termine: rows.map(function (r) { return { date: r.date, start: r.start, minutes: Number(r.minutes), ort: r.ort }; }),
           mail: mail, hinweis: mail ? hintEl.value : '', mitOffenen: pendEl.hidden ? true : o.querySelector('#tmPendOn').checked, force: force === true
@@ -313,6 +327,7 @@
             (r.mail ? ' Der Kunde hat EINE Mail mit ' + (r.mail_anzahl > 1 ? 'allen ' + r.mail_anzahl + ' Terminen' : 'dem Termin') + ' bekommen.'
               : mail ? ' Achtung: Die Mail ging nicht raus – sie steht aus (Termine unter „Termin eintragen“ später mailen).' : ' Keine Mail verschickt – die Termine warten auf die nächste Mail.');
         }, fertig);
+        }).catch(function (e) { gob2.disabled = false; if (e && e.message === 'abgemeldet') return; meldung((e && e.message) || 'Der Kunde konnte nicht angelegt werden.', true); });
       }
       o.querySelector('#tmForm').onsubmit = function (e) { e.preventDefault(); los(false); };
       o.querySelector('#tmForce').onclick = function () { los(true); };
@@ -326,10 +341,24 @@
           o.querySelector('#tmMailT').innerHTML = 'Terminbestätigung per Mail an den <b>Zahler</b> bzw. die hinterlegte Adresse schicken';
         }
       }
+      function mailUi() {   /* ohne getippte Adresse: keine Mail anbieten */
+        if (intern) return;
+        var leer = !getippt();
+        if (leer) {
+          mailEl.checked = false; mailEl.disabled = true; o.querySelector('#tmMailBox').hidden = true;
+          o.querySelector('#tmMailT').innerHTML = 'Keine Mail: ohne E-Mail-Adresse wird nichts verschickt. Du kannst sie sp&auml;ter im Kundenprofil nachtragen.';
+        } else if (mailEl.disabled) {
+          mailEl.disabled = false; mailEl.checked = true; o.querySelector('#tmMailBox').hidden = false;
+          artWechsel();
+        }
+      }
+      if (!intern) o.querySelector('#tmEmail').addEventListener('input', function () { mailUi();  });
       rowsRender();
       artWechsel();
       internMail();
+      mailUi();
       art.addEventListener('change', internMail); typ.addEventListener('change', internMail);
+      art.addEventListener('change', mailUi); typ.addEventListener('change', mailUi);
     }).catch(function (e) { if (e && e.message !== 'abgemeldet') A.note(e.message || 'Das hat nicht geklappt.', true); });
   }
 
