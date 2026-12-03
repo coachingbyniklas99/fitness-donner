@@ -153,6 +153,84 @@
   }
 
   /* ---------- Karte per Zahlungslink verkaufen ---------- */
+
+  /* ---------- Trainierte Person hinzufügen: Termine und Karten auf eine andere Person umstellen, der Kunde wird Zahler ---------- */
+  function person(p, fertig) {
+    var termine = (p.termine || []).filter(function (t) { return !/cancel|storn|abgesagt/i.test(String(t.status || '')); });
+    var karten = (p.karten || []).filter(function (k) { return k.kind === 'karte' && k.rolle !== 'Beschenkte:r'; });
+    var vorh = null;   /* gewählter vorhandener Kunde */
+    var o = fenster('Trainierte Person für ' + (p.name || 'diesen Kunden'),
+      '<form class="tm-form" id="k2Form">' +
+      '<p class="ad-hint" style="margin:0 0 14px"><b>' + esc(p.name || 'Dieser Kunde') + '</b> bleibt die zahlende Person: Rechnungen und Mails gehen an sie. Die Person, die trainiert (zum Beispiel der Sohn), bekommt ein eigenes Profil. Du wählst unten, welche Termine und Karten auf sie umgestellt werden.</p>' +
+      '<div class="ak-status" style="margin-bottom:14px">' +
+      '<label class="ak-rad"><input type="radio" name="k2Art" value="neu" checked><span><b>Neue Person anlegen</b></span></label>' +
+      '<label class="ak-rad"><input type="radio" name="k2Art" value="alt"><span><b>Vorhandenen Kunden wählen</b></span></label></div>' +
+      '<div id="k2Neu"><div class="ad-field"><label for="k2PName">Name der trainierten Person</label><input type="text" id="k2PName" autocomplete="off" placeholder="z. B. Max Palassos"></div>' +
+      '<div class="ad-field"><label for="k2PGeb">Geburtsdatum <span class="ad-meta" style="margin:0">optional</span></label><input type="date" id="k2PGeb"></div></div>' +
+      '<div id="k2Alt" hidden><div class="ad-field"><label for="k2PSuche">Kunden suchen</label><input type="search" id="k2PSuche" autocomplete="off" placeholder="Name oder E-Mail"></div><div class="k2-sug" id="k2PRes"></div><div id="k2PGew"></div></div>' +
+      (termine.length ? '<div class="kt-sec"><span class="kt-lab">Termine umstellen</span>' + termine.map(function (t) {
+        return '<label class="tm-check"><input type="checkbox" data-t="' + esc(t.id) + '" checked> ' + esc(fd(t.date) + ' ' + (t.start || '') + ' · ' + (t.label || 'Termin')) + '</label>';
+      }).join('') + '</div>' : '') +
+      (karten.length ? '<div class="kt-sec"><span class="kt-lab">Karten umstellen</span>' + karten.map(function (k) {
+        return '<label class="tm-check"><input type="checkbox" data-k="' + esc(k.code) + '" checked> ' + esc((k.label || 'Karte') + ' · ' + (k.rest || '') + ' · ' + k.code) + '</label>';
+      }).join('') + '</div>' : '') +
+      '<div class="tm-msg"></div>' +
+      '<div class="tm-actions"><button type="submit" class="btn btn-blitz" id="k2Go">Person anlegen und umstellen</button></div>' +
+      '</form>');
+    function art() { return ($(o, 'input[name=k2Art]:checked') || {}).value || 'neu'; }
+    Array.prototype.forEach.call(o.querySelectorAll('input[name=k2Art]'), function (r) {
+      r.onchange = function () {
+        var neu = art() === 'neu';
+        $(o, '#k2Neu').hidden = !neu; $(o, '#k2Alt').hidden = neu;
+        $(o, '#k2Go').textContent = neu ? 'Person anlegen und umstellen' : 'Umstellen';
+      };
+    });
+    var tm;
+    $(o, '#k2PSuche').oninput = function () {
+      var q = this.value.trim(), res = $(o, '#k2PRes');
+      clearTimeout(tm);
+      if (q.length < 2) { res.innerHTML = ''; return; }
+      tm = setTimeout(function () {
+        A.api('kunden/liste?q=' + encodeURIComponent(q)).then(function (d) {
+          var l = (d.kunden || []).filter(function (x) { return x.email !== p.email; }).slice(0, 6);
+          res.innerHTML = l.length ? l.map(function (x, i) { return '<button type="button" class="ad-mini" data-i="' + i + '">' + esc(x.name || x.email) + (x.intern ? ' <span class="ad-meta" style="margin:0">ohne E-Mail</span>' : ' <span class="ad-meta" style="margin:0">' + esc(x.email) + '</span>') + '</button>'; }).join('') : '<span class="ad-meta">Nichts gefunden.</span>';
+          Array.prototype.forEach.call(res.querySelectorAll('[data-i]'), function (b) {
+            b.onclick = function () {
+              var x = l[Number(b.getAttribute('data-i'))];
+              vorh = { key: x.email, name: x.name || '' };
+              res.innerHTML = '';
+              $(o, '#k2PGew').innerHTML = '<div class="kc-nudge" style="margin-top:0"><span>Gewählt: <b>' + esc(vorh.name || vorh.key) + '</b></span></div>';
+            };
+          });
+        }).catch(function () {});
+      }, 250);
+    };
+    $(o, '#k2Form').onsubmit = function (ev) {
+      ev.preventDefault();
+      var b = { key: p.email, key_name: p.name || '', termine: [], karten: [] };
+      if (art() === 'neu') {
+        var nm = val(o, '#k2PName');
+        if (!nm) { meldung(o, 'Bitte den Namen der trainierten Person eintragen.', true); return; }
+        b.neu_name = nm; b.neu_geburtsdatum = val(o, '#k2PGeb');
+      } else {
+        if (!vorh) { meldung(o, 'Bitte einen Kunden suchen und auswählen.', true); return; }
+        b.person = vorh.key; b.person_name = vorh.name;
+      }
+      Array.prototype.forEach.call(o.querySelectorAll('[data-t]:checked'), function (c) { b.termine.push(c.getAttribute('data-t')); });
+      Array.prototype.forEach.call(o.querySelectorAll('[data-k]:checked'), function (c) { b.karten.push(c.getAttribute('data-k')); });
+      var go = $(o, '#k2Go'); go.disabled = true;
+      A.api('kunde2/person-zuordnen', { body: b }).then(function (r) {
+        zu();
+        A.note((r.name || 'Person') + ' ist jetzt die trainierte Person' + (r.termine || r.karten ? ' (' + (r.termine ? r.termine + (r.termine === 1 ? ' Termin' : ' Termine') : '') + (r.termine && r.karten ? ', ' : '') + (r.karten ? r.karten + (r.karten === 1 ? ' Karte' : ' Karten') : '') + ' umgestellt).' : '.'));
+        if (window.FDKunden && window.FDKunden.oeffnen) window.FDKunden.oeffnen(r.key); else if (fertig) fertig();
+      }).catch(function (e) {
+        go.disabled = false;
+        if (e && e.message === 'abgemeldet') return;
+        meldung(o, (e && e.message) || 'Das hat nicht geklappt.', true);
+      });
+    };
+  }
+
   function qrSvg(url) {
     if (typeof window.qrcode !== 'function') return '';
     var q = window.qrcode(0, 'M'); q.addData(url); q.make();
@@ -258,7 +336,9 @@
       ((p.zahlt_fuer || []).length ? '<dt>Zahlt f&uuml;r</dt><dd><span class="k2-chips">' + p.zahlt_fuer.map(function (x) { return '<button type="button" class="ad-mini" data-k2="oeffnen:' + esc(x.key) + '">' + esc(x.name || 'Kunde') + '</button>'; }).join('') + '</span></dd>' : '') +
       '</dl></div>' +
       '<div class="ad-actions" style="margin-top:14px"><button type="button" class="ad-mini" data-k2="daten">Angaben bearbeiten</button>' +
-      '<button type="button" class="ad-mini" data-k2="zahler">' + (p.zahler ? 'Zahler &auml;ndern' : 'Zahler festlegen') + '</button></div></div>';
+      '<button type="button" class="ad-mini" data-k2="zahler">' + (p.zahler ? 'Zahler &auml;ndern' : 'Zahler festlegen') + '</button>' +
+      (p.zahler ? '' : '<button type="button" class="ad-mini" data-k2="person">Trainierte Person hinzuf&uuml;gen</button>') + '</div>' +
+      (p.zahler ? '' : '<p class="ad-hint" style="margin-top:10px">Hat zum Beispiel die Mutter gebucht, aber der Sohn trainiert? Mit &bdquo;Trainierte Person hinzuf&uuml;gen&ldquo; stellst du Termine und Karten auf ihn um. Die Mutter bleibt Zahlerin.</p>') + '</div>';
     if (p.daten && !(p.termine || []).length && !(p.karten || []).length) {
       html += '<details class="pf-d" style="margin-top:14px"><summary>Kunde l&ouml;schen</summary><div class="pf-in"><p class="ad-hint">Nur m&ouml;glich, solange der Kunde noch keine Termine, Karten oder zugeordneten Adressen hat (zum Beispiel nach einem Tippfehler). Die Anamnese-Notizen werden mit gel&ouml;scht.</p>' +
         '<button type="button" class="ad-mini ak-red" data-k2="loeschen">Kunde l&ouml;schen</button></div></details>';
@@ -273,6 +353,7 @@
         var a = b.getAttribute('data-k2');
         if (a === 'daten') return daten(p, fertig);
         if (a === 'zahler') return zahler(p, fertig);
+        if (a === 'person') return person(p, fertig);
         if (a === 'loeschen') {
           if (!b.getAttribute('data-sicher')) { b.setAttribute('data-sicher', '1'); b.textContent = 'Wirklich endgültig löschen?'; return; }
           b.disabled = true;
@@ -294,7 +375,7 @@
     });
   }
 
-  window.FDKunde2 = { neu: neu, daten: daten, zahler: zahler, karteLink: karteLink, vorschlaegeHtml: vorschlaegeHtml, angabenHtml: angabenHtml, binden: binden };
+  window.FDKunde2 = { neu: neu, daten: daten, zahler: zahler, person: person, karteLink: karteLink, vorschlaegeHtml: vorschlaegeHtml, angabenHtml: angabenHtml, binden: binden };
 
   /* Knopf „Kunde anlegen“ im Reiter Kunden und Kachel auf „Heute“ */
   function einhaengen() {
