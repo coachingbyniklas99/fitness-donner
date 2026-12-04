@@ -12,13 +12,13 @@
 .h3-sub{margin-top:18px;font-size:14px;color:var(--muted)}
 .h3-sub a{color:var(--bone);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--blitz)}
 .h3-photo{position:relative;align-self:stretch;min-height:420px}
-.h3-photo img{position:absolute;right:0;bottom:0;height:100%;width:100%;object-fit:cover;object-position:50% 12%;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28%),linear-gradient(0deg,transparent 0,#000 6%);-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(90deg,transparent 0,#000 28%),linear-gradient(0deg,transparent 0,#000 6%);mask-composite:intersect}
+.h3-photo img{position:absolute;right:0;bottom:0;height:100%;width:100%;object-fit:cover;object-position:55% 0%;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28%,#000 88%,transparent 100%),linear-gradient(0deg,transparent 0,#000 6%,#000 88%,transparent 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0,#000 28%,#000 88%,transparent 100%),linear-gradient(0deg,transparent 0,#000 6%,#000 88%,transparent 100%);mask-composite:intersect}
 @media(max-width:900px){
   .h3-grid{grid-template-columns:1fr;min-height:0;max-height:none}
-  .h3-photo{order:-1;min-height:0;height:min(80vw,340px)}
-  .h3-photo img{object-position:50% 8%;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 40%);mask-image:linear-gradient(0deg,transparent 0,#000 40%);-webkit-mask-composite:source-over;mask-composite:add}
+  .h3-photo{order:-1;min-height:0;height:min(80vw,340px);margin:0 -18px}
+  .h3-photo img{object-position:50% 0%;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 40%);mask-image:linear-gradient(0deg,transparent 0,#000 40%);-webkit-mask-composite:source-over;mask-composite:add}
   .h3-copy{padding:0 0 40px;margin-top:-44px}
   .sw-ctl{display:none}
   .h3-lead{max-width:none}
