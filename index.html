@@ -301,6 +301,10 @@
   .mbar .mb-book{flex:1;background:var(--blitz);color:#15171C}
   .mbar .mb-wa{flex:0 0 52px;width:52px;background:rgba(236,233,226,.08);border:1px solid rgba(236,233,226,.2);color:#25D366}
   .mbar .mb-wa svg{width:26px;height:26px}
+  .mbar .mb-chat{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:52px;padding:0 13px 0 10px;border:0;border-radius:999px;background:#F4F1EA;color:#15171C;font:700 14px/1 var(--body);cursor:pointer}
+  .mbar .mb-chat svg{width:22px;height:22px;flex:none;color:#15171C}
+  .mbar .mb-chat i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em;background:#15171C;color:var(--blitz);padding:3px 5px;border-radius:5px}
+  .mbar .mb-book{font-size:14px;letter-spacing:.02em;padding:0 6px;text-align:center;line-height:1.15}
   body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   body:has(.nav-links.open) .mbar,body:has(.hl:not([hidden])) .mbar{display:none}
   body:has(.nav-links.open) .hv-logo{visibility:hidden}
@@ -857,6 +861,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 <div class="mbar">
   <a class="mb-book" href="termin-buchen.html">Termin buchen</a>
   <a class="mb-wa" href="https://wa.me/491776311404" aria-label="Per WhatsApp schreiben"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.27-1.38A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.13 15.07l-.3-.18-3.13.82.84-3.05-.2-.31A8.1 8.1 0 0 1 12.04 3.8Zm-3.1 4.1c-.17 0-.45.06-.69.32-.23.26-.9.88-.9 2.15s.92 2.5 1.05 2.67c.13.17 1.8 2.86 4.45 3.9 2.2.87 2.65.7 3.13.65.48-.04 1.54-.63 1.76-1.24.22-.6.22-1.13.15-1.24-.06-.1-.23-.17-.49-.3-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.58.13-.17.26-.67.85-.82 1.02-.15.17-.3.2-.56.07-.26-.13-1.1-.4-2.09-1.29-.77-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.07-.13-.58-1.4-.8-1.92-.2-.5-.42-.43-.58-.44h-.5Z"/></svg></a>
+  <button type="button" class="mb-chat" id="mbChat" aria-label="Frag Donny, den KI-Assistenten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5l1.9 5.2 5.2 1.9-5.2 1.9L11 17.7l-1.9-5.2L3.9 10.6l5.2-1.9z"/><path d="M18.5 3v4M16.5 5h4M18 15.5v3.5M16.2 17.2h3.6"/></svg><span>Frag Donny</span><i>KI</i></button>
 </div>
 <script>
 /* Startseite: Studio-Karte spielt den "Startschuss" ab, sobald sie sichtbar wird; untere Leiste (Handy) erst ab "Personal Training" */
@@ -870,6 +875,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
     }, { threshold: 0.35 });
     io.observe(card);
   }
+  var mc=document.getElementById('mbChat');if(mc)mc.addEventListener('click',function(){var h=document.getElementById('fd-chat'),b=h&&h.shadowRoot&&h.shadowRoot.querySelector('.start');if(b)b.click();else location.href='faq.html';});
   var bar = document.querySelector('.mbar'), sec = document.getElementById('leistungen'), cta = document.querySelector('section.cta, section.cta-slim');
   if (!bar || !sec) return;
   var raf = 0;
@@ -898,7 +904,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="menue.js?v=1" defer></script>
-<script src="chat.js?v=3" defer></script>
+<script src="chat.js?v=4" defer></script>
 <script src="nav2.js?v=1" defer></script>
 </body>
 </html>
