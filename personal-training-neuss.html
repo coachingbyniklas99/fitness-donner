@@ -38,7 +38,7 @@
   "description": "1:1 Personal Training in Neuss bei Iron&Soul: individuelles Coaching, Kraftaufbau und Hyrox-Vorbereitung auf der Outdoor-Race-Fläche."
 }
 </script>
-<link rel="stylesheet" href="style.css?v=58">
+<link rel="stylesheet" href="style.css?v=59">
 <style>
 /* WhatsApp als runder Knopf neben "Termin buchen" */
 .btn.btn-wa{background:#25D366;border-color:#25D366;color:#fff;padding:0;width:52px;min-width:52px;height:52px;border-radius:999px}
@@ -257,9 +257,22 @@
 .rvB-foot .rv-g{margin:0}
 .sct{position:relative;overflow:clip;background:var(--bg);color:var(--bone);padding:140px 0 128px;isolation:isolate}
 .sct-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:grayscale(30%) brightness(.55) contrast(1.05)}
-.sct::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(21,23,28,.9) 0,rgba(21,23,28,.55) 55%,rgba(21,23,28,.35) 100%),linear-gradient(0deg,rgba(21,23,28,.7) 0,rgba(21,23,28,0) 45%)}
+.sct::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(21,23,28,.8) 0,rgba(21,23,28,.42) 42%,rgba(21,23,28,.08) 78%,rgba(21,23,28,0) 100%),linear-gradient(0deg,rgba(21,23,28,.55) 0,rgba(21,23,28,0) 40%)}
+.sct h2,.sct p,.sct .cta-tel{text-shadow:0 2px 22px rgba(10,11,14,.55)}
 .sct-word{position:absolute;right:-1%;bottom:-.2em;font-family:var(--display);text-transform:uppercase;font-size:clamp(140px,24vw,380px);line-height:1;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(239,185,46,.35);pointer-events:none;user-select:none;z-index:-1}
 .sct-grid{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:72px;align-items:end}
+/* Neuss: Foto füllt den ganzen Abschnitt, der Text liegt rechts im Bild (Trainer steht links) */
+@media(min-width:901px){
+  section.sct.sct-neuss .sct-bg{left:0;right:auto;width:100%;-webkit-mask-image:none;mask-image:none;object-position:50% 52%;transform:scale(1.06);transform-origin:right center}
+  section.sct.sct-neuss::before{background:linear-gradient(270deg,rgba(21,23,28,.86) 0,rgba(21,23,28,.62) 36%,rgba(21,23,28,.12) 72%,rgba(21,23,28,0) 100%),linear-gradient(0deg,rgba(21,23,28,.6) 0,rgba(21,23,28,0) 38%),linear-gradient(180deg,var(--bg) 0,rgba(21,23,28,0) 16%)}
+  section.sct.sct-neuss .sct-grid{grid-template-columns:minmax(0,540px);justify-content:end;align-items:start}
+  section.sct.sct-neuss .sct-word{right:auto;left:-1%}
+}
+@media(max-width:900px){
+  section.sct.sct-neuss{padding-top:290px}
+  section.sct.sct-neuss .sct-bg{object-position:30% 50%}
+  section.sct.sct-neuss::before{background:linear-gradient(180deg,rgba(21,23,28,.35) 0,rgba(21,23,28,0) 22%,rgba(21,23,28,.62) 56%,#15171C 100%)}
+}
 .sct h2{font-size:clamp(46px,7.2vw,108px);line-height:1.02;margin-top:18px}
 .sct h2 em{font-style:normal;color:var(--blitz)}
 .sct p{margin:0;font-size:17.5px;line-height:1.6;color:#DAD8D2;max-width:480px}
@@ -451,7 +464,7 @@
       <p class="sto-lead">Ich trainiere dich im Iron&amp;Soul &ndash; mit einer Hyrox-Outdoor-Fl&auml;che, die es im Rheinland selten gibt.</p>
       <ul class="stk"><li><span class="stk-c"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg></span><b>2.300&nbsp;m&sup2;</b><small>Freie Gewichte, Maschinen, Indoor-Laufbahn</small></li><li><span class="stk-c"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h15a3 3 0 0 0 3-3"/><path d="M6 16v-5h7v5"/><path d="M5 19.5h14"/></svg></span><b>Hyrox-Outdoor-Area</b><small>500&nbsp;m&sup2; mit Wettkampf-Equipment</small></li><li><span class="stk-c"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 16.5V8h3a2.6 2.6 0 0 1 0 5.2h-3"/></svg></span><b>200 Parkpl&auml;tze</b><small>direkt am Club</small></li><li><span class="stk-c"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 19.5h10"/><path d="M9 4c-1.6 1.6 1.6 3.2 0 4.8S10.6 12 9 13.6M15 4c-1.6 1.6 1.6 3.2 0 4.8s1.6 3.2 0 4.8"/></svg></span><b>Sauna &amp; Recovery</b><small>zum Abschalten nach dem Training</small></li><li><span class="stk-c"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><b>Schnell erreichbar</b><small>Innenstadt, Holzheim, Grimlinghausen, D&uuml;sseldorf</small></li><li><span class="stk-c"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><b>Ohne Mitgliedschaft</b><small>im Probetraining den Club ausprobieren</small></li></ul>
       <details class="sto-mehr"><summary>Mehr zum Standort</summary><p>Wir trainieren im Iron&amp;Soul an der Römerstraße 120. Auf 2.300 m² findest du freie Gewichte, Maschinen, eine Indoor-Laufbahn sowie Sauna und Recovery-Bereich für danach.</p><p>Das Besondere ist die <b>500 m² große Hyrox-Outdoor-Area</b>: eine Wettkampffläche im Außenbereich, auf der sich Sled Push, Sled Pull, Farmers Carry und Sandbag Lunges unter realen Bedingungen trainieren lassen. In dieser Form findet man das im Rheinland selten.</p><p>Anfahrt ist unkompliziert: Der Club hat rund 200 Parkplätze. Aus der Neusser Innenstadt, aus Holzheim, Grimlinghausen oder vom linksrheinischen Düsseldorf bist du zügig da. Für unser erstes gemeinsames Training brauchst du noch keine Mitgliedschaft – du kannst Club und Coaching erst einmal ausprobieren.</p></details>
-      <div class="sto-adr"><div><small>Adresse</small><b>Iron&amp;Soul Neuss<br>Römerstraße 120 · 41462 Neuss</b></div><a class="btn btn-ghost btn-sm" href="https://www.google.com/maps/search/?api=1&amp;query=Iron%26Soul%2C+R%C3%B6merstra%C3%9Fe+120%2C+41462+Neuss" target="_blank" rel="noopener">Route ansehen &rarr;</a></div>
+      
     </div>
   </div>
 </section>
@@ -501,7 +514,7 @@
     </div>
   </div>
 </section>
-<section class="sct">
+<section class="sct sct-neuss">
   <img width="1300" height="990" class="sct-bg" src="wallballs-1300.webp" alt="Niklas Donner fängt im Iron&amp;Soul einen Wall Ball beim Training" loading="lazy" style="object-position:60% 55%;filter:grayscale(15%) brightness(.9) contrast(1.05)" srcset="wallballs-800.webp 800w, wallballs-1300.webp 1300w, wallballs-1800.webp 1800w" sizes="100vw">
   <div class="sct-word" aria-hidden="true">Los</div>
   <div class="wrap sct-grid">
