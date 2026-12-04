@@ -154,3 +154,61 @@ a.zb-i:focus-visible{outline:2px solid var(--blitz);outline-offset:2px}
 .cs-btns .btn-wa{background:#1d2a22;border:1px solid rgba(37,211,102,.45);color:#25D366;padding:14px 18px}
 .cs-btns .btn-wa svg{width:22px;height:22px}
 @media(max-width:700px){.cta-slim{padding:48px 0}.cs-btns .btn-blitz{flex:1 1 100%}.cs-btns .btn-ghost{flex:1 1 auto}}
+
+/* Startseite: Bewertungen als Zitat-Buehne (wie Gesundheitstraining) */
+.rvx{position:relative;overflow:clip;background:var(--bg);padding:112px 0 104px;border-top:1px solid rgba(236,233,226,.08)}
+.rvx h2{font-size:clamp(40px,5.4vw,76px);line-height:1.04;margin-top:18px}
+.rvx h2 em{font-style:normal;color:var(--blitz)}
+.rv-stars{color:var(--blitz);letter-spacing:.14em;font-size:20px;line-height:1}
+.rv-score b{display:block;font-family:var(--display);font-weight:400;line-height:.9;color:var(--bone)}
+.rv-sub{color:var(--muted);font-size:14px;margin-top:10px}
+.rv-sub strong{color:var(--bone);font-weight:600}
+.rv-g{display:inline-flex;align-items:center;gap:10px;margin-top:26px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blitz);border-bottom:1px solid var(--blitz);padding-bottom:4px}
+.rv-note{margin-top:34px;max-width:430px;font-size:12.5px;line-height:1.6;color:#7E8591}
+.rvx .ava{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;letter-spacing:.04em;flex-shrink:0}
+.rv-who{display:flex;align-items:center;gap:14px}
+.rv-who strong{display:block;font-weight:600;color:var(--bone);font-size:16px}
+.rv-who div span{display:block;font-size:12px;letter-spacing:.06em;color:var(--muted);margin-top:2px}
+
+/* ===== A: Zitat-Bühne ===== */
+.rvA-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:88px;align-items:center}
+.rvA .rv-score b{font-size:clamp(110px,13vw,190px);margin-top:34px}
+.rvA .rv-stars{margin-top:20px}
+.rvA-mark{position:absolute;right:-1%;top:-4%;font-family:var(--display);font-size:clamp(300px,38vw,620px);line-height:1;color:transparent;-webkit-text-stroke:1px rgba(236,233,226,.06);pointer-events:none;user-select:none}
+.rvA-stage{position:relative;z-index:2}
+.rvA-view{position:relative;overflow:hidden;touch-action:pan-y;outline:none;cursor:grab}
+.rvA-view:focus-visible{box-shadow:0 0 0 2px var(--blitz);border-radius:2px}
+.rvA-track{display:flex;align-items:flex-start;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.rvA-view{transition:height .5s cubic-bezier(.3,.7,.2,1)}
+.rvA-s{flex:0 0 100%;min-width:0;padding-right:4px}
+.rvA-s blockquote{margin:0;font-weight:500;font-size:clamp(21px,2.5vw,32px);line-height:1.38;letter-spacing:-.005em;color:var(--bone)}
+.rvA-s.long blockquote{font-size:clamp(17px,1.6vw,20px);line-height:1.6;font-weight:400;color:#DAD8D2}
+.rvA-s blockquote::before{content:"\201C";display:block;font-family:var(--display);font-size:96px;line-height:1;height:46px;margin-bottom:10px;color:var(--blitz)}
+.rvA-s .rv-who{margin-top:34px}
+.rvA-ctl{display:flex;align-items:center;gap:22px;margin-top:38px}
+.rvA-btn{appearance:none;width:52px;height:52px;border-radius:50%;border:1px solid rgba(236,233,226,.26);background:transparent;color:var(--bone);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.25s}
+.rvA-btn:hover:not([disabled]){background:var(--blitz);border-color:var(--blitz);color:#15171C}
+.rvA-btn[disabled]{opacity:.25;cursor:default}
+.rvA-btn svg{width:20px;height:20px}
+.rvA-bars{display:flex;gap:6px;flex:1;max-width:300px}
+.rvA-bars button{appearance:none;border:0;padding:12px 0;background:none;flex:1;cursor:pointer}
+.rvA-bars button i{display:block;height:3px;background:rgba(236,233,226,.18);transition:background .4s}
+.rvA-bars button[aria-current="true"] i{background:var(--blitz)}
+.rvA-cnt{font-family:var(--display);font-size:20px;letter-spacing:.06em;color:var(--muted)}
+.rvA-cnt b{color:var(--bone);font-weight:400}
+
+@media(max-width:900px){
+  .rvx h2{font-size:clamp(38px,11.4vw,64px)}
+  .rvx{padding:64px 0 64px}
+  .rvA-grid{grid-template-columns:minmax(0,1fr);gap:34px}
+  .rvA-grid>*{min-width:0}
+  .rvA .rv-score{display:flex;align-items:center;gap:20px;margin-top:26px}
+  .rvA .rv-score b{font-size:92px;margin-top:0}
+  .rvA .rv-stars{margin-top:0}
+  .rvA-mark{font-size:300px;top:-1%}
+  .rvA-s blockquote{font-size:20px}
+  .rvA-s.long blockquote{font-size:16.5px}
+  .rvA-ctl{margin-top:26px;gap:16px}
+  .rvA-btn{width:46px;height:46px}
+}
+@media(prefers-reduced-motion:reduce){.rvA-track{transition:none!important}}
