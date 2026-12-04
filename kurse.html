@@ -40,7 +40,6 @@
 }
 </script>
 <link rel="stylesheet" href="style.css?v=59">
-<link rel="stylesheet" href="early-bird-teaser.css?v=1">
 <style>
 /* Kopfbereich, Marquee, Zeitleiste und Bewertungen wie auf den Training-Seiten */
 .hxh{position:relative;overflow:hidden;min-height:min(calc(100svh - 113px),820px);display:flex;flex-direction:column;justify-content:flex-end;padding:0;background:var(--bg)}
@@ -158,20 +157,16 @@
 .kz h2,.kz-h h2{font-size:clamp(38px,5.2vw,72px);line-height:1.04;margin-top:18px}
 .kz h2 em,.kz-h h2 em{font-style:normal;color:var(--blitz)}
 .kz .lead{color:#B6B9C1;font-size:17px;max-width:600px;margin-top:20px;line-height:1.6}
-.hxh-next{margin-top:22px;font-size:14px;color:#D3D5DA}
-.hxh-next a{display:inline;color:inherit;border-bottom:1px solid rgba(236,233,226,.3);padding-bottom:2px;transition:color .2s,border-color .2s}
-.hxh-next a:hover{color:var(--blitz);border-color:var(--blitz)}
-.hxh-next a::before{content:"";display:inline-block;width:8px;height:8px;background:var(--blitz);margin-right:10px;vertical-align:1px;transform:rotate(45deg)}
-.hxh-next b{color:var(--bone);font-weight:600}
-
-/* WhatsApp-Hinweis unter dem Marquee */
-.kw{background:linear-gradient(90deg,rgba(239,185,46,.13),rgba(239,185,46,.05));border-bottom:1px solid rgba(239,185,46,.28)}
-.kw-in{display:flex;align-items:center;gap:20px;padding-top:16px;padding-bottom:16px}
-.kw-ico{width:40px;height:40px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-.kw-ico svg{width:22px;height:22px}
-.kw p{flex:1;min-width:0;font-size:15px;line-height:1.45;color:#d6d8dc}
-.kw p b{color:var(--bone)}
-.kw p span{color:var(--muted);font-size:13.5px;display:block}
+.nx{display:block;max-width:540px;margin-top:26px;padding:14px 18px 15px;border:1px solid rgba(239,185,46,.5);border-left:4px solid var(--blitz);background:rgba(14,15,18,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:inherit;transition:background .2s,border-color .2s}
+.nx:hover{background:rgba(239,185,46,.1);border-color:var(--blitz)}
+.nx-l{display:block;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--blitz)}
+.nx-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;margin-top:8px}
+.nx-d{font-family:var(--display);text-transform:uppercase;font-size:30px;line-height:1;color:var(--bone);white-space:nowrap}
+.nx-d small{display:block;font-family:var(--body);font-size:12px;letter-spacing:.12em;color:#C9CBD0;margin-top:6px;font-weight:600}
+.nx-t b{display:block;font-size:16px;line-height:1.3;color:var(--bone)}
+.nx-t em{display:block;font-style:normal;font-size:13.5px;color:#8fd49a;margin-top:2px;font-weight:600}
+.nx-t em.knapp{color:var(--blitz)}
+.nx-go{color:var(--blitz);font-size:22px;line-height:1}
 
 /* Kurs-Karten (statt Wochenraster) */
 #kursplan{padding:104px 0 40px}
@@ -184,10 +179,17 @@
 .kc-body{position:relative;z-index:2;margin-top:-34px}
 .kc-loc{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .kc h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(34px,4.2vw,54px);line-height:1.02;margin-top:8px}
-.kc-txt{color:#B6B9C1;font-size:16px;line-height:1.65;margin-top:14px;max-width:560px}
-.kc-chips{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;color:#C9CBD0}
-.kc-chips li::before{content:"";display:inline-block;width:6px;height:6px;background:var(--blitz);margin-right:9px;vertical-align:middle}
-.kc-chips b{color:var(--bone);font-weight:600}
+.kc-ico{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px;margin:22px 0 0;padding:0}
+.kc-ico li{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.kc-c{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;border:1.5px solid var(--blitz);background:rgba(239,185,46,.07);color:var(--blitz);margin-bottom:6px}
+.kc-ico b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:19px;line-height:1.1;color:var(--bone)}
+.kc-ico small{font-size:13px;line-height:1.35;color:#B6B9C1}
+.kc-mehr{margin-top:20px;border-top:1px solid rgba(236,233,226,.14)}
+.kc-mehr summary{cursor:pointer;list-style:none;padding:14px 0 4px;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--blitz);display:flex;align-items:center;gap:10px}
+.kc-mehr summary::-webkit-details-marker{display:none}
+.kc-mehr summary::after{content:"+";font-size:20px;line-height:1}
+.kc-mehr[open] summary::after{content:"\2212"}
+.kc-mehr p{color:#B6B9C1;font-size:15.5px;line-height:1.65;margin:8px 0 0;max-width:560px}
 .kc-lh{margin-top:30px;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
 .kc-rows{margin-top:10px;border-top:1px solid rgba(236,233,226,.14)}
 .kc-rows[data-open="0"] .kc-row.late{display:none}
@@ -218,6 +220,7 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
 .ko-c{min-width:0}
 .ko-ph{position:relative;margin:0;aspect-ratio:16/10;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,#000 55%,transparent 100%)}
 .ko-ph img{display:block;width:100%;height:100%;object-fit:cover;filter:contrast(1.04) brightness(1.12)}
+.ko-dots{display:none}
 .ko-b{position:relative;z-index:2;margin-top:-30px}
 .ko-tag{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--blitz)}
 .ko-b h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(30px,3.6vw,46px);line-height:1.04;margin-top:8px}
@@ -235,26 +238,41 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
 
 
 @media(max-width:900px){
-  .hxh-facts .wrap{grid-template-columns:1fr}
-  .hxh-facts .wrap>div,.hxh-facts .wrap>div+div{padding:14px 0;border-left:0}
-  .hxh-facts .wrap>div+div{border-top:1px solid rgba(236,233,226,.14)}
-  .hxh-facts b{font-size:20px}
+  .hxh{min-height:0}
+  .hxh-bg{top:-150px;bottom:0;height:auto;width:100%}
+  .hxh-bg img{object-position:50% 30%}
+  .hxh-bg::after{background:linear-gradient(180deg,rgba(21,23,28,.5) 0,rgba(21,23,28,.12) 24%,rgba(21,23,28,.78) 56%,var(--bg) 100%)}
+  .hxh-in{padding-top:128px;padding-bottom:20px}
+  .hxh h1{font-size:clamp(44px,12.5vw,60px)}
+  .hxh-p{font-size:16px;margin-top:14px}
+  .nx{margin-top:20px;padding:12px 14px 13px}
+  .nx-d{font-size:26px}
+  .nx-t b{font-size:15px}
+  .hxh .hero-ctas{margin-top:18px}
+  .hxh-facts .wrap{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hxh-facts .wrap>div,.hxh-facts .wrap>div+div{padding:14px 8px 14px 0;border-top:0}
+  .hxh-facts .wrap>div+div{padding-left:12px;border-left:1px solid rgba(236,233,226,.14)}
+  .hxh-facts b{font-size:15px;line-height:1.15}
+  .hxh-facts b::before{display:block;margin:0 0 8px}
+  .hxh-facts span{display:none}
   #kursplan{padding:64px 0 24px}
   .kc-grid{gap:56px;margin-top:36px}
   .ko{padding-top:64px}
-  .ko-grid{grid-template-columns:1fr;gap:48px;margin-top:34px}
+  .ko-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:34px -20px 0;padding:0 20px;scroll-padding-left:20px}
+  .ko-grid::-webkit-scrollbar{display:none}
+  .ko-c{flex:0 0 84%;scroll-snap-align:start}
+  .ko-dots{display:flex;justify-content:center;gap:8px;margin-top:22px}
+  .ko-dots i{width:8px;height:8px;border-radius:50%;background:rgba(236,233,226,.25);transition:background .25s,width .25s}
+  .ko-dots i.on{background:var(--blitz);width:22px;border-radius:8px}
 }
 @media(max-width:700px){
-  .kw-in{flex-wrap:wrap;gap:12px 14px}
-  .kw p{flex:1 1 calc(100% - 60px)}
-  .kw .btn{width:100%}
   .kc-dt{font-size:22px}
   .kc-row{gap:12px;padding:14px 2px}
   .kc-when{font-size:17px;padding:7px 13px 6px}
   .kc-act .btn{flex:1 1 100%}
   .hxh .hero-ctas .btn{flex:1 1 0;padding-left:10px;padding-right:10px;font-size:12.5px;letter-spacing:.06em;white-space:nowrap}
 }
-@media(prefers-reduced-motion:reduce){.hxh-next a{transition:none}}
+@media(prefers-reduced-motion:reduce){.nx{transition:none}}
 </style>
 <script src="xmas.js?v=5"></script>
 <script src="consent.js?v=2" defer></script>
@@ -319,12 +337,12 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
   <figure class="hxh-bg"><img src="forged-schritt-1800.webp" width="1800" height="1013" alt="Teilnehmer beim Ausfallschritt auf der Kunstrasenbahn im Forged Studio, im Hintergrund trainieren weitere Gruppen" fetchpriority="high" srcset="forged-schritt-800.webp 800w, forged-schritt-1300.webp 1300w, forged-schritt-1800.webp 1800w" sizes="(max-width:700px) 380px, 100vw"></figure>
   <div class="wrap hxh-in">
     <h1><span class="hxh-l"><span>Kurse in</span></span><span class="hxh-l"><span><em>Solingen.</em></span></span></h1>
-    <p class="hxh-p hxh-r" style="--d:.5s">Kleine Gruppen, Technik vor Tempo, jede &Uuml;bung in drei St&auml;rken. Im Forged Studio in Ohligs, ab Januar auch donnerstags im PRIDE Solingen.</p>
-    <div class="hero-ctas hxh-r" style="--d:.62s">
+    <p class="hxh-p hxh-r" style="--d:.5s">Kleine Gruppen, saubere Technik &ndash; im Forged Studio und ab Januar im PRIDE.</p>
+    <div id="khNextLine" class="hxh-r" style="--d:.6s" hidden></div>
+    <div class="hero-ctas hxh-r" style="--d:.7s">
       <a class="btn btn-blitz" href="#kursplan">Termine ansehen</a>
       <a class="btn btn-ghost" href="#kurspreise">Preise &amp; Karten</a>
     </div>
-    <p class="hxh-next hxh-r" id="khNextLine" style="--d:.74s" hidden></p>
   </div>
   <div class="hxh-facts hxh-r" style="--d:.9s">
     <div class="wrap">
@@ -334,35 +352,6 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
     </div>
   </div>
 </header>
-<div class="hxm" aria-hidden="true"><div class="hxm-t"><div class="hxm-g"><span class="r">Laufband</span><span>SkiErg</span><span class="r">Sled Push</span><span>Rudern</span><span class="r">Echo-Bike</span><span>Wall Balls</span><span class="r">Kraft</span><span>Technik</span></div><div class="hxm-g"><span class="r">Laufband</span><span>SkiErg</span><span class="r">Sled Push</span><span>Rudern</span><span class="r">Echo-Bike</span><span>Wall Balls</span><span class="r">Kraft</span><span>Technik</span></div><div class="hxm-g"><span class="r">Laufband</span><span>SkiErg</span><span class="r">Sled Push</span><span>Rudern</span><span class="r">Echo-Bike</span><span>Wall Balls</span><span class="r">Kraft</span><span>Technik</span></div><div class="hxm-g"><span class="r">Laufband</span><span>SkiErg</span><span class="r">Sled Push</span><span>Rudern</span><span class="r">Echo-Bike</span><span>Wall Balls</span><span class="r">Kraft</span><span>Technik</span></div></div></div>
-<div class="kw" role="note">
-  <div class="wrap kw-in">
-    <span class="kw-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.27-1.38A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.13 15.07l-.3-.18-3.13.82.84-3.05-.2-.31A8.1 8.1 0 0 1 12.04 3.8Zm-3.1 4.1c-.17 0-.45.06-.69.32-.23.26-.9.88-.9 2.15s.92 2.5 1.05 2.67c.13.17 1.8 2.86 4.45 3.9 2.2.87 2.65.7 3.13.65.48-.04 1.54-.63 1.76-1.24.22-.6.22-1.13.15-1.24-.06-.1-.23-.17-.49-.3-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.58.13-.17.26-.67.85-.82 1.02-.15.17-.3.2-.56.07-.26-.13-1.1-.4-2.09-1.29-.77-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.07-.13-.58-1.4-.8-1.92-.2-.5-.42-.43-.58-.44h-.5Z"/></svg></span>
-    <p><b>Early-Bird-Angebote und die wichtigsten Infos kommen zuerst in den WhatsApp-Kanal.</b>
-      <span>1&ndash;2 Nachrichten pro Woche &middot; jederzeit abbestellbar &middot; niemand sieht deine Nummer</span></p>
-    <a class="btn btn-blitz btn-sm" href="https://whatsapp.com/channel/0029Vb9Sacj9xVJgW1Vm7O2Z" target="_blank" rel="noopener">Kanal beitreten</a>
-  </div>
-</div>
-
-<section class="ebt-sec" id="earlybird" aria-labelledby="ebtH" hidden>
-  <div class="wrap">
-    <a class="ebt" href="early-bird.html">
-      <img class="ebt-bg" id="ebtBg" src="hyrox-skierg.webp" width="900" height="677" alt="Teilnehmer am SkiErg bei einem Hyrox-Wettkampf" loading="lazy" srcset="hyrox-skierg-640.webp 640w, hyrox-skierg.webp 900w" sizes="100vw">
-      <div class="ebt-main">
-        <div class="eyebrow" id="ebtEye">Einmaliges Angebot</div>
-        <h2 id="ebtH">3 Termine.<br><em>2 bezahlen.</em></h2>
-        <p id="ebtTxt"></p>
-        <ul class="ebt-termine" id="ebtTermine"></ul>
-      </div>
-      <div class="ebt-side">
-        <div class="ebt-preis"><span class="ebt-alt" id="ebtAlt"></span><span class="ebt-neu" id="ebtNeu"></span></div>
-        <div class="ebt-frist" id="ebtFrist"></div>
-        <span class="btn btn-blitz">Early-Bird sichern &rarr;</span>
-        <small id="ebtNach"></small>
-      </div>
-    </a>
-  </div>
-</section>
 <section id="kursplan" class="kz">
   <div class="wrap">
     <div class="eyebrow">Kursplan</div>
@@ -390,7 +379,7 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
   <div class="wrap">
     <div class="eyebrow">Kursorte</div>
     <h2>Wo die Kurse<br><em>stattfinden.</em></h2>
-    <div class="ko-grid">
+    <div class="ko-grid" id="koGrid">
       <article class="ko-c">
         <figure class="ko-ph"><img src="newforge-kursraum-1000.webp" width="1000" height="625" alt="Kursraum mit Spiegelwand, Gymnastikb&auml;llen und Matten im Forged Studio, Solingen-Ohligs" loading="lazy" srcset="newforge-kursraum-640.webp 640w, newforge-kursraum-1000.webp 1000w, newforge-kursraum.webp 1600w" sizes="(max-width:900px) 100vw, 540px"></figure>
         <div class="ko-b">
@@ -419,6 +408,7 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
         </div>
       </article>
     </div>
+    <div class="ko-dots" id="koDots" aria-hidden="true"><i class="on"></i><i></i></div>
   </div>
 </section>
 
@@ -518,7 +508,19 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
 (function(){var n=document.getElementById('navLinks'),b=document.querySelector('.menu-btn');
 if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&!a.classList.contains('sub-toggle')){n.classList.remove('open');b.textContent='☰';}});}})();
 </script>
-<script src="early-bird-teaser.js?v=1"></script>
+<script>
+/* Kursorte: Punkte zeigen am Handy, welches Studio im Slider gerade vorn ist */
+(function(){
+  var g=document.getElementById('koGrid'), d=document.getElementById('koDots');
+  if(!g||!d) return;
+  var dots=[].slice.call(d.children), cards=[].slice.call(g.children);
+  g.addEventListener('scroll',function(){
+    var best=0, bd=1e9;
+    cards.forEach(function(c,i){ var x=Math.abs(c.offsetLeft-g.scrollLeft-20); if(x<bd){bd=x;best=i;} });
+    dots.forEach(function(p,i){ p.classList.toggle('on',i===best); });
+  },{passive:true});
+})();
+</script>
 <script>
 /* Kursstunde: Zeitleiste laeuft beim Scrollen durch */
 (function(){
@@ -599,20 +601,24 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
     var wann = '';
     if (erst) wann = gleich ? 'Jeden ' + WL[dat(erst.datum).getDay()] + ' &middot; ' + esc(erst.start) + (erst.ende ? '&ndash;' + esc(erst.ende) : '') : 'N&auml;chster Termin ' + esc(kurz(erst.datum));
     var b = bildFor(k);
-    var chips = [k.minuten ? '<b>' + esc(k.minuten) + ' Min.</b>' : '', k.raum ? esc(k.raum) : '', k.kapazitaet ? 'h&ouml;chstens <b>' + esc(k.kapazitaet) + ' Pl&auml;tze</b>' : ''].filter(Boolean);
-    var grenze = live.length > 4 ? live[3].datum : '9999';
-    var open = live.length <= 4;
+    var SV = {clock: '<span class="kc-c"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>', pin: '<span class="kc-c"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg></span>', people: '<span class="kc-c"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.3 0 4 1.8 4 4"/></svg></span>'};
+    var chips = [];
+    if (k.minuten) chips.push(SV.clock + '<b>' + esc(k.minuten) + ' Min.</b><small>Dauer</small>');
+    if (k.raum) chips.push(SV.pin + '<b>' + esc(k.raum) + '</b><small>Bereich</small>');
+    if (k.kapazitaet) chips.push(SV.people + '<b>max. ' + esc(k.kapazitaet) + '</b><small>Pl&auml;tze</small>');
+    var open = ts.length <= 3, nl = 0;
     var rows = ts.map(function (t) {
       var inner = '<div class="kc-dt">' + esc(kurz(t.datum)) + '<small>' + esc(t.start) + (t.ende ? ' &ndash; ' + esc(t.ende) : '') + ' UHR</small></div>' + pill(t) + '<span class="kc-go" aria-hidden="true">' + (t.abgesagt ? '' : '&rarr;') + '</span>';
-      var sp = t.datum > grenze ? ' late' : '';
+      if (!t.abgesagt) nl++;
+      var sp = (t.abgesagt || nl > 3) ? ' late' : '';
       return t.abgesagt ? '<div class="kc-row aus' + sp + '">' + inner + '</div>' : '<a class="kc-row' + sp + '" href="' + link(k, t) + '" aria-label="' + esc(k.titel + ', ' + kurz(t.datum) + ' ' + t.start + ' Uhr buchen') + '">' + inner + '</a>';
     }).join('');
     var cta = erst ? '<a class="btn btn-blitz" href="' + link(k, erst) + '">N&auml;chsten Termin buchen</a>' : '<a class="btn btn-ghost" href="' + WA + '" target="_blank" rel="noopener">Im Kanal Bescheid bekommen</a>';
     return '<article class="kc"><figure class="kc-media"><img src="' + esc(b.src) + '"' + (b.set ? ' srcset="' + b.set + '" sizes="(max-width:900px) 100vw, 560px"' : '') + ' alt="' + esc(k.titel) + '" loading="lazy">'
       + (wann ? '<span class="kc-when">' + wann + '</span>' : '') + '</figure>'
       + '<div class="kc-body">' + (k.ort ? '<div class="kc-loc">' + esc(k.ort) + '</div>' : '') + '<h3>' + esc(k.titel) + '</h3>'
-      + (k.beschreibung ? '<p class="kc-txt">' + esc(k.beschreibung) + '</p>' : '')
-      + (chips.length ? '<ul class="kc-chips">' + chips.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul>' : '')
+      + (chips.length ? '<ul class="kc-ico">' + chips.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul>' : '')
+      + (k.beschreibung ? '<details class="kc-mehr"><summary>Mehr zum Kurs</summary><p>' + esc(k.beschreibung) + '</p></details>' : '')
       + (rows ? '<div class="kc-lh">Die n&auml;chsten Termine</div><div class="kc-rows" data-open="' + (open ? 1 : 0) + '">' + rows + '</div>'
         + (open ? '' : '<button type="button" class="kc-more" data-n="' + ts.length + '">Alle ' + ts.length + ' Termine zeigen &darr;</button>') : '')
       + '<div class="kc-act">' + cta + '</div></div></article>';
@@ -640,7 +646,8 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
     if (!list.length) return;
     var x = list[0], heute = iso(new Date()), morgen = iso(new Date(Date.now() + 864e5));
     var tag = x.t.datum === heute ? 'Heute' : x.t.datum === morgen ? 'Morgen' : kurz(x.t.datum);
-    el.innerHTML = '<a href="' + link(x.k, x.t) + '">N&auml;chster Kurs: <b>' + esc(tag) + ', ' + esc(x.t.start) + ' Uhr</b> &middot; ' + esc(x.k.titel) + ' &middot; ' + (x.t.frei <= 3 ? 'noch ' + x.t.frei : x.t.frei + ' Pl&auml;tze frei') + '</a>';
+    el.innerHTML = '<a class="nx" href="' + link(x.k, x.t) + '"><span class="nx-l">N&auml;chster Kurs</span><span class="nx-row"><span class="nx-d">' + esc(tag) + '<small>' + esc(x.t.start) + ' UHR</small></span>'
+      + '<span class="nx-t"><b>' + esc(x.k.titel) + '</b><em' + (x.t.frei <= 3 ? ' class="knapp"' : '') + '>' + (x.t.frei <= 3 ? 'Noch ' + x.t.frei + (x.t.frei === 1 ? ' Platz' : ' Pl&auml;tze') : x.t.frei + ' Pl&auml;tze frei') + '</em></span><span class="nx-go" aria-hidden="true">&rarr;</span></span></a>';
     el.hidden = false;
   }
   (window.FD_DEMO ? Promise.resolve(window.FD_DEMO) : fetch(API + '/api/kurse?p=niklas').then(function (r) { return r.ok ? r.json() : null; })).then(function (d) {
