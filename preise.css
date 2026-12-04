@@ -100,8 +100,8 @@ section.pz-galsec{padding:0 0 20px}
 /* Ablauf als Strecke (wie Gesundheitsseite) */
 .pz-vp{position:relative;overflow:hidden;padding:124px 0 190px;background:var(--bg)}
 .pz-vp-bg{position:absolute;inset:0;margin:0}
-.pz-vp-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;filter:grayscale(100%) brightness(.52) contrast(1.1)}
-.pz-vp-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--bg) 0,rgba(21,23,28,.4) 28%,rgba(21,23,28,.55) 72%,var(--bg) 100%),linear-gradient(90deg,rgba(21,23,28,.85) 0,rgba(21,23,28,.2) 70%)}
+.pz-vp-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:66% 40%;filter:brightness(1.3) contrast(1.05) saturate(1.1)}
+.pz-vp-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--bg) 0,rgba(21,23,28,.32) 28%,rgba(21,23,28,.45) 72%,var(--bg) 100%),linear-gradient(90deg,rgba(21,23,28,.85) 0,rgba(21,23,28,.18) 68%)}
 .pz-vp-word{position:absolute;left:50%;bottom:-.22em;transform:translateX(-50%);font-family:var(--display);text-transform:uppercase;font-size:clamp(90px,19vw,300px);line-height:1;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(236,233,226,.07);pointer-events:none}
 .pz-vp-in{position:relative;z-index:2}
 .pz-vp-h{margin-top:18px;font-size:clamp(42px,6.4vw,82px);line-height:1.02}
@@ -147,6 +147,8 @@ section.pz-faq-sec{padding:96px 0}
   section.pz-sec{padding:64px 0}
   .pz-modes{gap:10px}
   .pz-mode{height:150px}
+  .pz-mode[data-tab="pt"] img{object-position:24% 30%!important}
+  .pz-mode[data-tab="kurse"] img{object-position:60% 82%!important}
   .pz-mode-t{left:14px;right:12px;bottom:14px}
   .pz-mode-t b{font-size:24px}
   .pz-mode-t span{font-size:12.5px;line-height:1.3}
