@@ -2,7 +2,7 @@
 /* Hero: Foto liegt vollflächig hinter dem Text, Zahlen sitzen unten im Bild */
 .h3{position:relative;overflow:hidden;padding:0;background:#15171C;display:flex;flex-direction:column;min-height:min(calc(100vh - 114px),880px)}
 .h3::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(21,23,28,.88) 0,rgba(21,23,28,.55) 34%,rgba(21,23,28,0) 62%)}
-.h3-photo{position:absolute;top:0;right:0;bottom:0;height:100%;aspect-ratio:1.3;min-width:70vw;z-index:0}
+.h3-photo{position:absolute;top:0;right:0;bottom:0;height:100%;aspect-ratio:1.3;min-width:70vw;max-width:100%;z-index:0}
 .h3-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:0% 0%;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 46%),linear-gradient(180deg,transparent 0,#000 7%,#000 90%,transparent 100%);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(90deg,transparent 0,#000 46%),linear-gradient(180deg,transparent 0,#000 7%,#000 90%,transparent 100%);mask-composite:intersect}
@@ -29,7 +29,7 @@
 .zb-star{color:var(--blitz);letter-spacing:3px;font-size:14px;margin-bottom:6px}
 
 /* Desktop: Zahlen als dunkle Glas-Kästen unten im Hero-Bild */
-@media(min-width:901px){
+@media(min-width:701px){
   .h3 .zb{position:relative;z-index:2;background:none;border:0;padding:0 0 24px}
   .h3 .zb-grid{gap:14px}
   .h3 .zb-i{padding:16px 20px 14px;border:1px solid rgba(255,255,255,.09);border-radius:4px;background:rgba(21,23,28,.58);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -38,19 +38,28 @@
   .h3 .zb-l{margin-top:6px}
   .h3 .zb-star{margin-bottom:4px}
 }
-@media(max-width:900px){
+@media(max-width:900px){.sw-ctl{display:none}}
+/* Handy: Foto hinter dem ganzen Hero, Kacheln kompakt als dunkles Glas im Bild */
+@media(max-width:700px){
   .h3{display:block;min-height:0}
-  .h3::before{display:none}
-  .h3-photo{position:relative;aspect-ratio:auto;min-width:0;width:100%;height:min(108vw,470px)}
-  .h3-photo img{object-position:50% 0%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 52%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 52%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}
-  .h3-grid{display:block}
-  .h3-copy{padding:0 0 34px;margin-top:-170px;max-width:none}
+  .h3::before{background:linear-gradient(180deg,rgba(21,23,28,0) 0,rgba(21,23,28,0) 26%,rgba(21,23,28,.72) 52%,rgba(21,23,28,.9) 100%)}
+  .h3-photo{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;min-width:0}
+  .h3-photo img{object-position:55% 0%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 5%,#000 94%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 5%,#000 94%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}
+  .h3-grid{display:block;padding-top:min(60vw,236px)}
+  .h3-copy{padding:0 0 20px;max-width:none}
   .h3 .eyebrow{display:none}
   .h3 h1{margin-top:0}
   .h3-more,.h3-sub{display:none}
-  .h3-lead{max-width:none;margin:16px 0 22px}
+  .h3-lead{max-width:none;margin:14px 0 20px}
   .h3-btns .btn-blitz{flex:1 1 auto}
-  .sw-ctl{display:none}
+  .h3 .zb{position:relative;z-index:2;background:none;border:0;padding:0 0 20px}
+  .h3 .zb-grid{gap:8px}
+  .h3 .zb-i{padding:12px 6px 10px;border:1px solid rgba(255,255,255,.09);border-radius:4px;background:rgba(21,23,28,.58);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .h3 .zb-i:first-child{border-left:1px solid rgba(255,255,255,.09)}
+  .h3 .zb-n{font-size:36px}
+  .h3 .zb-l{margin-top:5px;font-size:9px;letter-spacing:.1em}
+  .h3 .zb-s,.h3 .zb-x{display:none}
+  .h3 .zb-star{font-size:9px;letter-spacing:2px;margin-bottom:2px}
 }
 @media(max-width:700px){
   .zb-i{padding:26px 8px}
