@@ -135,7 +135,7 @@ a.zb-i:focus-visible{outline:2px solid var(--blitz);outline-offset:2px}
 .ez-note{margin-top:22px;font-size:14px;line-height:1.6;color:var(--muted);max-width:760px}
 .ez-note a{color:var(--blitz);white-space:nowrap}
 .cta-slim{padding:72px 0;border-top:1px solid var(--line)}
-.cs-foto{position:relative;overflow:hidden;isolation:isolate;padding:110px 0;background:var(--bg)}
+.cs-foto{position:relative;overflow:hidden;isolation:isolate;padding:165px 0;background:var(--bg)}
 .cs-bg{position:absolute;inset:0;z-index:-2;display:block}
 .cs-bg img{width:100%;height:100%;object-fit:cover;object-position:62% 0;display:block;filter:brightness(1.35) contrast(1.05)}
 .cs-foto::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(21,23,28,.94) 0,rgba(21,23,28,.84) 34%,rgba(21,23,28,.42) 66%,rgba(21,23,28,.2) 100%),linear-gradient(180deg,var(--bg) 0,rgba(21,23,28,0) 24%,rgba(21,23,28,0) 72%,var(--bg) 100%)}
