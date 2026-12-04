@@ -506,7 +506,7 @@
   var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){run(x.target);io.unobserve(x.target);}});},{threshold:.6});
   els.forEach(function(e){io.observe(e);});
 })();
-/* Schwerpunkte: fliegen einzeln nacheinander von rechts herein, der Slider fährt mit; am Ende zurück zum Anfang */
+/* Schwerpunkte: fliegen einzeln von rechts herein, danach springt der Slider eine Karte weiter */
 (function(){
   var sec=document.getElementById('schwerpunkte'),t=document.getElementById('swTrack'),dots=document.getElementById('swDots');
   var cards=[].slice.call(t.children),prev=document.getElementById('swPrev'),next=document.getElementById('swNext');
@@ -526,17 +526,19 @@
   window.addEventListener('resize',sync);sync();
   function stop(){stopped=true;timers.forEach(clearTimeout);cards.forEach(function(c){c.classList.add('in');});}
   function later(f,ms){timers.push(setTimeout(function(){if(!stopped)f();},ms));}
-  function reveal(i){
-    cards[i].classList.add('in');
-    /* passt die Karte nicht ganz ins Bild, fährt der Slider ein Stück weiter */
-    var r=cards[i].getBoundingClientRect(),over=r.right-(document.documentElement.clientWidth-24);
-    if(over>0)t.scrollBy({left:over+8,behavior:'smooth'});
+  /* Ablauf: Karte fliegt herein, danach springt der Slider eine Karte weiter, sodass die neue Karte vorne steht */
+  function reveal(i){ cards[i].classList.add('in'); }
+  function weiter(i){
+    var ziel=cards[i].offsetLeft-cards[0].offsetLeft;
+    t.scrollTo({left:ziel,behavior:'smooth'});
   }
   function go(){
     if(rm){cards.forEach(function(c){c.classList.add('in');});return;}
-    cards.forEach(function(c,i){later(function(){reveal(i);},300+i*1150);});
-    /* zum Schluss kurz warten, dann zurück zur ersten Karte */
-    later(function(){t.scrollTo({left:0,behavior:'smooth'});},300+cards.length*1150+900);
+    var start=350, takt=2000, flug=1050;
+    cards.forEach(function(c,i){
+      later(function(){reveal(i);},start+i*takt);
+      if(i>0) later(function(){weiter(i);},start+i*takt+flug);
+    });
   }
   if(!('IntersectionObserver' in window)){cards.forEach(function(c){c.classList.add('in');});return;}
   new IntersectionObserver(function(es,o){if(es[0].isIntersecting){go();o.disconnect();}},{threshold:.55}).observe(t);
