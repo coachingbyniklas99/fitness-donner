@@ -286,10 +286,18 @@
   .sct{padding:84px 0 76px}
   .sto-grid,.sez-grid,.sct-grid{grid-template-columns:minmax(0,1fr);gap:40px}
   .sto-ph{aspect-ratio:4/3.4}
-  .sab-bar{height:14px;margin-top:36px}
-  .sab-seg span{display:none}
-  .sab-cols{grid-template-columns:minmax(0,1fr);gap:30px;margin-top:34px}
-  .sab-c{display:grid;grid-template-columns:62px minmax(0,1fr);column-gap:14px}
+  /* Handy: Der Zeitstrahl läuft senkrecht links neben 01-04 und füllt sich von oben nach unten */
+  .sab-bar,.sab-ax{display:none}
+  .sab-cols{grid-template-columns:minmax(0,1fr);gap:34px;margin-top:40px}
+  .sab-c{position:relative;display:grid;grid-template-columns:62px minmax(0,1fr);column-gap:14px;padding-left:26px}
+  .sab-c::before,.sab-c::after{content:"";position:absolute;left:0;top:0;bottom:-34px;width:4px}
+  .sab-c:last-child::before,.sab-c:last-child::after{bottom:0}
+  .sab-c::before{background:rgba(236,233,226,.1)}
+  .sab-c::after{background:var(--blitz);transform:scaleY(0);transform-origin:top;transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+  .sab-bar.on ~ .sab-cols .sab-c::after{transform:scaleY(1)}
+  .sab-bar.on ~ .sab-cols .sab-c:nth-child(2)::after{transition-delay:.6s}
+  .sab-bar.on ~ .sab-cols .sab-c:nth-child(3)::after{transition-delay:1.2s}
+  .sab-bar.on ~ .sab-cols .sab-c:nth-child(4)::after{transition-delay:1.8s}
   .sab-c .n{grid-row:1/3;font-size:46px}
   .sab-c h3{margin-top:2px}
   .swf-grid,.snb-grid,.szw-grid,.szw-notes{grid-template-columns:minmax(0,1fr)}
@@ -494,7 +502,7 @@
   </div>
 </section>
 <section class="sct">
-  <img width="1050" height="921" class="sct-bg" src="coaching-sled.webp" alt="Training mit dem Schlitten auf der Außenfläche, der Trainer steht daneben" loading="lazy" style="object-position:55% 45%" srcset="coaching-sled-640.webp 640w, coaching-sled.webp 1050w" sizes="(max-width:700px) 360px, 760px">
+  <img width="1300" height="990" class="sct-bg" src="wallballs-1300.webp" alt="Niklas Donner fängt im Iron&amp;Soul einen Wall Ball beim Training" loading="lazy" style="object-position:60% 55%;filter:grayscale(15%) brightness(.9) contrast(1.05)" srcset="wallballs-800.webp 800w, wallballs-1300.webp 1300w, wallballs-1800.webp 1800w" sizes="100vw">
   <div class="sct-word" aria-hidden="true">Los</div>
   <div class="wrap sct-grid">
     <div>
@@ -539,7 +547,7 @@
   go(0);
 
   var bar=document.getElementById('sabBar');
-  if(bar){if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){bar.classList.add('on');io.disconnect();}},{threshold:.5});io.observe(bar);}else{bar.classList.add('on');}}
+  if(bar){if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){bar.classList.add('on');io.disconnect();}},{threshold:.5});io.observe(window.matchMedia('(max-width:700px)').matches?document.querySelector('.sab-cols'):bar);}else{bar.classList.add('on');}}
   var t=document.getElementById('sglT');
   if(t){var step=function(){var s=t.querySelector('.sgl-s');return s?s.getBoundingClientRect().width+16:300;};
     document.getElementById('sglP').addEventListener('click',function(){t.scrollBy({left:-step(),behavior:'smooth'});});
