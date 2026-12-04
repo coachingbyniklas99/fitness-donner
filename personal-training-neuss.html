@@ -261,17 +261,17 @@
 .sct h2,.sct p,.sct .cta-tel{text-shadow:0 2px 22px rgba(10,11,14,.55)}
 .sct-word{position:absolute;right:-1%;bottom:-.2em;font-family:var(--display);text-transform:uppercase;font-size:clamp(140px,24vw,380px);line-height:1;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(239,185,46,.35);pointer-events:none;user-select:none;z-index:-1}
 .sct-grid{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:72px;align-items:end}
-/* Neuss: Foto füllt den ganzen Abschnitt, der Text liegt rechts im Bild (Trainer steht links) */
+/* Vollbild-Foto: füllt den ganzen Abschnitt, der Text liegt rechts im Bild (Trainer steht links) */
 @media(min-width:901px){
-  section.sct.sct-neuss .sct-bg{left:0;right:auto;width:100%;-webkit-mask-image:none;mask-image:none;object-position:50% 52%;transform:scale(1.06);transform-origin:right center}
-  section.sct.sct-neuss::before{background:linear-gradient(270deg,rgba(21,23,28,.86) 0,rgba(21,23,28,.62) 36%,rgba(21,23,28,.12) 72%,rgba(21,23,28,0) 100%),linear-gradient(0deg,rgba(21,23,28,.6) 0,rgba(21,23,28,0) 38%),linear-gradient(180deg,var(--bg) 0,rgba(21,23,28,0) 16%)}
-  section.sct.sct-neuss .sct-grid{grid-template-columns:minmax(0,540px);justify-content:end;align-items:start}
-  section.sct.sct-neuss .sct-word{right:auto;left:-1%}
+  section.sct.sct-full .sct-bg{left:0;right:auto;width:100%;-webkit-mask-image:none;mask-image:none;object-position:50% 52%;transform:scale(1.06);transform-origin:right center}
+  section.sct.sct-full::before{background:linear-gradient(270deg,rgba(21,23,28,.86) 0,rgba(21,23,28,.62) 36%,rgba(21,23,28,.12) 72%,rgba(21,23,28,0) 100%),linear-gradient(0deg,rgba(21,23,28,.6) 0,rgba(21,23,28,0) 38%),linear-gradient(180deg,var(--bg) 0,rgba(21,23,28,0) 16%)}
+  section.sct.sct-full .sct-grid{grid-template-columns:minmax(0,540px);justify-content:end;align-items:start}
+  section.sct.sct-full .sct-word{right:auto;left:-1%}
 }
 @media(max-width:900px){
-  section.sct.sct-neuss{padding-top:290px}
-  section.sct.sct-neuss .sct-bg{object-position:30% 50%}
-  section.sct.sct-neuss::before{background:linear-gradient(180deg,rgba(21,23,28,.35) 0,rgba(21,23,28,0) 22%,rgba(21,23,28,.62) 56%,#15171C 100%)}
+  section.sct.sct-full{padding-top:290px}
+  section.sct.sct-full .sct-bg{object-position:30% 50%}
+  section.sct.sct-full::before{background:linear-gradient(180deg,rgba(21,23,28,.35) 0,rgba(21,23,28,0) 22%,rgba(21,23,28,.62) 56%,#15171C 100%)}
 }
 .sct h2{font-size:clamp(46px,7.2vw,108px);line-height:1.02;margin-top:18px}
 .sct h2 em{font-style:normal;color:var(--blitz)}
@@ -380,6 +380,7 @@
   .rvA-btn{width:46px;height:46px}
 }
 @media(prefers-reduced-motion:reduce){.rvA-track{transition:none!important}}
+@media(max-width:900px){header.sth .hv-preis{background:rgba(21,23,28,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}}
 </style>
 <script src="xmas.js?v=5"></script>
 <script src="consent.js?v=2" defer></script>
@@ -414,8 +415,8 @@
         <li class="n2-item has-sub">
           <button class="n2-top" type="button" aria-expanded="false" aria-haspopup="true">Standorte<i class="n2-pm" aria-hidden="true"></i></button>
           <div class="n2-sub">
-            <a href="studio.html"><b>Forged Studio</b><small>Ohligs · Prinzenstraße 2a</small><em>Hauptstudio</em></a>
-            <a href="kurse.html#pride"><b>PRIDE Solingen</b><small>Solingen-Wald · Hyrox &amp; 1:1</small></a>
+            <a href="personal-training-solingen-ohligs.html"><b>Forged Studio</b><small>Ohligs · Prinzenstraße 2a</small><em>Hauptstudio</em></a>
+            <a href="personal-training-pride-solingen.html"><b>PRIDE Solingen</b><small>Hauptstraße 90 · Hyrox &amp; 1:1</small></a>
             <a href="personal-training-koeln.html"><b>Iron&amp;Soul Köln</b><small>Zollstock</small></a>
             <a href="personal-training-neuss.html"><b>Iron&amp;Soul Neuss</b><small>Römerstraße</small></a>
           </div>
@@ -518,8 +519,8 @@
     </div>
   </div>
 </section>
-<section class="sct sct-neuss">
-  <img width="1300" height="990" class="sct-bg" src="wallballs-1300.webp" alt="Niklas Donner fängt im Iron&amp;Soul einen Wall Ball beim Training" loading="lazy" style="object-position:60% 55%;filter:grayscale(15%) brightness(.9) contrast(1.05)" srcset="wallballs-800.webp 800w, wallballs-1300.webp 1300w, wallballs-1800.webp 1800w" sizes="100vw">
+<section class="sct sct-full">
+  <img width="1300" height="990" class="sct-bg" src="wallballs-1300.webp" alt="Niklas Donner fängt beim Training einen Wall Ball" loading="lazy" style="object-position:60% 55%;filter:grayscale(15%) brightness(.9) contrast(1.05)" srcset="wallballs-800.webp 800w, wallballs-1300.webp 1300w, wallballs-1800.webp 1800w" sizes="100vw">
   <div class="sct-word" aria-hidden="true">Los</div>
   <div class="wrap sct-grid">
     <div>
@@ -540,7 +541,7 @@
   <div class="wrap">
     <div class="eyebrow">Weitere Bereiche</div>
     <h2>Mehr von<br>Fitness <em>Donner.</em></h2>
-    <div class="snb-grid"><a class="snb-c" href="personal-training-koeln.html"><img width="799" height="1200" src="run-cgn.webp" alt="Läufer beim Run CGN in Köln" loading="lazy" style="object-position:50% 30%" srcset="run-cgn-640.webp 640w, run-cgn.webp 799w" sizes="(max-width:700px) 330px, 370px"><div><small>Standort</small><b>Köln</b><p>Ich bin auch im Iron&amp;Soul Köln-Zollstock vor Ort – mit 3.300 m² und kostenlosen Parkplätzen.</p></div><em aria-hidden="true">&rarr;</em></a><a class="snb-c" href="index.html"><img width="1600" height="1000" src="newforge-studio.webp" alt="Trainingsfläche mit Hantelbereich im Forged Studio, Solingen-Ohligs" loading="lazy" style="object-position:50% 50%" srcset="newforge-studio-640.webp 640w, newforge-studio-1000.webp 1000w, newforge-studio.webp 1600w" sizes="(max-width:700px) 330px, 370px"><div><small>Standort</small><b>Solingen</b><p>Privater Trainingsraum im Forged Studio in Ohligs – oder draußen.</p></div><em aria-hidden="true">&rarr;</em></a><a class="snb-c" href="hyrox.html"><img width="1200" height="800" src="hyrox-halle.webp" alt="Hyrox Rotterdam: Athlet trägt zwei Kettlebells durch die Halle" loading="lazy" style="object-position:50% 50%" srcset="hyrox-halle-640.webp 640w, hyrox-halle-1000.webp 1000w, hyrox-halle.webp 1200w" sizes="(max-width:700px) 330px, 370px"><div><small>Schwerpunkt</small><b>Hyrox</b><p>Alle acht Stationen, offizielle Gewichte und gezielte Wettkampfvorbereitung.</p></div><em aria-hidden="true">&rarr;</em></a></div>
+    <div class="snb-grid"><a class="snb-c" href="personal-training-koeln.html"><img width="799" height="1200" src="run-cgn.webp" alt="Läufer beim Run CGN in Köln" loading="lazy" style="object-position:50% 30%" srcset="run-cgn-640.webp 640w, run-cgn.webp 799w" sizes="(max-width:700px) 330px, 370px"><div><small>Standort</small><b>Köln</b><p>Ich bin auch im Iron&amp;Soul Köln-Zollstock vor Ort – mit 3.300 m² und kostenlosen Parkplätzen.</p></div><em aria-hidden="true">&rarr;</em></a><a class="snb-c" href="personal-training-solingen-ohligs.html"><img width="1600" height="1000" src="newforge-studio.webp" alt="Trainingsfläche mit Hantelbereich im Forged Studio, Solingen-Ohligs" loading="lazy" style="object-position:50% 50%" srcset="newforge-studio-640.webp 640w, newforge-studio-1000.webp 1000w, newforge-studio.webp 1600w" sizes="(max-width:700px) 330px, 370px"><div><small>Standort</small><b>Solingen</b><p>Privater Trainingsraum im Forged Studio in Ohligs – oder draußen.</p></div><em aria-hidden="true">&rarr;</em></a><a class="snb-c" href="hyrox.html"><img width="1200" height="800" src="hyrox-halle.webp" alt="Hyrox Rotterdam: Athlet trägt zwei Kettlebells durch die Halle" loading="lazy" style="object-position:50% 50%" srcset="hyrox-halle-640.webp 640w, hyrox-halle-1000.webp 1000w, hyrox-halle.webp 1200w" sizes="(max-width:700px) 330px, 370px"><div><small>Schwerpunkt</small><b>Hyrox</b><p>Alle acht Stationen, offizielle Gewichte und gezielte Wettkampfvorbereitung.</p></div><em aria-hidden="true">&rarr;</em></a></div>
   </div>
 </section>
 <script>

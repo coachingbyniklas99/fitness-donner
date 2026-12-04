@@ -15,7 +15,7 @@ Admin → Kurse → neuer Kurs:
 - Titel: Hyrox
 - Wochentag: Donnerstag, Start 17:00, 60 Minuten
 - Ort: `PRIDE Solingen`
-- Adresse: `Weyerstraße 289, 42719 Solingen`
+- Adresse: `Hauptstraße 90, 42651 Solingen`
 - Startdatum: 07.01.2027 (erster Donnerstag im Januar)
 
 Der Kurs sperrt seine Zeit automatisch für Personal Training. Auf der Kursseite und in den Mails steht der Ort dann von allein.
@@ -32,7 +32,7 @@ Den aktuellen Live-Code bei Cloudflare öffnen, nicht eine alte Datei.
   {
     city: 'PRIDE Solingen',
     name: 'PRIDE Solingen',
-    address: 'Weyerstraße 289, 42719 Solingen',
+    address: 'Hauptstraße 90, 42651 Solingen',
     note: 'Einzelne Termine donnerstags, vor und nach meinem Hyrox-Kurs. Eine Mitgliedschaft im PRIDE brauchst du dafür nicht.',
     image: '',
   },
@@ -41,7 +41,7 @@ Den aktuellen Live-Code bei Cloudflare öffnen, nicht eine alte Datei.
 **b) In `const PLACES = { … }` ergänzen:**
 
 ```js
-  pride: 'Weyerstraße 289, 42719 Solingen',
+  pride: 'Hauptstraße 90, 42651 Solingen',
 ```
 
 **c) In `const AVAILABILITY = [ … ]` einen Eintrag ergänzen:**
@@ -88,5 +88,5 @@ Danach „Version befördern“ nicht vergessen, sonst bleibt die alte Version a
 
 1. `termin-buchen.html`: Es erscheint der Ort „PRIDE Solingen“ neben „Forged Studio Solingen“. Auswahl erst ab dem 07.01.2027 sichtbar, solange die Seite nur die nächsten Wochen zeigt.
 2. Am 7.1.2027 sind genau diese drei PRIDE-Termine buchbar: 15:30, 18:30, 19:45.
-3. Ein Test-Termin im PRIDE zeigt in Mail und Kalender „Weyerstraße 289, 42719 Solingen, PRIDE Solingen“.
+3. Ein Test-Termin im PRIDE zeigt in Mail und Kalender „Hauptstraße 90, 42651 Solingen, PRIDE Solingen“.
 4. Kursseite: Der Hyrox-Kurs steht donnerstags 17:00 mit Ort „PRIDE Solingen“, ohne „– Ohligs“.
