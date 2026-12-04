@@ -17,6 +17,7 @@
   document.addEventListener('click', function (e) { if (!nav.contains(e.target)) closeAll(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeAll(); setPanel(false); } });
   function setPanel(on) {
+    if (on) nav.style.setProperty('--n2-b', Math.round(nav.getBoundingClientRect().bottom) + 'px');
     nav.classList.toggle('open', on);
     document.documentElement.classList.toggle('n2-lock', on && mobile.matches);
     if (burger) { burger.setAttribute('aria-expanded', on ? 'true' : 'false'); burger.setAttribute('aria-label', on ? 'Menü schließen' : 'Menü öffnen'); }
