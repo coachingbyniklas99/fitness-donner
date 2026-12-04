@@ -23,7 +23,7 @@
   var TEL_LINK = 'tel:+491776311404';
   var DATENSCHUTZ = '/datenschutz.html#chat';
   /* Leisten, die unten festsitzen und den Knopf verdecken würden (Preise, Gutscheine auf dem Handy): der Knopf rutscht darüber */
-  var AUSWEICHEN = '.pz-sticky.show,.gs-sticky.show';
+  var AUSWEICHEN = '.pz-sticky.show,.gs-sticky.show,.mbar:not(.mb-off)';
   var VORSCHLAEGE = [
     'Was kostet das Training?',
     'Wie läuft das Probetraining ab?',
@@ -102,13 +102,24 @@
     '[hidden]{display:none!important}' +
     '.fd{--bg:var(--panel,#1C1F26);--bg2:var(--panel-2,#22262F);--tx:var(--bone,#ECE9E2);--mu:var(--muted,#9AA0AB);--ac:var(--blitz,#EFB92E);--li:var(--line,rgba(236,233,226,.14));' +
     'font-family:var(--body,"Archivo",Helvetica,Arial,sans-serif);color:var(--tx);font-size:15px;line-height:1.5}' +
-    '.start{position:fixed;right:16px;bottom:calc(16px + var(--fd-lift,0px) + env(safe-area-inset-bottom,0px));z-index:9000;display:flex;align-items:center;gap:10px;' +
-    'height:56px;padding:0 20px 0 16px;border:0;border-radius:28px;background:var(--ac);color:#15171C;font:600 15px/1 var(--body,"Archivo",Helvetica,Arial,sans-serif);' +
-    'cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.4);transition:transform .15s,bottom .25s ease}' +
+    '.start{position:fixed;right:16px;bottom:calc(16px + var(--fd-lift,0px) + env(safe-area-inset-bottom,0px));z-index:9000;display:flex;align-items:center;gap:11px;' +
+    'height:58px;padding:0 20px 0 8px;border:0;border-radius:29px;background:#F4F1EA;color:#15171C;font:600 15px/1 var(--body,"Archivo",Helvetica,Arial,sans-serif);' +
+    'cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 0 2px rgba(21,23,28,.9);transition:transform .15s,bottom .25s ease}' +
     '.start:hover{transform:translateY(-2px)}' +
-    '.start:focus-visible,.x:focus-visible,.senden:focus-visible,.chip:focus-visible,.ok:focus-visible,textarea:focus-visible,.neu:focus-visible{outline:2px solid var(--ac);outline-offset:2px}' +
-    '.start svg{width:24px;height:24px;flex:none}' +
-    '@media(max-width:700px){.start{width:56px;padding:0;justify-content:center}.start span{display:none}}' +
+    '.start:focus-visible,.x:focus-visible,.senden:focus-visible,.chip:focus-visible,.ok:focus-visible,textarea:focus-visible,.neu:focus-visible,.hx:focus-visible{outline:2px solid var(--ac);outline-offset:2px}' +
+    '.av{flex:none;width:42px;height:42px;border-radius:50%;background:#15171C;color:var(--ac);display:grid;place-items:center}' +
+    '.av svg{width:22px;height:22px}' +
+    '.tx{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}' +
+    '.tx b{font-size:15px;font-weight:700;line-height:1}' +
+    '.tx small{font-size:11.5px;font-weight:600;line-height:1;color:#5A5F6B;letter-spacing:.02em}' +
+    '@media(max-width:700px){.start{height:54px;padding:0 16px 0 7px;gap:9px}.av{width:40px;height:40px}.tx b{font-size:14.5px}}' +
+    '.hinweis{position:fixed;right:16px;bottom:calc(16px + 58px + 14px + var(--fd-lift,0px) + env(safe-area-inset-bottom,0px));z-index:9000;width:min(290px,calc(100vw - 32px));' +
+    'background:var(--bg2);border:1px solid var(--ac);border-radius:14px;padding:14px 38px 14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;animation:hin .35s ease both}' +
+    '.hinweis::after{content:"";position:absolute;right:34px;bottom:-8px;width:14px;height:14px;background:var(--bg2);border-right:1px solid var(--ac);border-bottom:1px solid var(--ac);transform:rotate(45deg)}' +
+    '.hinweis b{display:block;font-size:15px;margin-bottom:3px}' +
+    '.hinweis p{font-size:13.5px;line-height:1.45;color:var(--mu)}' +
+    '.hx{position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;background:none;color:var(--mu);font-size:20px;line-height:1;cursor:pointer}' +
+    '@keyframes hin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}' +
     '.fenster{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9001;width:384px;height:min(600px,calc(100dvh - 32px));' +
     'display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--li);border-radius:16px;box-shadow:0 18px 60px rgba(0,0,0,.55);overflow:hidden;' +
     'animation:rein .18s ease-out}' +
@@ -155,9 +166,11 @@
     '@media(prefers-reduced-motion:reduce){.fenster,.tippt i{animation:none}.start{transition:none}.verlauf{scroll-behavior:auto}}' +
     '</style>' +
     '<div class="fd">' +
-    '<button class="start" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Chat mit ' + NAME + ' öffnen">' +
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-4.5A8 8 0 1 1 21 12Z"/></svg>' +
-    '<span>Fragen?</span></button>' +
+    '<button class="start" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Chat mit ' + NAME + ', dem KI-Assistenten, öffnen">' +
+    '<span class="av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5l1.9 5.2 5.2 1.9-5.2 1.9L11 17.7l-1.9-5.2L3.9 10.6l5.2-1.9z"/><path d="M18.5 3v4M16.5 5h4M18 15.5v3.5M16.2 17.2h3.6"/></svg></span>' +
+    '<span class="tx"><b>Frag ' + NAME + '</b><small>KI-Assistent</small></span></button>' +
+    '<div class="hinweis" role="status" hidden><button class="hx" type="button" aria-label="Hinweis schließen">&times;</button>' +
+    '<b>Hi, ich bin ' + NAME + '.</b><p>Ich bin der KI-Assistent von Fitness Donner und beantworte dir Fragen zu Preisen, Probetraining und Kursen.</p></div>' +
     '<section class="fenster" role="dialog" aria-label="Chat mit ' + NAME + ', dem KI-Assistenten von Fitness Donner" hidden>' +
     '<div class="kopf"><div class="logo" aria-hidden="true">FD</div>' +
     '<div class="titel"><b>' + NAME + '</b><small>KI-Assistent von Fitness Donner</small></div>' +
@@ -291,6 +304,22 @@
   }
 
   startKnopf.addEventListener('click', oeffnen);
+
+  /* Einmaliger Hinweis pro Sitzung: zeigt, dass hier ein KI-Assistent Fragen beantwortet */
+  var hinweis = $('.hinweis'), hinweisKey = 'fd-chat-hinweis';
+  function hinweisWeg(merken) {
+    hinweis.hidden = true;
+    if (merken) { try { sessionStorage.setItem(hinweisKey, '1'); } catch (e) {} }
+  }
+  $('.hx').addEventListener('click', function (e) { e.stopPropagation(); hinweisWeg(true); });
+  hinweis.addEventListener('click', function () { hinweisWeg(true); oeffnen(); });
+  startKnopf.addEventListener('click', function () { hinweisWeg(true); });
+  try {
+    if (!sessionStorage.getItem(hinweisKey)) {
+      setTimeout(function () { if (startKnopf.hidden || !fenster.hidden) return; hinweis.hidden = false; setTimeout(function () { hinweisWeg(true); }, 10000); }, 10000);
+    }
+  } catch (e) {}
+
   zuKnopf.addEventListener('click', schliessen);
   okKnopf.addEventListener('click', function () { zustand.ok = true; sichern(); zeichne(); feld.focus(); });
   neuKnopf.addEventListener('click', function () { zustand.msgs = []; sichern(); zeichne(); feld.focus(); });
