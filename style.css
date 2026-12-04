@@ -929,3 +929,18 @@ nav.n2 .n2-bar{display:flex;align-items:center;gap:20px;height:74px}
 .partner-logos li{line-height:0}
 .partner-logos a{line-height:1}
 @media(max-width:760px){.partner-logos .pl-wort-w{font-size:17px}}
+
+/* Einzugsgebiet (Studio-Seite) */
+.sez{background:var(--bg);color:var(--bone);padding:96px 0;border-top:1px solid rgba(236,233,226,.08)}
+.sez-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:76px;align-items:start}
+.sez h2{font-size:clamp(36px,4.6vw,60px);line-height:1.06;margin-top:18px}
+.sez h2 em{font-style:normal;color:var(--blitz)}
+.sez p{font-size:17px;line-height:1.7;color:#B6B9C1;margin:20px 0 0}
+.sez p:first-of-type{margin-top:26px}
+.sez a{color:var(--blitz);border-bottom:1px solid rgba(239,185,46,.5)}
+.sez-k{margin:0 0 14px;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.sez-chips{display:flex;flex-wrap:wrap;gap:9px}
+.sez-chips span{padding:9px 16px;border:1px solid rgba(239,185,46,.55);font-weight:600;font-size:14px;color:var(--bone)}
+.sez-chips.soft span{border-color:rgba(236,233,226,.22);font-weight:500;color:#B6B9C1}
+.sez-chips+.sez-k{margin-top:34px}
+@media(max-width:900px){.sez{padding:64px 0}.sez-grid{grid-template-columns:minmax(0,1fr);gap:40px}}
