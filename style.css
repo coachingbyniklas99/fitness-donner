@@ -209,6 +209,22 @@ h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size
 .about-text p{color:#c9cbd0;margin:18px 0 26px;font-size:16px}
 .quali{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px}
 .quali span{border:1px solid var(--line);padding:8px 14px;font-size:13px;color:var(--muted)}
+.about-foto{display:block;width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;object-position:62% 40%;border:1px solid var(--line)}
+.btn-about{padding:18px 34px;font-size:15px;min-height:58px;border-color:rgba(236,233,226,.5)}
+.btn-about span{transition:transform .2s}
+.btn-about:hover span{transform:translateX(4px)}
+@media(max-width:700px){
+  .about-foto{aspect-ratio:4/3;object-position:64% 35%}
+  .about-grid{grid-template-columns:minmax(0,1fr)}
+  .about-text{min-width:0}
+  .about-text p{margin:14px 0 18px}
+  /* Qualifikationen am Handy: eine Zeile zum Wischen statt vier Zeilen */
+  .quali{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:18px;scrollbar-width:none;-ms-overflow-style:none;margin:0 -18px 22px;padding:0 18px;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .quali::-webkit-scrollbar{display:none}
+  .quali span{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}
+  .quali span:last-child{margin-right:36px}
+  .btn-about{width:100%}
+}
 .video-ph{position:relative;aspect-ratio:16/10;border:1px solid var(--line);background:linear-gradient(180deg,rgba(21,23,28,.25),rgba(21,23,28,.85)),url('training-zuhause.webp') center/cover;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;cursor:pointer}
 .video-ph .play{width:76px;height:76px;border-radius:50%;background:var(--blitz);display:flex;align-items:center;justify-content:center;transition:transform .2s}
 .video-ph:hover .play{transform:scale(1.08)}
