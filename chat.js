@@ -23,7 +23,7 @@
   var TEL_LINK = 'tel:+491776311404';
   var DATENSCHUTZ = '/datenschutz.html#chat';
   /* Leisten, die unten festsitzen und den Knopf verdecken würden (Preise, Gutscheine auf dem Handy): der Knopf rutscht darüber */
-  var AUSWEICHEN = '.pz-sticky.show,.gs-sticky.show,.mbar:not(.mb-off)';
+  var AUSWEICHEN = '.pz-sticky.show,.gs-sticky.show';
   var VORSCHLAEGE = [
     'Was kostet das Training?',
     'Wie läuft das Probetraining ab?',
@@ -107,11 +107,12 @@
     'cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 0 2px rgba(21,23,28,.9);transition:transform .15s,bottom .25s ease}' +
     '.start:hover{transform:translateY(-2px)}' +
     '.start:focus-visible,.x:focus-visible,.senden:focus-visible,.chip:focus-visible,.ok:focus-visible,textarea:focus-visible,.neu:focus-visible,.hx:focus-visible{outline:2px solid var(--ac);outline-offset:2px}' +
+    ':host([data-bar]) .start,:host([data-bar]) .hinweis{display:none}' +
     '.av{flex:none;width:42px;height:42px;border-radius:50%;background:#15171C;color:var(--ac);display:grid;place-items:center}' +
     '.av svg{width:22px;height:22px}' +
     '.tx{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}' +
     '.tx b{font-size:15px;font-weight:700;line-height:1}' +
-    '.tx small{font-size:11.5px;font-weight:600;line-height:1;color:#5A5F6B;letter-spacing:.02em}' +
+    '.ki-chip{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em;background:#15171C;color:var(--ac);padding:3px 5px;border-radius:5px}' +
     '@media(max-width:700px){.start{height:54px;padding:0 16px 0 7px;gap:9px}.av{width:40px;height:40px}.tx b{font-size:14.5px}}' +
     '.hinweis{position:fixed;right:16px;bottom:calc(16px + 58px + 14px + var(--fd-lift,0px) + env(safe-area-inset-bottom,0px));z-index:9000;width:min(290px,calc(100vw - 32px));' +
     'background:var(--bg2);border:1px solid var(--ac);border-radius:14px;padding:14px 38px 14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;animation:hin .35s ease both}' +
@@ -168,7 +169,7 @@
     '<div class="fd">' +
     '<button class="start" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Chat mit ' + NAME + ', dem KI-Assistenten, öffnen">' +
     '<span class="av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5l1.9 5.2 5.2 1.9-5.2 1.9L11 17.7l-1.9-5.2L3.9 10.6l5.2-1.9z"/><path d="M18.5 3v4M16.5 5h4M18 15.5v3.5M16.2 17.2h3.6"/></svg></span>' +
-    '<span class="tx"><b>Frag ' + NAME + '</b><small>KI-Assistent</small></span></button>' +
+    '<span class="tx"><b>Frag ' + NAME + '</b></span><i class="ki-chip">KI</i></button>' +
     '<div class="hinweis" role="status" hidden><button class="hx" type="button" aria-label="Hinweis schließen">&times;</button>' +
     '<b>Hi, ich bin ' + NAME + '.</b><p>Ich bin der KI-Assistent von Fitness Donner und beantworte dir Fragen zu Preisen, Probetraining und Kursen.</p></div>' +
     '<section class="fenster" role="dialog" aria-label="Chat mit ' + NAME + ', dem KI-Assistenten von Fitness Donner" hidden>' +
@@ -339,6 +340,12 @@
       if (r.height && r.top < window.innerHeight) h = Math.max(0, Math.round(window.innerHeight - r.top));
     }
     host.style.setProperty('--fd-lift', h + 'px');
+    leiste();
+  }
+  function leiste() {
+    var b = document.querySelector('.mbar'), an = false;
+    if (b) { var cs = getComputedStyle(b); an = cs.display !== 'none' && !b.classList.contains('mb-off'); }
+    if (an) host.setAttribute('data-bar', ''); else host.removeAttribute('data-bar');
   }
   function anhebenSpaeter() {
     clearTimeout(liftZeit);
