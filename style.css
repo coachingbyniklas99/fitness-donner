@@ -208,9 +208,11 @@ h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size
 .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;position:relative}
 .about-text p{color:#c9cbd0;margin:18px 0 26px;font-size:16px}
 .quali{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px}
-.quali span{border:1px solid var(--line);padding:8px 14px;font-size:13px;color:var(--muted)}
+.quali span{border:1px solid rgba(239,185,46,.6);background:rgba(239,185,46,.06);padding:8px 14px;font-size:13px;font-weight:600;color:var(--bone)}
+.quali-wrap{position:relative}
+.quali-next{display:none}
 .about-foto{display:block;width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;object-position:62% 40%;border:1px solid var(--line)}
-.btn-about{padding:18px 34px;font-size:15px;min-height:58px;border-color:rgba(236,233,226,.5)}
+.btn-about{padding:18px 34px;font-size:15px;min-height:58px}
 .btn-about span{transition:transform .2s}
 .btn-about:hover span{transform:translateX(4px)}
 @media(max-width:700px){
@@ -223,6 +225,10 @@ h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size
   .quali::-webkit-scrollbar{display:none}
   .quali span{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}
   .quali span:last-child{margin-right:36px}
+  .quali-next{display:flex;align-items:center;justify-content:center;position:absolute;right:0;top:calc((100% - 22px)/2 - 17px);width:34px;height:34px;padding:0;border:1px solid var(--blitz);border-radius:50%;background:rgba(21,23,28,.92);box-shadow:0 0 14px 10px rgba(21,23,28,.9);color:var(--blitz);cursor:pointer;z-index:2;animation:qn 1.6s ease-in-out infinite}
+  .quali-wrap.q-end .quali-next{display:none}
+  @keyframes qn{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+  @media(prefers-reduced-motion:reduce){.quali-next{animation:none}}
   .btn-about{width:100%}
 }
 .video-ph{position:relative;aspect-ratio:16/10;border:1px solid var(--line);background:linear-gradient(180deg,rgba(21,23,28,.25),rgba(21,23,28,.85)),url('training-zuhause.webp') center/cover;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;cursor:pointer}
