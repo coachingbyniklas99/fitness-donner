@@ -172,11 +172,19 @@
 }
 </script>
 <style>
-.um-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:24px;align-items:end}
-.um-copy{padding-bottom:40px}
-.um-foto{position:relative}
-.um-foto img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 32%,#000 90%,transparent 100%),linear-gradient(180deg,transparent 0,#000 14%,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 32%,#000 90%,transparent 100%),linear-gradient(180deg,transparent 0,#000 14%,#000 84%,transparent 100%);mask-composite:intersect}
-@media(max-width:800px){.um-hero{padding-top:0}.um-grid{grid-template-columns:1fr;gap:0}.um-copy{padding-bottom:0;position:relative;z-index:2;margin-top:-56px}.um-foto{order:-1;margin:0 -18px}.um-foto img{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 56%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 56%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}}
+.um-hero{position:relative;overflow:hidden;padding:0;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(440px,46vw,620px)}
+.um-hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(21,23,28,.85) 0,rgba(21,23,28,.5) 30%,rgba(21,23,28,0) 58%)}
+.um-foto{position:absolute;top:0;right:0;bottom:0;min-width:72vw;aspect-ratio:1.5;z-index:0}
+.um-foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:0% 20%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 44%),linear-gradient(180deg,transparent 0,#000 8%,#000 88%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 44%),linear-gradient(180deg,transparent 0,#000 8%,#000 88%,transparent 100%);mask-composite:intersect}
+.um-grid{position:relative;z-index:2;width:100%}
+.um-copy{padding:72px 0 44px}
+@media(max-width:800px){
+  .um-hero{display:block;min-height:0}
+  .um-hero::before{display:none}
+  .um-foto{position:relative;min-width:0;aspect-ratio:auto;width:100%;height:min(92vw,400px)}
+  .um-foto img{object-position:42% 20%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 8%,#000 50%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 8%,#000 50%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}
+  .um-copy{padding:0 0 28px;margin-top:-90px}
+}
 
 video::cue{font-size:105%;line-height:1.25;background:rgba(21,23,28,.72);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9)}
 @media(max-width:600px){video::cue{font-size:115%}}
@@ -242,12 +250,12 @@ video::cue{font-size:105%;line-height:1.25;background:rgba(21,23,28,.72);color:#
   </div>
 </nav>
 <header class="page-hero um-hero">
+  <div class="um-foto"><img src="ueber-mich-lachen-1600.webp" srcset="ueber-mich-lachen-640.webp 640w, ueber-mich-lachen-1000.webp 1000w, ueber-mich-lachen-1600.webp 1600w" sizes="(max-width:800px) 100vw, 75vw" width="1600" height="1040" fetchpriority="high" alt="Niklas Donner lacht beim Training im Forged Studio, im Hintergrund schiebt ein Kunde den Schlitten"></div>
   <div class="wrap um-grid">
     <div class="um-copy">
       <div class="eyebrow">&Uuml;ber mich</div>
       <h1>Hi, ich bin<br>Niklas.</h1>
     </div>
-    <div class="um-foto"><img src="ueber-mich-lachen-1000.webp" srcset="ueber-mich-lachen-640.webp 640w, ueber-mich-lachen-1000.webp 1000w" sizes="(max-width:800px) 100vw, 560px" width="1000" height="784" fetchpriority="high" alt="Niklas Donner lacht beim Training im Forged Studio, im Hintergrund schiebt ein Kunde den Schlitten"></div>
   </div>
 </header>
 
