@@ -174,7 +174,7 @@
   }
 }
 </script>
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="style.css?v=55">
 <style>
 /* ===== Einzugsgebiet + FAQ (Startseite) ===== */
 .sez{background:var(--bg);color:var(--bone);padding:112px 0;border-top:1px solid rgba(236,233,226,.08)}
@@ -570,16 +570,39 @@
       <div class="eyebrow">Dein Trainer</div>
       <h2>Hi, ich bin Niklas.</h2>
       <p>Ich bringe dich sicher und effektiv in ein starkes, gesundes Leben &ndash; mit einer Routine, die wirklich zu dir passt, statt Strohfeuer.</p>
-      <div class="quali" aria-label="Qualifikationen">
-        <span>B.A. Fitness&ouml;konomie</span>
-        <span>Official HYROX Coach</span>
-        <span>Fitnesstrainer-B-Lizenz</span>
-        <span>Medizinischer Fitnesstrainer</span>
+      <div class="quali-wrap">
+        <div class="quali" id="qualiRow" aria-label="Qualifikationen">
+          <span>B.A. Fitness&ouml;konomie</span>
+          <span>Official HYROX Coach</span>
+          <span>Fitnesstrainer-B-Lizenz</span>
+          <span>Medizinischer Fitnesstrainer</span>
+        </div>
+        <button type="button" class="quali-next" id="qualiNext" aria-label="Weitere Qualifikationen anzeigen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
-      <a class="btn btn-ghost btn-about" href="ueber-mich.html">Mehr &uuml;ber mich <span aria-hidden="true">&rarr;</span></a>
+      <a class="btn btn-blitz btn-about" href="ueber-mich.html">Mehr &uuml;ber mich <span aria-hidden="true">&rarr;</span></a>
     </div>
   </div>
 </section>
+<script>
+/* Über mich: Qualifikationen am Handy - Pfeil als Wisch-Hinweis, kleiner Anstupser beim ersten Sichtbarwerden */
+(function(){
+  var row=document.getElementById('qualiRow'),nx=document.getElementById('qualiNext');
+  if(!row||!nx)return;
+  var wrap=row.parentNode;
+  function upd(){var end=row.scrollLeft+row.clientWidth>=row.scrollWidth-4;wrap.classList.toggle('q-end',end||row.scrollWidth<=row.clientWidth+2);}
+  row.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();
+  nx.addEventListener('click',function(){var w=row.clientWidth*.7;row.scrollTo({left:row.scrollLeft+w,behavior:'smooth'});});
+  var calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!calm&&'IntersectionObserver'in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(!e.isIntersecting)return;io.disconnect();
+      if(row.scrollWidth<=row.clientWidth+2)return;
+      setTimeout(function(){row.scrollTo({left:70,behavior:'smooth'});setTimeout(function(){row.scrollTo({left:0,behavior:'smooth'});},650);},500);
+    });},{threshold:.9});
+    io.observe(row);
+  }
+})();
+</script>
 <section class="hyrox hyrox-teaser">
   <div class="watermark">Hyrox</div>
   <div class="wrap hyrox-grid">
