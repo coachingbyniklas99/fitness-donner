@@ -899,6 +899,8 @@ nav.n2 .n2-bar{display:flex;align-items:center;gap:20px;height:74px}
   .n2-panel{display:none;position:absolute;left:0;right:0;top:100%;height:calc(100vh - var(--n2-b,66px));height:calc(100dvh - var(--n2-b,66px));margin:0;flex-direction:column;align-items:stretch;gap:0;background:var(--bg);padding:6px 22px 28px;overflow-y:auto;overscroll-behavior:contain}
   nav.n2.open .n2-panel{display:flex}
   html.n2-lock{overflow:hidden}
+  /* Menü offen: untere Leiste (Termin buchen / WhatsApp / Frag Donny) und Chat-Button weg, das Menü hat die gleichen Buttons selbst */
+  html.n2-lock .mbar,html.n2-lock #fd-chat{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .15s ease,visibility 0s .15s}
   .n2-list{flex-direction:column;align-items:stretch;gap:0}
   .n2-item{border-bottom:1px solid var(--line)}
   .n2-top{width:100%;justify-content:space-between;padding:20px 2px;font-family:var(--display);font-weight:400;font-size:25px;letter-spacing:.04em}
