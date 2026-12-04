@@ -203,7 +203,7 @@ h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size
 .hyrox-teaser p{margin:14px 0 0}
 
 /* ---------- Über mich ---------- */
-.about{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.about{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
 .about .watermark{position:absolute;right:-30px;top:26px;font-family:var(--display);font-size:clamp(110px,18vw,240px);text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(236,233,226,.07);pointer-events:none;line-height:1}
 .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;position:relative}
 .about-text p{color:#c9cbd0;margin:18px 0 26px;font-size:16px}
@@ -223,7 +223,7 @@ h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size
 .step p{color:var(--muted);font-size:15px}
 
 /* ---------- Reviews ---------- */
-.reviews{background:var(--panel)}
+.reviews{background:var(--bg)}
 .rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .rev{border:1px solid var(--line);background:var(--bg);padding:30px}
 .rev .stars{color:var(--blitz);letter-spacing:3px;font-size:15px}
@@ -417,7 +417,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;font-size:13px;color:var(
    ========================================================== */
 
 /* ---------- Partner-Streifen unter dem Hero ---------- */
-.pband{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel)}
+.pband{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
 .pband-in{max-width:1200px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;
   gap:16px 26px;flex-wrap:wrap}
 .pband-label{font-size:10.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--blitz)}
@@ -554,7 +554,7 @@ footer{border-top:1px solid var(--line);padding:44px 0;font-size:13px;color:var(
 .kplan-leer .hero-ctas{justify-content:center;margin-top:22px}
 
 /* ---------- Partnerleiste (Startseite, über dem Footer) ---------- */
-.partner{padding:64px 0 72px;border-top:1px solid var(--line);background:var(--panel)}
+.partner{padding:64px 0 72px;border-top:1px solid var(--line);background:var(--bg)}
 .partner-h{font-size:clamp(20px,2.4vw,26px);text-align:center;letter-spacing:.04em;text-transform:uppercase;margin:0 0 40px}
 .partner-logos{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:36px 48px}
 .partner-logos li{display:flex;align-items:center;justify-content:center}
@@ -690,19 +690,19 @@ footer{border-top:1px solid var(--line);padding:44px 0;font-size:13px;color:var(
 }
 
 /* Standortseiten: Abschluss-Bereich "Mach den ersten Schritt" mit Farbfoto statt Schwarz-Weiss */
-section.sct{background:#12141A}
+section.sct{background:var(--bg)}
 section.sct .sct-bg{filter:saturate(1.08) contrast(1.03) brightness(.96)}
 section.sct p{text-shadow:0 1px 14px rgba(8,9,12,.65)}
 @media(min-width:901px){
   section.sct .sct-bg{left:auto;right:0;width:66%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 40%);mask-image:linear-gradient(90deg,transparent 0,#000 40%)}
-  section.sct::before{background:linear-gradient(90deg,rgba(18,20,26,.4) 0,rgba(18,20,26,.08) 100%),linear-gradient(0deg,rgba(18,20,26,.6) 0,rgba(18,20,26,0) 38%)}
+  section.sct::before{background:linear-gradient(90deg,rgba(21,23,28,.4) 0,rgba(21,23,28,.08) 100%),linear-gradient(0deg,rgba(21,23,28,.6) 0,rgba(21,23,28,0) 38%)}
   section.sct .sct-grid{grid-template-columns:minmax(0,560px);gap:26px;align-items:start}
   section.sct .sct-bg{width:60%}
 }
 @media(max-width:900px){
   section.sct{padding:330px 0 72px}
   section.sct .sct-bg{bottom:auto;height:470px;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 52%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 52%,transparent 100%)}
-  section.sct::before{bottom:auto;height:470px;background:linear-gradient(180deg,rgba(18,20,26,.35) 0,rgba(18,20,26,0) 30%,rgba(18,20,26,.55) 80%,#12141A 100%)}
+  section.sct::before{bottom:auto;height:470px;background:linear-gradient(180deg,rgba(21,23,28,.35) 0,rgba(21,23,28,0) 30%,rgba(21,23,28,.55) 80%,#15171C 100%)}
 }
 
 /* Standortseiten, Handy: Hero-Foto liegt hinter Ueberschrift und Text (Verlauf nach unten in den Seitenhintergrund) */
@@ -750,7 +750,7 @@ html.fdx a.fdx-only,html.fdx span.fdx-only{display:inline-block}
 html.fdx .hv-gift{display:block}
 .hv-gift b{color:var(--blitz);font-weight:700;white-space:nowrap}
 .hv-gift:hover b{text-decoration:underline}
-.xband{padding:0!important;background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.xband{padding:0!important;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
 .xband::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--blitz)}
 .xband-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding-top:64px;padding-bottom:64px}
 .xband h2{font-family:var(--display);text-transform:uppercase;font-size:clamp(40px,5.6vw,76px);line-height:.98;margin:10px 0 16px;letter-spacing:.005em}
