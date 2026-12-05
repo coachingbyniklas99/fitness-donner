@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=59">
-<link rel="stylesheet" href="preise.css?v=16">
+<link rel="stylesheet" href="preise.css?v=19">
 <link rel="stylesheet" href="stimmen.css?v=1">
 <script src="xmas.js?v=5"></script>
 <script src="consent.js?v=2" defer></script>
@@ -89,15 +89,20 @@
   <div class="wrap">
     <div class="eyebrow">Preise</div>
     <h1>Eine Stunde.<br>39 Euro.<br><em>Dann wei&szlig;t du&rsquo;s.</em></h1>
-    <p class="hero-sub"><span class="hs-d">Probetraining: 60 Minuten echtes 1:1-Training im Forged Studio in Solingen-Ohligs.</span><span class="hs-m">60 Minuten 1:1 im Forged Studio.</span></p>
-    <div class="hero-ctas">
+    <p class="hero-sub">Probetraining: 60 Minuten echtes 1:1-Training im Forged Studio in Solingen-Ohligs.</p>
+    <div class="hero-ctas pz-hero-ctas">
       <a class="btn btn-blitz" href="termin-buchen.html?art=probe">Probetraining buchen</a>
       <a class="btn btn-ghost" href="#preise">Alle Preise ansehen &darr;</a>
+    </div>
+    <div class="pz-zb" aria-label="Das Wichtigste in Kürze">
+      <div class="zb-i"><div class="zb-n">Kein</div><div class="zb-l">Vertrag</div></div>
+      <div class="zb-i"><div class="zb-n">12</div><div class="zb-l">Monate g&uuml;ltig</div></div>
+      <div class="zb-i"><div class="zb-n">5</div><div class="zb-l">Zahlarten</div></div>
     </div>
     <div class="pz-facts pz-facts-hero">
       <div class="pz-fact"><h3>Kein Vertrag</h3><p>Keine Mitgliedschaft, keine K&uuml;ndigungsfrist.</p></div>
       <div class="pz-fact"><h3>12 Monate</h3><p>So lange ist deine 4er- oder 8er-Karte einl&ouml;sbar.</p></div>
-      <div class="pz-fact pz-fact-x"><h3>Endpreise</h3><p>Keine Aufschl&auml;ge, keine versteckten Kosten.</p></div>
+      <div class="pz-fact"><h3>Endpreise</h3><p>Keine Aufschl&auml;ge, keine versteckten Kosten.</p></div>
       <div class="pz-fact"><h3>Einfach zahlen</h3><p>Apple Pay, Karte, PayPal oder Lastschrift.</p></div>
     </div>
   </div>
@@ -143,7 +148,6 @@
       <summary><span class="pz-all-t"><b>Alle Preise im &Uuml;berblick</b><small>Personal Training und Kurse auf einen Blick</small></span></summary>
       <div class="pz-all-grid" id="pzAllGrid"></div>
     </details>
-    <p class="pz-note" id="pzNote">Schon gekaufte 4er- und 8er-Karten behalten ihren Preis &ndash; du l&ouml;st sie einfach wie gewohnt bei der Terminbuchung ein. Bezahlen kannst du per Lastschrift, Kreditkarte, PayPal, Apple&nbsp;Pay oder Google&nbsp;Pay. Alle Preise sind Endpreise; als Kleinunternehmer im Sinne von &sect;&nbsp;19 UStG berechne ich keine Umsatzsteuer. Online-Coaching gibt es auf Anfrage &ndash; <a href="https://wa.me/491776311404">frag einfach per WhatsApp</a>.</p>
   </div>
 </section>
 
@@ -268,8 +272,6 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
   var STUDIO = 'im Forged Studio in Solingen-Ohligs';
   var KARTE = ['Termine einzeln buchen, wann es passt', '12 Monate einlösbar'];
   var NBSP = ' ', EUR = NBSP + '€';
-  var NOTE_PT = 'Schon gekaufte 4er- und 8er-Karten behalten ihren Preis – du löst sie einfach wie gewohnt bei der Terminbuchung ein. Bezahlen kannst du per Lastschrift, Kreditkarte, PayPal, Apple Pay oder Google Pay. Alle Preise sind Endpreise; als Kleinunternehmer im Sinne von §' + NBSP + '19 UStG berechne ich keine Umsatzsteuer. Online-Coaching gibt es auf Anfrage – ';
-  var NOTE_K = 'Die Kurse finden im Forged Studio, Prinzenstraße 2a in Solingen-Ohligs statt. Alle Preise sind Endpreise; als Kleinunternehmer im Sinne von §' + NBSP + '19 UStG berechne ich keine Umsatzsteuer.';
 
   var OPTS = {
     pt: [
@@ -348,12 +350,6 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
     $('pzPer').textContent = r.per;
     $('pzSave').textContent = r.save; $('pzSave').hidden = !r.save;
     var cta = $('pzCta'); cta.textContent = r.cta; cta.href = r.href;
-        var note = $('pzNote'); note.textContent = '';
-    if (st.tab === 'pt') {
-      note.appendChild(document.createTextNode(NOTE_PT));
-      var a = document.createElement('a'); a.href = 'https://wa.me/491776311404'; a.textContent = 'frag einfach per WhatsApp';
-      note.appendChild(a); note.appendChild(document.createTextNode('.'));
-    } else { note.textContent = NOTE_K; }
     if (animate) {
       st.n++;
       deal.classList.remove('pa', 'pb');
