@@ -3,7 +3,6 @@
 
 /* Kopfbereich */
 .pz-hero .hero-sub{font-size:18px;max-width:560px}
-.pz-hero .hs-m{display:none}
 .pz-hero h1 em{font-style:normal;color:var(--blitz)}
 .pz-hero.fade-hero{padding-bottom:84px}
 
@@ -60,8 +59,6 @@ section.pz-sec{padding:96px 0}
 .pz-per{font-size:16px;color:#C9CBD0;margin-top:-4px}
 .pz-save{align-self:flex-start;padding:8px 14px;background:rgba(239,185,46,.15);border:1px solid rgba(239,185,46,.5);font-size:14px;font-weight:600;color:#F5C94E}
 .pz-deal-r .btn{margin-top:10px;width:100%;min-height:60px;font-size:16px}
-.pz-note{margin-top:30px;font-size:14px;color:var(--muted);max-width:820px}
-.pz-note a{color:#b9bcc3;text-decoration:underline}
 
 /* Kachel: Alle Preise im Ueberblick */
 .pz-all{margin-top:30px;border:1px solid rgba(236,233,226,.18);background:#15171C}
@@ -206,30 +203,28 @@ section.pz-galsec{padding:0 0 20px}
 .hxc .cta-tel{text-align:left;margin-left:0}
 @media(max-width:900px){
   .cta.hxc{flex-direction:column;justify-content:center;min-height:0;text-align:center}
-  .hxc-bg{inset:0 0 auto 0;width:100%;height:300px}
+  .hxc-bg{inset:0 0 auto 0;width:100%;height:340px}
   .hxc-bg img{object-position:50% 0;filter:brightness(1.35) contrast(1.05)}
   .hxc-bg::after{background:linear-gradient(180deg,var(--bg) 0,rgba(21,23,28,0) 12%,rgba(21,23,28,.1) 40%,rgba(21,23,28,.7) 72%,var(--bg) 100%)}
-  .hxc .eyebrow{justify-content:center}
+  .hxc .eyebrow{justify-content:center;color:#fff;text-shadow:0 0 12px rgba(0,0,0,1),0 0 6px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9)}
   .hxc-in>*{margin-left:auto;margin-right:auto;max-width:none}
   .hxc .hero-ctas{justify-content:center;flex-wrap:nowrap;gap:10px}
   .hxc .hero-ctas .btn-blitz{flex:1 1 auto;width:auto}
   .hxc .hero-ctas .btn.btn-wa{flex:0 0 52px;width:52px;min-width:52px}
   .hxc .cta-tel{text-align:center;margin-left:auto}
-  .hxc-in{padding-top:190px;padding-bottom:56px}
+  .hxc-in{padding-top:150px;padding-bottom:52px}
+  .hxc.cta p,.hxc .cta-tel{display:none}
 }
 
-/* Handy: Wandbild wie am Desktop, weniger Text, drei Kacheln */
+/* Handy: Wandbild wie am Desktop, nur Ueberschrift und drei Zahlen-Kacheln (Stil Startseite) */
+.pz-zb{display:none}
 @media(max-width:700px){
   .pz-hero.hero-top-m>.fade-img{height:470px}
   .pz-hero.hero-top-m>.fade-img::after{background:linear-gradient(180deg,var(--bg) 0,rgba(21,23,28,0) 8%),linear-gradient(0deg,var(--bg) 0,rgba(21,23,28,.85) 12%,rgba(21,23,28,.45) 30%,rgba(21,23,28,.08) 52%,rgba(21,23,28,0) 72%)}
-  .pz-hero.hero-top-m>.wrap{margin-top:-100px}
-  .pz-hero .hs-d{display:none}
-  .pz-hero .hs-m{display:inline}
-  .pz-hero .hero-sub{font-size:16px}
-  .pz-facts-hero{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .pz-facts-hero .pz-fact-x{display:none}
-  .pz-facts-hero .pz-fact{padding:14px 10px 16px;border-bottom:0!important;border-right:1px solid rgba(236,233,226,.14)!important}
-  .pz-facts-hero .pz-fact:nth-child(3){border-right:0!important}
-  .pz-facts-hero .pz-fact h3{font-size:17px}
-  .pz-facts-hero .pz-fact p{font-size:12.5px;line-height:1.45}
+  .pz-hero.hero-top-m>.wrap{margin-top:-100px;width:100%}
+  .pz-hero .hero-sub,.pz-hero .pz-hero-ctas,.pz-facts-hero{display:none}
+  .pz-zb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:26px}
+  .pz-zb .zb-i{padding:12px 6px 10px;text-align:center;border:1px solid rgba(255,255,255,.09);border-radius:4px;background:rgba(21,23,28,.58);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .pz-zb .zb-n{font-family:var(--display);font-size:36px;line-height:1;color:var(--bone);text-transform:uppercase}
+  .pz-zb .zb-l{margin-top:5px;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blitz)}
 }
