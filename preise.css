@@ -3,6 +3,7 @@
 
 /* Kopfbereich */
 .pz-hero .hero-sub{font-size:18px;max-width:560px}
+.pz-hero .hs-m{display:none}
 .pz-hero h1 em{font-style:normal;color:var(--blitz)}
 .pz-hero.fade-hero{padding-bottom:84px}
 
@@ -215,4 +216,20 @@ section.pz-galsec{padding:0 0 20px}
   .hxc .hero-ctas .btn.btn-wa{flex:0 0 52px;width:52px;min-width:52px}
   .hxc .cta-tel{text-align:center;margin-left:auto}
   .hxc-in{padding-top:190px;padding-bottom:56px}
+}
+
+/* Handy: Wandbild wie am Desktop, weniger Text, drei Kacheln */
+@media(max-width:700px){
+  .pz-hero.hero-top-m>.fade-img{height:470px}
+  .pz-hero.hero-top-m>.fade-img::after{background:linear-gradient(180deg,var(--bg) 0,rgba(21,23,28,0) 8%),linear-gradient(0deg,var(--bg) 0,rgba(21,23,28,.85) 12%,rgba(21,23,28,.45) 30%,rgba(21,23,28,.08) 52%,rgba(21,23,28,0) 72%)}
+  .pz-hero.hero-top-m>.wrap{margin-top:-100px}
+  .pz-hero .hs-d{display:none}
+  .pz-hero .hs-m{display:inline}
+  .pz-hero .hero-sub{font-size:16px}
+  .pz-facts-hero{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pz-facts-hero .pz-fact-x{display:none}
+  .pz-facts-hero .pz-fact{padding:14px 10px 16px;border-bottom:0!important;border-right:1px solid rgba(236,233,226,.14)!important}
+  .pz-facts-hero .pz-fact:nth-child(3){border-right:0!important}
+  .pz-facts-hero .pz-fact h3{font-size:17px}
+  .pz-facts-hero .pz-fact p{font-size:12.5px;line-height:1.45}
 }
