@@ -346,7 +346,7 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
     <div id="khNextLine" class="hxh-r" style="--d:.6s" hidden></div>
     <div class="hero-ctas hxh-r" style="--d:.7s">
       <a class="btn btn-blitz" href="#kursplan">Termine ansehen</a>
-      <a class="btn btn-ghost" href="#kurspreise">Preise &amp; Karten</a>
+      <a class="btn btn-ghost" href="preise.html">Preise &amp; Karten</a>
     </div>
   </div>
   <div class="hxh-facts hxh-r" style="--d:.9s">
@@ -367,15 +367,6 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
         <p>Die festen Kurszeiten stimme ich gerade ab. Sobald sie stehen, findest du hier jeden Termin mit freien Pl&auml;tzen &ndash; direkt buchbar.</p></div>
     </div>
     <div class="ort-note"><b>Du hast schon eine Karte?</b> Im <a href="mitglied.html" style="color:var(--blitz);text-decoration:underline">Mitgliederbereich</a> buchst und sagst du deine Kurse ab.</div>
-  </div>
-</section>
-
-<section id="kurspreise" class="kz" hidden>
-  <div class="wrap">
-    <div class="eyebrow">Preise</div>
-    <h2>Einzeln oder<br><em>als Karte.</em></h2>
-    <div class="price-grid" id="kursPreise" style="margin-top:30px"></div>
-    <p style="margin-top:22px;max-width:860px;color:#8b9099;font-size:13.5px;line-height:1.6">Alle Preise sind Endpreise; als Kleinunternehmer im Sinne von &sect;&nbsp;19 UStG berechne ich keine Umsatzsteuer. Gutscheine von Fitness Donner kannst du beim Kauf einl&ouml;sen.</p>
   </div>
 </section>
 
@@ -670,8 +661,8 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
         + '<p class="desc">' + (karte ? 'Ohne feste Termine, mit Vorrang vor Tageskarten. ' + d.gueltig_monate + ' Monate g&uuml;ltig.' : 'Wird ' + p.freischalt_tage + (Number(p.freischalt_tage) === 1 ? ' Tag' : ' Tage') + ' vor Kursbeginn freigeschaltet, falls noch Restpl&auml;tze da sind.') + '</p>'
         + '<a class="btn ' + (a === 'karte10' ? 'btn-blitz' : 'btn-ghost') + '" href="kurs-buchen.html">' + (karte ? 'Karte kaufen' : 'Termin aussuchen') + '</a></div>');
     });
-    document.getElementById('kursPreise').innerHTML = html.join('');
-    document.getElementById('kurspreise').hidden = false;
+    var kp = document.getElementById('kursPreise');
+    if (kp) { kp.innerHTML = html.join(''); document.getElementById('kurspreise').hidden = false; }
     var ab = ['karte10', 'karte5', 'tageskarte'].map(function (a) { var p = pr[a]; return p && p.aktiv ? (p.termine ? Math.round(p.cents / p.termine) : p.cents) : null; }).filter(Boolean).sort(function (a, b) { return a - b; })[0];
     if (ab) { document.getElementById('khAbB').innerHTML = 'Ab ' + eur(ab) + ' pro Kurs'; document.getElementById('khAbS').innerHTML = 'Mit der 10er-Karte, ohne feste Termine. Oder als Einzelticket.'; }
   }).catch(function () { plan(null); });
