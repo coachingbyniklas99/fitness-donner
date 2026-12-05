@@ -1,0 +1,13 @@
+/* Partnerleiste: am Handy als langsam laufendes Band (ohne Farbakzent) */
+.partner-logos .pl-clone{display:none}
+@media (max-width:760px){
+  .partner .wrap{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
+  .partner-logos{flex-wrap:nowrap;justify-content:flex-start;gap:0;width:max-content;animation:plGo 30s linear infinite;will-change:transform}
+  .partner-logos li,.partner-logos .pl-clone{display:flex;flex:none;padding:0 26px;align-items:center;justify-content:center}
+  .partner-logos:hover,.partner-logos:focus-within{animation-play-state:paused}
+}
+@keyframes plGo{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){
+  .partner-logos{animation:none}
+  .partner .wrap{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+}
