@@ -584,8 +584,10 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
   function kurz(s) { var d = dat(s); return WK[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; }
   function link(k, t) { return 'kurs-buchen.html?k=' + encodeURIComponent(k.id) + '&d=' + encodeURIComponent(t.datum); }
   function bildFor(k) {
-    if (k.bild) return { src: k.bild, set: '' };
-    if (/pride|hyrox/i.test((k.ort || '') + ' ' + (k.titel || '') + ' ' + (k.kategorie || '')))
+    var txt = (k.ort || '') + ' ' + (k.titel || '') + ' ' + (k.kategorie || '');
+    var isH = /pride|hyrox/i.test(txt), isP = /pulse|power|forged/i.test(txt);
+    if (k.bild && !isH && !isP) return { src: k.bild, set: '' };
+    if (isH)
       return { src: 'kurse-hyrox-1000.webp', set: 'kurse-hyrox-640.webp 640w, kurse-hyrox-1000.webp 1000w, kurse-hyrox-1600.webp 1600w' };
     return { src: 'kurse-pulse-1100.webp', set: 'kurse-pulse-700.webp 700w, kurse-pulse-1100.webp 1100w, kurse-pulse-1600.webp 1600w' };
   }
