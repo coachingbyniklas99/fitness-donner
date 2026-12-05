@@ -157,6 +157,8 @@
 .kz h2,.kz-h h2{font-size:clamp(38px,5.2vw,72px);line-height:1.04;margin-top:18px}
 .kz h2 em,.kz-h h2 em{font-style:normal;color:var(--blitz)}
 .kz .lead{color:#B6B9C1;font-size:17px;max-width:600px;margin-top:20px;line-height:1.6}
+.hxh-bg img{object-position:0% 58%;filter:grayscale(0%) contrast(1.06) brightness(1.5)}
+.kc-media img{filter:contrast(1.05) brightness(1.2)}
 .nx{display:block;max-width:540px;margin-top:26px;padding:14px 18px 15px;border:1px solid rgba(239,185,46,.5);border-left:4px solid var(--blitz);background:rgba(14,15,18,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:inherit;transition:background .2s,border-color .2s}
 .nx:hover{background:rgba(239,185,46,.1);border-color:var(--blitz)}
 .nx-l{display:block;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--blitz)}
@@ -174,7 +176,7 @@
 .kc-grid.one{grid-template-columns:minmax(0,760px)}
 .kc{display:flex;flex-direction:column;min-width:0}
 .kc-media{position:relative;margin:0;aspect-ratio:16/10;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 58%,transparent 100%);mask-image:linear-gradient(180deg,#000 58%,transparent 100%)}
-.kc-media img{display:block;width:100%;height:100%;object-fit:cover;filter:contrast(1.05) brightness(1.12)}
+.kc-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 10%;filter:contrast(1.05) brightness(1.2)}
 .kc-when{position:absolute;left:0;top:18px;z-index:2;background:var(--blitz);color:#15171C;font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;padding:8px 16px 7px;font-size:19px;line-height:1.1}
 .kc-body{position:relative;z-index:2;margin-top:-34px}
 .kc-loc{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
@@ -238,9 +240,11 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
 
 
 @media(max-width:900px){
+  .kc-media{aspect-ratio:4/3}
+  .kc-media img{object-position:62% 0%}
   .hxh{min-height:0}
-  .hxh-bg{top:-150px;bottom:0;height:auto;width:100%}
-  .hxh-bg img{object-position:50% 30%}
+  .hxh-bg{top:-190px;bottom:0;height:auto;width:100%}
+  .hxh-bg img{object-position:46% 50%}
   .hxh-bg::after{background:linear-gradient(180deg,rgba(21,23,28,.5) 0,rgba(21,23,28,.12) 24%,rgba(21,23,28,.78) 56%,var(--bg) 100%)}
   .hxh-in{padding-top:128px;padding-bottom:20px}
   .hxh h1{font-size:clamp(44px,12.5vw,60px)}
@@ -334,7 +338,7 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
   </div>
 </nav>
 <header class="hxh">
-  <figure class="hxh-bg"><img src="forged-schritt-1800.webp" width="1800" height="1013" alt="Teilnehmer beim Ausfallschritt auf der Kunstrasenbahn im Forged Studio, im Hintergrund trainieren weitere Gruppen" fetchpriority="high" srcset="forged-schritt-800.webp 800w, forged-schritt-1300.webp 1300w, forged-schritt-1800.webp 1800w" sizes="(max-width:700px) 380px, 100vw"></figure>
+  <figure class="hxh-bg"><img src="kurse-hero-1800.webp" width="1800" height="1013" alt="Teilnehmer beim Sled Push auf der Kunstrasenbahn, dahinter trainieren weitere Teilnehmende mit Sandbag und Ball" fetchpriority="high" srcset="kurse-hero-800.webp 800w, kurse-hero-1300.webp 1300w, kurse-hero-1800.webp 1800w" sizes="(max-width:700px) 380px, 100vw"></figure>
   <div class="wrap hxh-in">
     <h1><span class="hxh-l"><span>Kurse in</span></span><span class="hxh-l"><span><em>Solingen.</em></span></span></h1>
     <p class="hxh-p hxh-r" style="--d:.5s">Kleine Gruppen, saubere Technik &ndash; im Forged Studio und ab Januar im PRIDE.</p>
@@ -582,8 +586,8 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
   function bildFor(k) {
     if (k.bild) return { src: k.bild, set: '' };
     if (/pride|hyrox/i.test((k.ort || '') + ' ' + (k.titel || '') + ' ' + (k.kategorie || '')))
-      return { src: 'pride-ort-1000.webp', set: 'pride-ort-640.webp 640w, pride-ort-1000.webp 1000w, pride-ort-1600.webp 1600w' };
-    return { src: 'forged-60min-1100.webp', set: 'forged-60min-700.webp 700w, forged-60min-1100.webp 1100w, forged-60min-1600.webp 1600w' };
+      return { src: 'kurse-hyrox-1000.webp', set: 'kurse-hyrox-640.webp 640w, kurse-hyrox-1000.webp 1000w, kurse-hyrox-1600.webp 1600w' };
+    return { src: 'kurse-pulse-1100.webp', set: 'kurse-pulse-700.webp 700w, kurse-pulse-1100.webp 1100w, kurse-pulse-1600.webp 1600w' };
   }
   function pill(t) {
     if (t.abgesagt) return '<span class="kc-pill aus">F&auml;llt aus</span>';
