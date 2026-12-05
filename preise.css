@@ -5,9 +5,13 @@
 .pz-hero .hero-sub{font-size:18px;max-width:560px}
 .pz-hero h1 em{font-style:normal;color:var(--blitz)}
 .pz-hero.fade-hero{padding-bottom:84px}
-.pz-proof{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:34px;padding-top:24px;border-top:1px solid rgba(236,233,226,.14);font-size:14.5px;color:#C9CBD0;max-width:none}
-.pz-proof b{color:var(--bone)}
-.pz-stars{color:var(--blitz);letter-spacing:.1em}
+
+/* Kacheln im Kopfbild */
+.fade-hero>.wrap>.pz-facts-hero{max-width:880px}
+.pz-facts-hero{margin-top:38px;border:1px solid rgba(236,233,226,.18);background:rgba(21,23,28,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pz-facts-hero .pz-fact{padding:22px 22px 24px}
+.pz-facts-hero .pz-fact h3{font-size:22px;margin-bottom:8px}
+.pz-facts-hero .pz-fact p{font-size:14.5px;line-height:1.5}
 
 /* Finder */
 section.pz-sec{padding:96px 0}
@@ -123,21 +127,11 @@ section.pz-galsec{padding:0 0 20px}
 .pz-vp .hero-ctas{margin-top:56px}
 
 /* Stimmen + Fakten */
-.pz-quotes{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.1fr);gap:18px;margin-top:34px}
-.pz-score,.pz-quote{padding:32px 28px;background:#1B1E25;border:1px solid rgba(236,233,226,.12)}
-.pz-score-n{font-family:var(--display);font-size:88px;line-height:1;color:var(--blitz)}
-.pz-score .pz-stars{display:block;margin:6px 0 10px;font-size:20px}
-.pz-score small{font-size:15px;color:var(--muted)}
-.pz-quote{display:flex;flex-direction:column;gap:18px}
-.pz-quote p{font-size:17px;color:#E3E1DB}
-.pz-quote small{font-size:13.5px;color:var(--muted);font-weight:600}
 .pz-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(236,233,226,.14);border-bottom:1px solid rgba(236,233,226,.14)}
 .pz-fact{padding:34px 26px;border-right:1px solid rgba(236,233,226,.14)}
 .pz-fact:last-child{border-right:0}
 .pz-fact h3{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:24px;color:var(--blitz);margin-bottom:10px}
 .pz-fact p{font-size:15px;color:#C9CBD0}
-section.pz-facts-sec{padding:96px 0 0}
-section.pz-faq-sec{padding:96px 0}
 
 /* Handy-Leiste */
 .pz-sticky{display:none}
@@ -177,12 +171,14 @@ section.pz-faq-sec{padding:96px 0}
   .pz-lbl{display:none}
   .pz-s::before{left:-40px;top:6px}
   .pz-s .num{font-size:52px}
-  .pz-quotes{grid-template-columns:minmax(0,1fr)}
   .pz-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pz-facts-hero{margin-top:28px}
+  .pz-facts-hero .pz-fact{padding:16px 14px 18px}
+  .pz-facts-hero .pz-fact h3{font-size:19px;margin-bottom:6px}
+  .pz-facts-hero .pz-fact p{font-size:13.5px}
+  .pz-facts-hero .pz-fact:nth-child(n+3){border-bottom:0}
   .pz-fact{padding:24px 18px;border-bottom:1px solid rgba(236,233,226,.14)}
   .pz-fact:nth-child(2n){border-right:0}
-  section.pz-facts-sec,section.pz-faq-sec{padding-top:64px}
-  section.pz-faq-sec{padding-bottom:64px}
   .pz-sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;align-items:center;justify-content:space-between;gap:14px;padding:12px 20px;background:rgba(21,23,28,.96);border-top:1px solid rgba(239,185,46,.5);transform:translateY(110%);transition:transform .25s ease}
   .pz-sticky.show{transform:none}
   .pz-sticky b{display:block;font-family:var(--display);font-weight:400;font-size:22px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
