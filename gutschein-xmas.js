@@ -196,19 +196,6 @@
     }
     window.fdDesign = function () { return cur === 'std' ? '' : cur; };
     window.fdFarbe = function () { return cur === 'std' ? '' : farbe; };
-    /* Klappkarte: zum Selbstausdrucken, in jedem Design, nur bei "An mich" (Feld liegt im Käufer-Bereich) */
-    (function () {
-      var ex = document.getElementById('gsBuyerExtra'); if (!ex) return;
-      var row = document.createElement('div'); row.className = 'gs-check'; row.id = 'bastelRow'; row.style.marginTop = '12px';
-      row.innerHTML = '<input type="checkbox" id="optBastel"><label for="optBastel"><b style="color:#ECE9E2">Zus&auml;tzlich als Klappkarte</b></label>' +
-        '<button type="button" class="gs-q" aria-label="Mehr zur Klappkarte" aria-expanded="false" aria-controls="bastelInfo">?</button>';
-      var info = document.createElement('div'); info.className = 'gs-qtxt'; info.id = 'bastelInfo'; info.hidden = true;
-      info.innerHTML = 'Zum Selbstausdrucken: eine Klappkarte mit deinem Design als eigene PDF-Datei im Anhang. Auf A4 quer beidseitig drucken, in der Mitte falten &ndash; innen ist Platz f&uuml;r eine Widmung.';
-      ex.appendChild(row); ex.appendChild(info);
-      var cb = row.querySelector('input');
-      window.fdSyncBastel = function () { row.hidden = false; };
-      window.fdSyncBastel();
-    })();
     if (occ && card) {
       var dw = document.createElement('div'); dw.className = 'xm-design';
       var sw = function (c, label, bg) { return '<button type="button" class="xm-swb" role="radio" aria-checked="false" data-c="' + c + '"><i style="background:' + bg + '"></i><b>' + label + '</b></button>'; };
@@ -219,7 +206,6 @@
         var b = e.target.closest('.xm-swb'); if (!b) return;
         if (b.dataset.c === 'std') { setDesign('std'); }
         else { cur = NIK ? 'nik' : 'xmas'; farbe = b.dataset.c; farbeFest = true; paint(); }
-        if (window.fdSyncBastel) window.fdSyncBastel();
       });
       setDesign(cur);
     }

@@ -1,0 +1,46 @@
+/* Klappkarte als Bildschirm-Vorschau (Gutscheinseiten). Erzeugt aus gutschein-karte.css: gleiche Regeln, Klasse .kkp statt .kk, ohne Druck-Teile.
+   Aendert sich gutschein-karte.css, diese Datei neu erzeugen. */
+.kkp{pointer-events:none}
+  .kkp{display:block;--c1:#1C1F26;--c2:#15171C;--gold:#EFB92E;--paper:#FAF6EE;--head:#1C1F26;--ink:#33373F;--line:rgba(176,140,40,.75)}
+  .kkp.k-rot{--c1:#7E1A22;--c2:#4A0F15;--gold:#F5D061;--head:#7E1A22}
+  .kkp.k-gruen{--c1:#17402F;--c2:#0F2B20;--gold:#F5D061;--head:#17402F}
+  .kkp,.kkp *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}
+  .kkp .sheet{width:297mm;height:210mm;padding:9mm;position:relative;display:grid;grid-template-columns:1fr 1fr;break-after:page;page-break-after:always;overflow:hidden;font-family:Archivo,Arial,sans-serif;color:var(--ink);background:#fff}
+  .kkp .sheet:last-child{break-after:auto;page-break-after:auto}
+  .kkp .sheet.in{background:var(--paper)}
+  .kkp .tk{position:absolute;left:148.5mm;width:.25mm;height:5mm;background:#9aa0a8}
+  .kkp .tk.t{top:2mm}.kkp .tk.b{bottom:2mm}
+  .kkp .pn{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--c1) 0%,var(--c2) 100%)}
+  .kkp .pn.fr{border-left:.2mm solid rgba(255,255,255,.12)}
+  .kkp.fest .pn::before,.kkp.fest .cd::before{content:"";position:absolute;left:0;right:0;top:0;height:5mm;background:repeating-linear-gradient(135deg,#C8323A 0 4mm,#F3EEE3 4mm 8mm);z-index:3}
+  .kkp .kind{font-weight:700;font-size:3mm;line-height:1.3;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+  .kkp .ttl{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;color:#ECE9E2;line-height:1.05;letter-spacing:.02em;margin:0}
+  /* aussen links = Rueckseite */
+  .kkp .bk{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9mm}
+  .kkp .bk .web{font-size:3.4mm;letter-spacing:.2em;color:var(--gold)}
+  /* aussen rechts = Vorderseite */
+  .kkp .fr .ph{position:absolute;left:0;top:0;width:100%;height:122mm;object-fit:cover;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 42%,rgba(0,0,0,.5) 74%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 42%,rgba(0,0,0,.5) 74%,transparent 100%)}
+  .kkp .fr .tx{position:absolute;left:11mm;right:11mm;bottom:15mm;z-index:2}
+  .kkp .fr .ttl{margin-top:5mm}
+  .kkp .fr .sb{margin-top:5mm;font-size:4mm;line-height:1.3;color:#E4DED2}
+  /* innen links = Schreibfeld */
+  .kkp .wl{padding:11mm 12mm 0}
+  .kkp .hd{font-weight:700;font-size:3.2mm;letter-spacing:.24em;text-transform:uppercase;color:var(--head)}
+  .kkp .wr{position:relative;margin-top:24mm;height:110mm;border:.4mm solid var(--line);border-radius:2.5mm;padding:0 5mm;overflow:hidden;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 10.6mm,var(--line) 10.6mm,var(--line) 11mm)}
+  .kkp .wr .m{max-height:88mm;overflow:hidden;font-size:4.4mm;line-height:11mm;font-style:italic;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+  .kkp .wr .m b{font-style:normal;font-weight:700;color:var(--head)}
+  .kkp .wr .vn{position:absolute;left:5mm;right:5mm;bottom:0;height:11mm;line-height:11mm;font-size:4.4mm;font-style:italic;text-align:right}
+  /* innen rechts = Gutschein */
+  .kkp .wg{padding:20mm 8mm 0 12mm}
+  .kkp .cd{position:relative;height:112mm;padding:11mm 10mm 8mm;background:linear-gradient(160deg,var(--c1) 0%,var(--c2) 100%);border:.5mm solid var(--gold);color:#ECE9E2;display:flex;flex-direction:column}
+  .kkp .cd .top{display:flex;justify-content:space-between;align-items:flex-start;gap:4mm}
+  .kkp .cd .ttl{margin-top:6mm;font-size:10mm}
+  .kkp .cd .val{font-family:Anton,Impact,sans-serif;font-size:13mm;line-height:1;color:var(--gold);margin-top:4mm}
+  .kkp .cd .fv{font-size:3.6mm;color:#C9CBD0;margin-top:3mm}
+  .kkp .cd .fv b{color:#ECE9E2}
+  .kkp .cd .cb{margin-top:auto;border-top:.3mm dashed var(--gold);padding-top:5mm;display:flex;justify-content:space-between;align-items:flex-end;gap:4mm}
+  .kkp .cd .lbl{font-size:2.6mm;letter-spacing:.18em;text-transform:uppercase;color:#C9CBD0}
+  .kkp .cd .code{font-family:Anton,Impact,sans-serif;font-size:7.6mm;letter-spacing:.12em;margin-top:1.5mm}
+  .kkp .cd .mt{font-size:2.8mm;line-height:1.6;text-align:right;color:#C9CBD0}
+  .kkp .ein{margin-top:8mm}
+  .kkp .ein p{margin:2mm 0 0;font-size:3.6mm;line-height:1.5;color:var(--ink)}

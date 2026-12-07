@@ -23,7 +23,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=59">
 <link rel="stylesheet" href="gutschein.css?v=3">
-<link rel="stylesheet" href="gutschein-seite.css?v=8">
+<link rel="stylesheet" href="gutschein-seite.css?v=10">
+<link rel="stylesheet" href="gutschein-karte-vorschau.css?v=1">
 <link rel="stylesheet" href="kanal-kachel.css?v=1">
 <link rel="stylesheet" href="gutschein-xmas.css?v=5">
 <script src="xmas.js?v=5"></script>
@@ -127,7 +128,7 @@
             <button type="button" class="gs-opt gs-chip on" data-v="119"><b>119&nbsp;&euro;</b><span>Eine Einzelstunde</span></button>
             <button type="button" class="gs-opt gs-chip" data-v="436"><b>436&nbsp;&euro;</b><span>So viel kostet die 4er-Karte</span></button>
             <button type="button" class="gs-opt gs-chip" data-v="792"><b>792&nbsp;&euro;</b><span>So viel kostet die 8er-Karte</span></button>
-            <div class="gs-grp">Kurse im Forged Studio</div>
+            <div class="gs-grp">Kurse</div>
             <button type="button" class="gs-opt gs-chip" data-v="18"><b>18&nbsp;&euro;</b><span>Ein Kurstermin</span></button>
             <button type="button" class="gs-opt gs-chip" data-v="80"><b>80&nbsp;&euro;</b><span>So viel kostet die 5er-Kurskarte</span></button>
             <button type="button" class="gs-opt gs-chip" data-v="140"><b>140&nbsp;&euro;</b><span>So viel kostet die 10er-Kurskarte</span></button>
@@ -201,15 +202,16 @@
             <button type="button" class="gs-quick" id="gsXmas">Am 24.12. morgens verschicken</button>
             <div class="small" style="margin-top:8px">Leer lassen = sofort. Der Versand erfolgt morgens am gew&auml;hlten Tag.</div>
           </div>
-          <div class="buyer-only" id="gsBuyerOpts" style="margin:22px 0 6px;padding:16px 18px;border:1px solid #2E323B">
-            <div style="font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px">Wie m&ouml;chtest du ihn bekommen?</div>
-            <div class="gs-check" style="margin-top:0">
-              <input type="checkbox" id="optPdf">
-              <label for="optPdf"><b style="color:#ECE9E2">Zus&auml;tzlich als PDF-Datei</b></label>
-              <button type="button" class="gs-q" aria-label="Mehr zur PDF-Datei" aria-expanded="false" aria-controls="pdfInfo">?</button>
-            </div>
-            <div class="gs-qtxt" id="pdfInfo" hidden>Der einzelne Gutschein als PDF-Datei im Anhang der E-Mail &ndash; zum Speichern, Ausdrucken oder Weiterleiten.</div>
-            <div id="gsBuyerExtra"></div>
+          <div class="gs-three" id="gsThree">
+            <div class="gs-three-h">Du bekommst deinen Gutschein in <b>3&nbsp;Versionen</b></div>
+            <p class="gs-three-s">Du entscheidest selbst, welche du verschenkst.</p>
+            <ol class="gs-three-l">
+              <li><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12.5h18M12 8c-1.5-4-6-4.5-6-1.5S10 8 12 8zm0 0c1.5-4 6-4.5 6-1.5S14 8 12 8z"/></svg></em><b>Zum Auspacken</b><span>Digital: Link per WhatsApp oder Mail weiterschicken.</span></li>
+              <li><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></em><b>Als PDF</b><span>Zum Speichern, Zeigen oder Ausdrucken.</span></li>
+              <li><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/><path d="M6 9h2M16 12h3M16 15h3"/></svg></em><b>Als Klappkarte</b><span>Selbst drucken, falten, Widmung dazuschreiben.</span></li>
+            </ol>
+            <p class="gs-three-n">Alles kommt per E-Mail an dich &ndash; auch wenn der Gutschein direkt an die beschenkte Person geht.</p>
+            <button type="button" class="gs-three-b" data-fd-preview="klappkarte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Alle drei ansehen</span></button>
           </div>
           <div class="gs-check">
             <input type="checkbox" id="agb">
@@ -281,8 +283,12 @@
 </section>
 
 <div class="gs-sticky" id="gsSticky" aria-hidden="true">
-  <div><b class="js-total">119 &euro;</b><span id="gsStickySum">Gutschein &middot; sofort per Mail</span></div>
-  <a class="btn btn-blitz btn-sm" href="#kasse">Zur Kasse</a>
+  <div class="gs-st-prog" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="gs-st-row">
+    <button type="button" class="gs-st-pv" data-fd-preview="gutschein" aria-label="Vorschau ansehen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Vorschau</span></button>
+    <div class="gs-st-sum"><b class="js-total">119 &euro;</b><span id="gsStickySum">Gutschein &middot; sofort per Mail</span></div>
+    <a class="btn btn-blitz btn-sm" href="#kasse">Zur Kasse</a>
+  </div>
 </div>
 
 
@@ -381,6 +387,17 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     el.textContent = (d ? (f === 'gruen' ? 'Grün' : 'Rot') : 'Standard') + ' · ' + (hidePrice ? 'Betrag ausgeblendet' : 'Betrag sichtbar');
   }
   window.addEventListener('fd-design', updSum);
+  /* Stand des Formulars fuer die Vorschau (Klappkarte, Gutschein) */
+  window.fdFormState = function () {
+    var vg = (document.getElementById('vValid') || {}).textContent || '', p = vg.split('.');
+    return {
+      design: window.fdDesign ? window.fdDesign() : '', farbe: window.fdFarbe ? window.fdFarbe() : '',
+      hide_price: hidePrice ? 1 : 0, title: vTitleEl ? vTitleEl.value.trim() : '', bild: bildArt,
+      recipient_name: recName.value.trim(), buyer_name: buyName.value.trim(), message: msg.value.trim(),
+      amount_formatted: euro(value()), code: 'FD-\u00b7\u00b7\u00b7\u00b7-\u00b7\u00b7\u00b7\u00b7',
+      expires: p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : ''
+    };
+  };
   /* kleine "?"-Knoepfe klappen ihren Erklaertext auf */
   document.addEventListener('click', function (e) {
     var q = e.target.closest('.gs-q'); if (!q) return;
@@ -532,8 +549,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
         delivery: mode,
         giftEmail: mode === 'gift' ? giftEmail : '',
         sendDate: mode === 'gift' ? sd.value : '',
-        pdf: (mode === 'buyer' && document.getElementById('optPdf').checked) ? 1 : 0,
-        bastel: (mode === 'buyer' && document.getElementById('optBastel') && document.getElementById('optBastel').checked) ? 1 : 0,
+        pdf: 1,
+        bastel: 1,
         design: (window.fdDesign ? window.fdDesign() : ''),
         farbe: (window.fdFarbe ? window.fdFarbe() : ''),
         title: vTitleEl ? vTitleEl.value.trim() : '',
@@ -575,7 +592,20 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   if (sticky && kasse && 'IntersectionObserver' in window) {
     document.body.classList.add('gs-has-sticky');
     var inForm = false, inKasse = false;
-    function upd() { sticky.classList.toggle('show', inForm && !inKasse); }
+    var segs = [].slice.call(sticky.querySelectorAll('.gs-st-prog i')), blks = [].slice.call(form.querySelectorAll('.gs-blk')), raf = 0;
+    function prog() {
+      raf = 0;
+      var n = 0; blks.forEach(function (b) { if (b.getBoundingClientRect().top <= window.innerHeight * 0.6) n++; });
+      segs.forEach(function (s, i) { s.classList.toggle('on', i < n); });
+    }
+    function upd() {
+      var on = inForm && !inKasse;
+      sticky.classList.toggle('show', on);
+      sticky.setAttribute('aria-hidden', on ? 'false' : 'true');
+      if ('inert' in sticky) sticky.inert = !on;
+      if (on) prog();
+    }
+    window.addEventListener('scroll', function () { if (!raf && sticky.classList.contains('show')) raf = requestAnimationFrame(prog); }, { passive: true });
     new IntersectionObserver(function (en) { inForm = en[0].isIntersecting; upd(); }, { rootMargin: '-80px 0px -80px 0px' }).observe(form);
     new IntersectionObserver(function (en) { inKasse = en[0].isIntersecting; upd(); }).observe(kasse);
   }
@@ -587,10 +617,11 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
 <script>(function(){var b=document.querySelector("#gsOcc .gs-opt");if(b)b.click();})();</script>
 <script>window.XM_PREF="xmas";</script>
-<script src="gutschein-xmas.js?v=9"></script>
+<script src="gutschein-xmas.js?v=10"></script>
 <script src="gutschein-termin.js?v=1"></script>
 <script src="gutschein-vorschau.js?v=3"></script>
-<script src="gutschein-pille.js?v=1"></script>
+<script src="gutschein-karte.js?v=1"></script>
+<script src="gutschein-pille.js?v=2"></script>
 <script src="menue.js?v=1" defer></script>
 <script src="nav2.js?v=2" defer></script>
 </body>
