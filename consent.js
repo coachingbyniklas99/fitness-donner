@@ -71,7 +71,7 @@
     + '#fdcb .fdcb-b{display:flex;gap:8px;flex:none}#fdcb button{min-height:40px;min-width:118px;cursor:pointer;font:inherit;font-weight:700;'
     + 'background:#ECE9E2;color:#15171C;border:2px solid #ECE9E2;padding:8px 14px}'
     + '#fdcb button:hover{background:#EFB92E;border-color:#EFB92E}#fdcb button:focus-visible{outline:3px solid #EFB92E;outline-offset:2px}'
-    + '@media(max-width:600px){#fdcb{left:10px;right:10px;bottom:10px;flex-direction:column;align-items:stretch;gap:12px}#fdcb button{flex:1;min-width:0}}';
+    + '@media(max-width:600px){#fdcb{left:8px;right:8px;bottom:8px;flex-direction:column;align-items:stretch;gap:8px;padding:9px 12px 10px;font-size:12.5px;line-height:1.35}#fdcb button{flex:1;min-width:0;min-height:36px;padding:6px 10px;font-size:13.5px}}';
 
   function banner() {
     if (!GADS_ID || document.getElementById('fdcb')) return;
@@ -80,7 +80,7 @@
     }
     var d = document.createElement('div');
     d.id = 'fdcb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-live', 'polite'); d.setAttribute('aria-label', 'Cookie-Hinweis');
-    d.innerHTML = '<p>Ich nutze Cookies von Google Ads, um zu sehen, ob meine Werbung wirkt. <a href="datenschutz.html#cookies">Mehr erfahren</a></p>'
+    d.innerHTML = '<p>Ich nutze Google-Ads-Cookies, um den Erfolg meiner Werbung zu messen. <a href="datenschutz.html#cookies">Mehr erfahren</a></p>'
       + '<div class="fdcb-b"><button type="button" data-w="nein">Ablehnen</button><button type="button" data-w="ja">Akzeptieren</button></div>';
     d.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-w]'); if (!b) return;

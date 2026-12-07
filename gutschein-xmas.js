@@ -159,10 +159,9 @@
       }
     }
 
-    /* Auswahl in zwei Schritten:
-       Anlass  = Nikolaus (nur bis 6.12. 18 Uhr) | Weihnachten | ohne Festdesign  -> bestimmt den Schriftzug
-       Farbe   = Rot | Gruen                                                  -> bestimmt die Farben
-       Vorauswahl: immer rot. Hat jemand die Farbe selbst gewaehlt, bleibt sie beim Anlasswechsel. */
+    /* Auswahl in einer Reihe: Standard | Rot | Gruen
+       Rot/Gruen = Festdesign (Schriftzug Nikolaus bis 6.12. 18 Uhr, danach Weihnachten), Standard = klassisches Fitness-Donner-Design.
+       Vorauswahl: Rot. */
     var occ = document.getElementById('gsOcc');
     var cur = NIK ? 'nik' : 'xmas';
     var farbe = 'rot', farbeFest = false;
@@ -188,11 +187,12 @@
         else if (ims[0].dataset.fest) { ims[0].src = ims[0].dataset.fest; }
         card.classList.toggle('xm-std-img', std);
       }
-      var fw = document.getElementById('xmFarbe');
-      if (fw) {
-        fw.hidden = std;
-        fw.querySelectorAll('.gs-opt').forEach(function (x) { x.classList.toggle('on', x.dataset.f === farbe); });
-      }
+      var sel = std ? 'std' : farbe;
+      document.querySelectorAll('#xmDesign .xm-swb').forEach(function (x) {
+        var on = x.dataset.c === sel;
+        x.classList.toggle('on', on); x.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      try { window.dispatchEvent(new Event('fd-design')); } catch (e) {}
     }
     window.fdDesign = function () { return cur === 'std' ? '' : cur; };
     window.fdFarbe = function () { return cur === 'std' ? '' : farbe; };
@@ -200,28 +200,26 @@
     (function () {
       var ex = document.getElementById('gsBuyerExtra'); if (!ex) return;
       var row = document.createElement('div'); row.className = 'gs-check'; row.id = 'bastelRow'; row.style.marginTop = '12px';
-      row.innerHTML = '<input type="checkbox" id="optBastel"><label for="optBastel"><b style="color:#ECE9E2">Zus&auml;tzlich als Klappkarte</b> &ndash; eine Klappkarte zum Selbstausdrucken (eigene PDF-Datei im Anhang, mit deinem Design). Auf A4 quer beidseitig drucken, in der Mitte falten, innen ist Platz f&uuml;r eine Widmung.</label>';
-      ex.appendChild(row);
+      row.innerHTML = '<input type="checkbox" id="optBastel"><label for="optBastel"><b style="color:#ECE9E2">Zus&auml;tzlich als Klappkarte</b></label>' +
+        '<button type="button" class="gs-q" aria-label="Mehr zur Klappkarte" aria-expanded="false" aria-controls="bastelInfo">?</button>';
+      var info = document.createElement('div'); info.className = 'gs-qtxt'; info.id = 'bastelInfo'; info.hidden = true;
+      info.innerHTML = 'Zum Selbstausdrucken: eine Klappkarte mit deinem Design als eigene PDF-Datei im Anhang. Auf A4 quer beidseitig drucken, in der Mitte falten &ndash; innen ist Platz f&uuml;r eine Widmung.';
+      ex.appendChild(row); ex.appendChild(info);
       var cb = row.querySelector('input');
       window.fdSyncBastel = function () { row.hidden = false; };
       window.fdSyncBastel();
     })();
     if (occ && card) {
       var dw = document.createElement('div'); dw.className = 'xm-design';
-      var opts = '';
-      if (nikPhase) opts += '<button type="button" class="gs-opt' + (cur === 'nik' ? ' on' : '') + '" data-d="nik"><b>Zu Nikolaus</b><span>&bdquo;Frohen Nikolaus&ldquo; auf dem Gutschein</span></button>';
-      opts += '<button type="button" class="gs-opt' + (cur === 'xmas' ? ' on' : '') + '" data-d="xmas"><b>Zu Weihnachten</b><span>&bdquo;Frohe Weihnachten&ldquo; auf dem Gutschein</span></button>';
-      opts += '<button type="button" class="gs-opt" data-d="std"><b>Ohne Festdesign</b><span>Das klassische Fitness-Donner-Design</span></button>';
-      var fopts = '<button type="button" class="gs-opt xm-sw" data-f="rot"><i style="background:#8C1822"></i><b>Rot</b></button>' +
-        '<button type="button" class="gs-opt xm-sw" data-f="gruen"><i style="background:#1B4D38"></i><b>Gr&uuml;n</b></button>';
-      dw.innerHTML = '<span class="gs-lab">Design des Gutscheins</span><div class="gs-opts' + (nikPhase ? ' xm-three' : '') + '" id="xmDesign">' + opts + '</div>' +
-        '<div id="xmFarbe" class="xm-farbe"><span class="gs-lab">Farbe des Gutscheins</span><div class="gs-opts">' + fopts + '</div></div>';
+      var sw = function (c, label, bg) { return '<button type="button" class="xm-swb" role="radio" aria-checked="false" data-c="' + c + '"><i style="background:' + bg + '"></i><b>' + label + '</b></button>'; };
+      dw.innerHTML = '<span class="gs-lab">Farbe des Gutscheins</span><div class="xm-sws" id="xmDesign" role="radiogroup" aria-label="Farbe des Gutscheins">' +
+        sw('std', 'Standard', 'linear-gradient(135deg,#2A2E37,#15171C)') + sw('rot', 'Rot', '#8C1822') + sw('gruen', 'Gr&uuml;n', '#1B4D38') + '</div>';
       occ.parentNode.insertBefore(dw, occ.nextSibling);
       dw.addEventListener('click', function (e) {
-        var b = e.target.closest('button'); if (!b) return;
-        if (b.dataset.f) { farbe = b.dataset.f; farbeFest = true; paint(); return; }
-        dw.querySelectorAll('#xmDesign .gs-opt').forEach(function (x) { x.classList.toggle('on', x === b); });
-        setDesign(b.dataset.d); if (window.fdSyncBastel) window.fdSyncBastel();
+        var b = e.target.closest('.xm-swb'); if (!b) return;
+        if (b.dataset.c === 'std') { setDesign('std'); }
+        else { cur = NIK ? 'nik' : 'xmas'; farbe = b.dataset.c; farbeFest = true; paint(); }
+        if (window.fdSyncBastel) window.fdSyncBastel();
       });
       setDesign(cur);
     }
