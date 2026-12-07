@@ -23,14 +23,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=59">
 <link rel="stylesheet" href="gutschein.css?v=3">
-<link rel="stylesheet" href="termin.css?v=10">
+<link rel="stylesheet" href="termin.css?v=11">
 <script>
-/* Auswahl "Personal Training oder Kurse" nur zeigen, wenn niemand mit Vorauswahl (?art=, ?code=) oder laufender Buchung kommt */
+/* Auswahl "Personal Training oder Kurse" bei jedem neuen Aufruf zeigen. Ausnahmen: Vorauswahl (?art=, ?code=), Rückkehr von der
+   Zahlung (?abgebrochen) sowie Neuladen oder Zurück-Taste mitten in einer laufenden Buchung. */
 (function () {
   try {
     var q = new URLSearchParams(location.search), d = null;
     try { d = window.sessionStorage.getItem('fd_buchung'); } catch (e) {}
-    if (!q.get('art') && !q.get('code') && !q.get('abgebrochen') && !q.get('bereich') && !d) document.documentElement.classList.add('wahl');
+    var n = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    var zurueck = !!n && (n.type === 'reload' || n.type === 'back_forward');
+    if (!q.get('art') && !q.get('code') && !q.get('abgebrochen') && !q.get('bereich') && !(d && zurueck)) document.documentElement.classList.add('wahl');
   } catch (e) {}
 })();
 </script>
@@ -118,7 +121,11 @@
   </div>
 </nav>
 
-<header class="page-hero tk-hero">
+<header class="page-hero tk-hero slot-hero">
+  <picture class="slot-hero-bild">
+    <source media="(max-width:899px)" srcset="slot-hero-m-640.webp 640w, slot-hero-m-900.webp 900w" sizes="100vw">
+    <img src="slot-hero-1600.webp" srcset="slot-hero-1000.webp 1000w, slot-hero-1600.webp 1600w, slot-hero-2200.webp 2200w" sizes="(min-width:900px) 75vw, 100vw" alt="Niklas feuert einen Teilnehmer auf dem Laufband an" width="1600" height="901" fetchpriority="high">
+  </picture>
   <div class="wrap">
     <div class="eyebrow">Termin buchen</div>
     <h1>Such dir<br>deinen Slot.</h1>
@@ -1322,8 +1329,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   /* Auswahl Personal Training / Kurse */
   function wahlSchliessen() {
     document.documentElement.classList.remove('wahl');
-    var bar = el('stepBar');
-    window.scrollTo({ top: Math.max(0, bar.getBoundingClientRect().top + window.scrollY - 8), behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });     // Foto und Überschrift bleiben bei der Kartenauswahl sichtbar
   }
   el('wahlPt').onclick = wahlSchliessen;
   el('zurWahl').onclick = function (e) {
@@ -1404,6 +1410,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       var step = d.pay ? 3 : (d.step || 1);
       if (lost > 0 && step === 3 && !(isCard() && !isMulti())) step = 2;
       if (step === 3 && !ready3()) step = 2;
+      // Neu über "Termin buchen" gekommen: Angaben bleiben, aber es geht bei der Leistung los
+      if (document.documentElement.classList.contains('wahl') && !d.pay) step = 1;
       goStep(step);
       if (lost > 0) {
         fail(lost === 1
