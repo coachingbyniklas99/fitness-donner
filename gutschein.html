@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=59">
-<link rel="stylesheet" href="gutschein.css?v=1">
+<link rel="stylesheet" href="gutschein.css?v=3">
 <link rel="stylesheet" href="gutschein-seite.css?v=7">
 <link rel="stylesheet" href="kanal-kachel.css?v=1">
 <link rel="stylesheet" href="gutschein-xmas.css?v=5">
@@ -210,7 +210,7 @@
             <div style="font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px">Wie m&ouml;chtest du ihn bekommen?</div>
             <div class="gs-check" style="margin-top:0">
               <input type="checkbox" id="optPdf">
-              <label for="optPdf"><b style="color:#ECE9E2">Zus&auml;tzlich als PDF-Datei</b> &ndash; h&auml;ngt als Anhang an der Mail, zum Speichern, Ausdrucken oder Weiterleiten.</label>
+              <label for="optPdf"><b style="color:#ECE9E2">Zus&auml;tzlich als PDF-Datei</b> &ndash; der einzelne Gutschein als Datei im Anhang, zum Speichern, Ausdrucken oder Weiterleiten.</label>
             </div>
             <div id="gsBuyerExtra"></div>
           </div>
@@ -407,6 +407,15 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   var sd = document.getElementById('sendDate');
   var mode = 'buyer';
   var hidePrice = false;
+  /* Bild der Druckversion: Kurs-Betraege (Gruppe "Kurse ...") = Kursbild, alles andere inkl. eigener Betrag = Training */
+  function chipArt(btn) {
+    var p = btn.previousElementSibling;
+    while (p && !(p.classList && p.classList.contains('gs-grp'))) p = p.previousElementSibling;
+    if (!p) return 'kurs';   /* Seite ohne Gruppen (Nikolaus): nur Kurs-Betraege */
+    return /^Kurs/i.test(p.textContent) ? 'kurs' : 'pt';
+  }
+  var onChip = document.querySelector('.gs-chip.on');
+  var bildArt = onChip ? chipArt(onChip) : 'pt';
   var vTitleEl = document.getElementById('vTitle');
 
   function value() {
@@ -456,9 +465,10 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     var b = e.target.closest('.gs-chip');
     if (!b) return;
     amt.value = b.dataset.v;
+    bildArt = chipArt(b);
     render();
   });
-  amt.addEventListener('input', render);
+  amt.addEventListener('input', function () { bildArt = 'pt'; render(); });
   recName.addEventListener('input', render);
   if (vTitleEl) vTitleEl.addEventListener('input', render);
 
@@ -558,11 +568,12 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
         giftEmail: mode === 'gift' ? giftEmail : '',
         sendDate: mode === 'gift' ? sd.value : '',
         pdf: (mode === 'buyer' && document.getElementById('optPdf').checked) ? 1 : 0,
-        bastel: (mode === 'buyer' && document.getElementById('optBastel') && document.getElementById('optBastel').checked && window.fdDesign && window.fdDesign()) ? 1 : 0,
+        bastel: (mode === 'buyer' && document.getElementById('optBastel') && document.getElementById('optBastel').checked) ? 1 : 0,
         design: (window.fdDesign ? window.fdDesign() : ''),
         farbe: (window.fdFarbe ? window.fdFarbe() : ''),
         title: vTitleEl ? vTitleEl.value.trim() : '',
-        hidePrice: hidePrice ? 1 : 0
+        hidePrice: hidePrice ? 1 : 0,
+        bild: bildArt
       })
     })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
@@ -609,7 +620,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
 if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&!a.classList.contains('sub-toggle')){n.classList.remove('open');b.textContent='☰';}});}})();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="gutschein-xmas.js?v=7"></script>
+<script src="gutschein-xmas.js?v=8"></script>
 <script src="gutschein-termin.js?v=1"></script>
 <script src="gutschein-vorschau.js?v=3"></script>
 <script src="menue.js?v=1" defer></script>

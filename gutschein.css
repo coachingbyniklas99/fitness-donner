@@ -73,6 +73,8 @@
 .voucher{max-width:640px;margin:0 auto;background:linear-gradient(150deg,#1C1F26 0%,#15171C 65%);border:1px solid rgba(239,185,46,.45);padding:40px;position:relative;overflow:hidden}
 @media(max-width:600px){.voucher{padding:26px 20px}}
 .voucher::after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;background:radial-gradient(circle,rgba(239,185,46,.16),transparent 68%)}
+.voucher .v-photo{display:block;width:calc(100% + 80px);max-width:none;height:280px;margin:-40px -40px -34px;object-fit:cover;object-position:50% 36%;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 38%,rgba(0,0,0,.55) 68%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 38%,rgba(0,0,0,.55) 68%,transparent 100%)}
+@media(max-width:600px){.voucher .v-photo{width:calc(100% + 40px);height:210px;margin:-26px -20px -30px}}
 .voucher .v-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
 .voucher .v-kind{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--blitz)}
 .voucher h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(30px,6vw,46px);line-height:1.05;margin:22px 0 6px;letter-spacing:.02em}
@@ -107,16 +109,13 @@
 .legal-text .box{border:1px solid var(--line);background:var(--panel);padding:24px;margin:20px 0;max-width:820px}
 .legal-text .box p{color:var(--bone)}
 
-/* Druck: nur der Gutschein, dunkel bleibt dunkel wäre Tintenfresser -> hell drucken */
+/* Druck: Der Gutschein wird genau so gedruckt, wie er am Bildschirm aussieht (Standard dunkel, Nikolaus rot, Weihnachten gruen). */
 @media print{
   nav,footer,.gs-actions,.no-print{display:none!important}
-  body{background:#fff;color:#15171C}
+  body{background:#fff}
   section{padding:0!important}
-  .voucher{background:#fff;border:2px solid #15171C;color:#15171C;max-width:100%;page-break-inside:avoid}
-  .voucher::after{display:none}
-  .voucher h3,.voucher .v-code .code,.voucher .v-for b{color:#15171C}
-  .voucher .v-value{color:#B8860B}
-  .voucher .v-for,.voucher .v-meta,.voucher .v-code .lbl{color:#555}
-  .voucher .v-msg{color:#333;border-left-color:#B8860B}
-  .voucher svg text{fill:#15171C!important}
+  .voucher,.voucher *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .voucher{max-width:100%;page-break-inside:avoid;break-inside:avoid}
+  #fdcb{display:none!important}
+  .voucher .v-photo{height:250px}
 }

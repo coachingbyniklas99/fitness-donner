@@ -162,14 +162,14 @@
     /* Auswahl in zwei Schritten:
        Anlass  = Nikolaus (nur bis 6.12. 18 Uhr) | Weihnachten | ohne Festdesign  -> bestimmt den Schriftzug
        Farbe   = Rot | Gruen                                                  -> bestimmt die Farben
-       Vorauswahl: Nikolaus rot, Weihnachten gruen. Hat jemand die Farbe selbst gewaehlt, bleibt sie beim Anlasswechsel. */
+       Vorauswahl: immer rot. Hat jemand die Farbe selbst gewaehlt, bleibt sie beim Anlasswechsel. */
     var occ = document.getElementById('gsOcc');
     var cur = NIK ? 'nik' : 'xmas';
-    var farbe = cur === 'nik' ? 'rot' : 'gruen', farbeFest = false;
+    var farbe = 'rot', farbeFest = false;
     var slideImgs = function () { return card ? card.querySelectorAll('.gs-v-bg') : []; };
     function setDesign(k) {
       cur = k;
-      if (!farbeFest && k !== 'std') farbe = k === 'nik' ? 'rot' : 'gruen';
+      if (!farbeFest && k !== 'std') farbe = 'rot';
       paint();
     }
     function paint() {
@@ -196,14 +196,14 @@
     }
     window.fdDesign = function () { return cur === 'std' ? '' : cur; };
     window.fdFarbe = function () { return cur === 'std' ? '' : farbe; };
-    /* Bastelkarte: Klappkarte zum Selbstausdrucken, nur im Fest-Design und nur bei "An mich" (Feld liegt im Käufer-Bereich) */
+    /* Klappkarte: zum Selbstausdrucken, in jedem Design, nur bei "An mich" (Feld liegt im Käufer-Bereich) */
     (function () {
       var ex = document.getElementById('gsBuyerExtra'); if (!ex) return;
       var row = document.createElement('div'); row.className = 'gs-check'; row.id = 'bastelRow'; row.style.marginTop = '12px';
-      row.innerHTML = '<input type="checkbox" id="optBastel"><label for="optBastel"><b style="color:#ECE9E2">Zus&auml;tzlich als Bastelkarte</b> &ndash; eine festliche Klappkarte zum Selbstausdrucken (PDF im Anhang). Auf A4 quer beidseitig drucken, in der Mitte falten, fertig.</label>';
+      row.innerHTML = '<input type="checkbox" id="optBastel"><label for="optBastel"><b style="color:#ECE9E2">Zus&auml;tzlich als Klappkarte</b> &ndash; eine Klappkarte zum Selbstausdrucken (eigene PDF-Datei im Anhang, mit deinem Design). Auf A4 quer beidseitig drucken, in der Mitte falten, innen ist Platz f&uuml;r eine Widmung.</label>';
       ex.appendChild(row);
       var cb = row.querySelector('input');
-      window.fdSyncBastel = function () { var off = !window.fdDesign || !window.fdDesign(); row.hidden = off; if (off) cb.checked = false; };
+      window.fdSyncBastel = function () { row.hidden = false; };
       window.fdSyncBastel();
     })();
     if (occ && card) {
