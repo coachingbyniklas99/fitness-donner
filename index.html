@@ -365,7 +365,7 @@
 }
 </style>
 <link rel="stylesheet" href="kanal-kachel.css?v=1">
-<link rel="stylesheet" href="startseite.css?v=20">
+<link rel="stylesheet" href="startseite.css?v=21">
 <script src="xmas.js?v=5"></script>
 <script src="consent.js?v=2" defer></script>
 </head>
@@ -507,7 +507,7 @@
   var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){run(x.target);io.unobserve(x.target);}});},{threshold:.6});
   els.forEach(function(e){io.observe(e);});
 })();
-/* Schwerpunkte: fliegen einzeln von rechts herein, danach springt der Slider eine Karte weiter */
+/* Schwerpunkte: fliegen einzeln von rechts herein (eine Karte alle 2 Sekunden), der Slider gleitet bei Bedarf weiter */
 (function(){
   var sec=document.getElementById('schwerpunkte'),t=document.getElementById('swTrack'),dots=document.getElementById('swDots');
   var cards=[].slice.call(t.children),prev=document.getElementById('swPrev'),next=document.getElementById('swNext');
@@ -546,9 +546,9 @@
     var pad=parseFloat(getComputedStyle(t).paddingLeft)||0,cw=cards[0].offsetWidth,schritt=cw+18,max=t.scrollWidth-t.clientWidth,pos=0,zeit=350;
     cards.forEach(function(c,i){
       var links=pad+i*schritt-pos,sichtbar=links>=0&&links+cw<=t.clientWidth+1,ziel=null;
-      if(i>0)zeit+=sichtbar?130:700;
+      if(i>0)zeit+=2000;   /* eine Karte alle 2 Sekunden */
       if(!sichtbar){pos=Math.max(0,Math.min(i*schritt,max));ziel=pos;}
-      later(function(){c.classList.add('in');if(ziel!==null)glide(ziel,620);},zeit);
+      later(function(){c.classList.add('in');if(ziel!==null)glide(ziel,1000);},zeit);
     });
     later(function(){t.classList.remove('pre');},zeit+900);
   }

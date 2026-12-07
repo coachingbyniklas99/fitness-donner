@@ -89,7 +89,7 @@ a.zb-i:focus-visible{outline:2px solid var(--blitz);outline-offset:2px}
 .sw-track::-webkit-scrollbar{display:none}
 .sw-track.pre{scroll-snap-type:none}
 .sw-card{flex:0 0 min(340px,78vw);scroll-snap-align:start;position:relative;display:block;background:var(--panel);border:1px solid var(--line);overflow:hidden;
-  opacity:0;transform:translate3d(56px,0,0) scale(.97);will-change:opacity,transform;transition:opacity .5s ease-out,transform .75s cubic-bezier(.22,1,.36,1),border-color .2s}
+  opacity:0;transform:translate3d(56px,0,0) scale(.97);will-change:opacity,transform;transition:opacity .9s ease-out,transform 1.2s cubic-bezier(.22,1,.36,1),border-color .2s}
 .sw-card.in{opacity:1;transform:none;will-change:auto}
 .sw-card:hover{border-color:var(--blitz)}
 .sw-img{aspect-ratio:4/3;overflow:hidden}
