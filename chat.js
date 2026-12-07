@@ -115,8 +115,8 @@
     '.tx b{font-size:15px;font-weight:700;line-height:1}' +
     '.ki-chip{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em;background:#15171C;color:var(--ac);padding:3px 5px;border-radius:5px}' +
     '@media(max-width:700px){.start{height:54px;padding:0 16px 0 7px;gap:9px}.av{width:40px;height:40px}.tx b{font-size:14.5px}}' +
-    /* Seiten mit eigener Leiste (data-mini am Skript): am Handy nur ein kleiner runder Knopf, ohne Hinweisblase */
-    '@media(max-width:920px){:host([data-mini]) .start{width:44px;height:44px;padding:0;gap:0;justify-content:center;border-radius:50%}:host([data-mini]) .tx,:host([data-mini]) .hinweis{display:none!important}:host([data-mini]) .av{width:34px;height:34px}:host([data-mini]) .av svg{width:19px;height:19px}:host([data-mini]) .ki-chip{position:absolute;top:-5px;right:-5px;font-size:9px;padding:2px 4px;border:1px solid var(--ac)}}' +
+    /* Seiten mit eigener Leiste (data-mini am Skript): am Handy nur eine kleine Pille, ohne Hinweisblase */
+    '@media(max-width:920px){:host([data-mini]) .start{height:38px;padding:0 9px 0 5px;gap:7px}:host([data-mini]) .hinweis{display:none!important}:host([data-mini]) .av{width:28px;height:28px}:host([data-mini]) .av svg{width:16px;height:16px}:host([data-mini]) .tx b{font-size:12.5px}:host([data-mini]) .ki-chip{font-size:9px;padding:2px 4px}}' +
     '.hinweis{position:fixed;right:16px;bottom:calc(16px + 58px + 14px + var(--fd-lift,0px) + env(safe-area-inset-bottom,0px));z-index:9000;width:min(290px,calc(100vw - 32px));' +
     'background:var(--bg2);border:1px solid var(--ac);border-radius:14px;padding:14px 38px 14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;animation:hin .35s ease both}' +
     '.hinweis::after{content:"";position:absolute;right:34px;bottom:-8px;width:14px;height:14px;background:var(--bg2);border-right:1px solid var(--ac);border-bottom:1px solid var(--ac);transform:rotate(45deg)}' +

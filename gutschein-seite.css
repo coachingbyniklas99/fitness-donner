@@ -311,3 +311,7 @@ section.gs-cfg-sec{scroll-margin-top:56px}
   .gs-amts.o-pt .gs-more[data-g="pt"]{display:flex}
   .gs-amts.o-kurs .gs-more[data-g="kurs"]{display:flex}
 }
+
+/* Karten-Kacheln: Name neben dem Preis, Preis pro Einheit in der einen Textzeile (Kachel bleibt so hoch wie die anderen) */
+.gs-amts .gs-opt b .kn{margin-left:8px;font:500 13px/1 var(--body);letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}
+.gs-amts .gs-opt span .pe{display:inline;font-style:normal;font-weight:700;color:#F5D061;white-space:nowrap}
