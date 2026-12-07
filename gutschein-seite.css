@@ -298,3 +298,16 @@ section.gs-cfg-sec{scroll-margin-top:56px}
 .gs-three-l li b{grid-area:t;margin:0;font-size:16px;line-height:1.2;align-self:end}
 .gs-three-l li span{grid-area:d;font-size:13.5px;line-height:1.35;color:#C9CBD0;align-self:start}
 @media(min-width:700px){.gs-three-l{grid-template-columns:repeat(3,minmax(0,1fr))}.gs-three-l li{grid-template-columns:1fr;grid-template-areas:"ic" "t" "d";row-gap:6px;padding:14px}}
+
+/* Preise: Mengenrabatte hinter Aufklapp-Knopf (nur Handy) */
+.gs-moreb{display:none}
+@media(max-width:700px){
+  .gs-moreb{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;padding:0 16px;border:1.5px solid var(--blitz);border-radius:0;background:rgba(239,185,46,.12);color:#F5D061;font:700 15px/1.2 var(--body);cursor:pointer;transition:background .15s,color .15s}
+  .gs-moreb svg{flex:none;width:20px;height:20px;transition:transform .2s}
+  .gs-moreb[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .gs-moreb:active{background:var(--blitz);color:#15171C}
+  .gs-moreb:focus-visible{outline:2px solid #F5D061;outline-offset:2px}
+  .gs-amts .gs-more{display:none}
+  .gs-amts.o-pt .gs-more[data-g="pt"]{display:flex}
+  .gs-amts.o-kurs .gs-more[data-g="kurs"]{display:flex}
+}
