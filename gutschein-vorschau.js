@@ -67,7 +67,11 @@
     var f = window.fdFarbe ? window.fdFarbe() : '';
     if (design !== 'std' && (f === 'rot' || f === 'gruen')) p.set('farbe', f);
     p.set('embed', '1');
-    if (/\d/.test(amt)) p.set('amt', amt);
+    var sp = document.querySelector('#gsShowPrice button.on'), hide = !!(sp && sp.dataset.p === '0');
+    if (/\d/.test(amt) && !hide) p.set('amt', amt);
+    if (hide) p.set('hide', '1');
+    var ttl = ($('vTitle') && $('vTitle').value || '').trim();
+    if (ttl) p.set('title', ttl);
     var to = ($('recipientName') && $('recipientName').value || '').trim();
     if (to) p.set('to', to);
     if (buyer) p.set('from', buyer);

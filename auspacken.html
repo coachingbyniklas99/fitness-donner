@@ -270,7 +270,11 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     $('apTag').textContent = 'Für ' + (to ? first(to) : 'dich');
     $('apKind').textContent = (design === 'nik' ? 'Frohen Nikolaus · ' : design === 'xmas' ? 'Frohe Weihnachten · ' : '') + 'Geschenkgutschein';
     if (design === 'std') $('apCardImg').src = 'trainer-highfive.webp';
-    $('apVal').textContent = v.amount_formatted || '';
+    var hid = v.hide_price === 1 || v.hide_price === '1' || v.hide_price === true;
+    var ttl = String(v.title || '').trim();
+    if (ttl) { var h2 = document.querySelector('.ap-card h2'); if (h2) h2.textContent = ttl; }
+    $('apVal').textContent = hid ? '' : (v.amount_formatted || '');
+    $('apVal').style.display = hid ? 'none' : '';
     var f = $('apFor'); f.textContent = '';
     f.appendChild(document.createTextNode('Für ')); var b = document.createElement('b'); b.textContent = to || 'dich'; f.appendChild(b);
     if (v.buyer_name) f.appendChild(document.createTextNode(' · von ' + v.buyer_name));
@@ -284,7 +288,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     var tok = encodeURIComponent(v.token || token), cod = encodeURIComponent(v.code);
     var hier = location.origin + location.pathname + '?code=' + cod + '&t=' + tok;
     $('apPdf').href = API_BASE + '/api/voucher-pdf?code=' + cod + '&t=' + tok;
-    $('apWa').href = 'https://wa.me/?text=' + encodeURIComponent('Mein Gutschein von Fitness Donner\nCode: ' + v.code + '\nWert: ' + (v.amount_formatted || '') + '\nGültig bis ' + fmtDate(v.expires) + '\n\nAnsehen: ' + hier + '\nTermin buchen: ' + new URL(book, location.href).href);
+    $('apWa').href = 'https://wa.me/?text=' + encodeURIComponent('Mein Gutschein von Fitness Donner\nCode: ' + v.code + (hid ? '' : '\nWert: ' + (v.amount_formatted || '')) + '\nGültig bis ' + fmtDate(v.expires) + '\n\nAnsehen: ' + hier + '\nTermin buchen: ' + new URL(book, location.href).href);
     $('apHelp').href = 'https://wa.me/491776311404?text=' + encodeURIComponent('Hallo Niklas, ich habe einen Gutschein bekommen (Code ' + v.code + ') und eine Frage');
     if (demo) {
       $('apPrint').removeAttribute('href');
@@ -303,7 +307,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     var stdMsg = demo === 'std' ? 'Dieses Mal keine Socken. Dafür eine Stunde, die nur dir gehört.' : (demo === 'xmas' ? 'Frohe Weihnachten! Dieses Jahr keine Socken. Dafür eine Stunde, die nur dir gehört.' : 'Frohen Nikolaus! Dieses Jahr keine Socken. Dafür eine Stunde, die nur dir gehört.');
     show({ code: 'FD-7K2M-9QXA', token: 'demo', amount_formatted: cut('amt', 12) || '119 €', buyer_name: cut('from', 40) || 'Niklas', recipient_name: cut('to', 40) || 'Lisa', expires: (new Date().getFullYear() + 3) + '-12-31',
       message: qs.has('msg') ? cut('msg', 200) : stdMsg,
-      design: demo === 'nik' || demo === 'xmas' ? demo : '', farbe: qs.get('farbe') || '' });
+      design: demo === 'nik' || demo === 'xmas' ? demo : '', farbe: qs.get('farbe') || '', title: cut('title', 40), hide_price: qs.get('hide') === '1' ? 1 : 0 });
   } else if (!code || !token) {
     fail('Der Link ist unvollständig. Öffne ihn am besten noch einmal direkt über den Button in deiner E-Mail.');
   } else {

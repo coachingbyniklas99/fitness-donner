@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=59">
 <link rel="stylesheet" href="gutschein.css?v=1">
-<link rel="stylesheet" href="gutschein-seite.css?v=6">
+<link rel="stylesheet" href="gutschein-seite.css?v=7">
 <link rel="stylesheet" href="kanal-kachel.css?v=1">
 <link rel="stylesheet" href="gutschein-xmas.css?v=5">
 <script src="xmas.js?v=5"></script>
@@ -160,6 +160,11 @@
             <textarea id="message" maxlength="200" placeholder="Alles Gute zum Geburtstag! Zeit, dass wir zusammen schwitzen."></textarea>
             <div class="small"><span id="msgCount">0</span>/200 Zeichen</div>
           </div>
+          <div class="gs-field">
+            <label for="vTitle">Bezeichnung auf dem Gutschein <span class="opt">(optional)</span></label>
+            <input id="vTitle" type="text" maxlength="40" autocomplete="off" placeholder="Personal Training und Kurse">
+            <div class="small">Zum Beispiel &bdquo;Gutschein f&uuml;r Personal Training&ldquo;. Leer gelassen steht &bdquo;Personal Training und Kurse&ldquo; darauf.</div>
+          </div>
         </div>
 
         <div class="gs-blk" style="border-bottom:0;padding-bottom:0">
@@ -236,6 +241,14 @@
               <div class="gs-sum-label">Gesamtbetrag</div>
               <div class="gs-sum-value js-total" id="total">119 &euro;</div>
             </div>
+          </div>
+          <div class="gs-showprice" id="gsShowPrice">
+            <div class="gs-sp-h">Betrag auf dem Gutschein</div>
+            <div class="gs-toggle" role="group" aria-label="Betrag auf dem Gutschein">
+              <button type="button" class="on" data-p="1">Betrag anzeigen</button>
+              <button type="button" data-p="0">Betrag ausblenden</button>
+            </div>
+            <div class="small" id="gsSpHint">Der Betrag steht gro&szlig; auf dem Gutschein.</div>
           </div>
           <button type="submit" class="btn btn-blitz gs-paybtn" id="payBtn">Zahlungspflichtig kaufen</button>
           <div class="secure">&#128274; Sichere Zahlung &uuml;ber Stripe &middot; Kreditkarte, PayPal, Apple&nbsp;Pay, Google&nbsp;Pay</div>
@@ -380,6 +393,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   var buyName = document.getElementById('buyerName');
   var sd = document.getElementById('sendDate');
   var mode = 'buyer';
+  var hidePrice = false;
+  var vTitleEl = document.getElementById('vTitle');
 
   function value() {
     var n = parseInt(String(amt.value).replace(/[^0-9]/g, ''), 10);
@@ -392,6 +407,9 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     var v = value();
     document.querySelectorAll('.js-total').forEach(function (el) { el.textContent = euro(v); });
     document.getElementById('vValue').textContent = euro(v);
+    document.getElementById('vValue').style.display = hidePrice ? 'none' : '';
+    var h3 = document.querySelector('.gs-v h3'), tt = vTitleEl ? vTitleEl.value.trim() : '';
+    if (h3) { if (!h3.dataset.def) h3.dataset.def = h3.innerHTML; if (tt) h3.textContent = tt; else h3.innerHTML = h3.dataset.def; }
     document.querySelectorAll('.gs-chip').forEach(function (c) {
       c.classList.toggle('on', parseInt(c.dataset.v, 10) === v);
     });
@@ -429,6 +447,20 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   });
   amt.addEventListener('input', render);
   recName.addEventListener('input', render);
+  if (vTitleEl) vTitleEl.addEventListener('input', render);
+
+  /* Betrag auf dem Gutschein anzeigen oder ausblenden (Rechnung und Kaufsumme bleiben unveraendert) */
+  var spBox = document.getElementById('gsShowPrice');
+  if (spBox) spBox.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-p]');
+    if (!b) return;
+    hidePrice = b.dataset.p === '0';
+    spBox.querySelectorAll('button[data-p]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.getElementById('gsSpHint').textContent = hidePrice
+      ? 'Der Betrag steht nirgends auf dem Gutschein: nicht in der Vorschau, nicht in der Mail, nicht im PDF. Deine Rechnung zeigt ihn weiterhin.'
+      : 'Der Betrag steht gro\u00df auf dem Gutschein.';
+    render();
+  });
   buyName.addEventListener('input', render);
 
   /* Anlass-Kacheln fuellen die Nachricht vor (bleibt frei aenderbar) */
@@ -515,7 +547,9 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
         pdf: (mode === 'buyer' && document.getElementById('optPdf').checked) ? 1 : 0,
         bastel: (mode === 'buyer' && document.getElementById('optBastel') && document.getElementById('optBastel').checked && window.fdDesign && window.fdDesign()) ? 1 : 0,
         design: (window.fdDesign ? window.fdDesign() : ''),
-        farbe: (window.fdFarbe ? window.fdFarbe() : '')
+        farbe: (window.fdFarbe ? window.fdFarbe() : ''),
+        title: vTitleEl ? vTitleEl.value.trim() : '',
+        hidePrice: hidePrice ? 1 : 0
       })
     })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
@@ -566,7 +600,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 <script>window.XM_PREF="xmas";</script>
 <script src="gutschein-xmas.js?v=7"></script>
 <script src="gutschein-termin.js?v=1"></script>
-<script src="gutschein-vorschau.js?v=2"></script>
+<script src="gutschein-vorschau.js?v=3"></script>
 <script src="menue.js?v=1" defer></script>
 <script src="nav2.js?v=2" defer></script>
 </body>

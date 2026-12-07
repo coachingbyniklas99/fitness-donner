@@ -162,6 +162,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   function show(v) {
     loading.hidden = true;
     document.getElementById('vValue').textContent = v.amount_formatted;
+    if (v.hide_price === 1 || v.hide_price === '1') document.getElementById('vValue').style.display = 'none';
+    if (v.title) { var vh3 = document.querySelector('#voucherBox .voucher h3'); if (vh3) vh3.textContent = v.title; }
     if (sessionId && window.fdConversion) window.fdConversion('gutschein', v.amount_formatted, v.code);
     if (v.design === 'nik' || v.design === 'xmas') {
       var vc = document.querySelector('#voucherBox .voucher');
