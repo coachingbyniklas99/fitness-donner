@@ -15,13 +15,25 @@
 <link rel="stylesheet" href="gutschein-karte.css?v=3">
 <link rel="stylesheet" href="kanal-kachel.css?v=1">
 <style>
-.dk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;max-width:1040px;margin:34px auto 0;text-align:left}
-.dk-card{display:flex;flex-direction:column;padding:22px 22px 24px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px}
-.dk-card h3{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:26px;line-height:1.05;margin:0 0 10px;color:var(--bone)}
-.dk-sub{font-size:14.5px;line-height:1.5;color:#C9CBD1;margin:0 0 12px}
-.dk-steps{margin:0 0 16px;padding-left:20px;font-size:14.5px;line-height:1.5;color:#C9CBD1}
-.dk-steps li{margin:0 0 7px}
+.dk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;max-width:900px;margin:40px auto 0;text-align:left}
+.dk-grid.one{max-width:460px}
+.dk-card{position:relative;display:flex;flex-direction:column;padding:28px 26px 26px;border-radius:18px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(239,185,46,.13),transparent 60%),linear-gradient(165deg,#262932,#181A20);
+  border:1px solid rgba(239,185,46,.28);box-shadow:0 18px 40px rgba(0,0,0,.35);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.dk-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#EFB92E,#F5D061 55%,rgba(239,185,46,0));z-index:1}
+.dk-card:hover{transform:translateY(-4px);border-color:rgba(239,185,46,.6);box-shadow:0 24px 48px rgba(0,0,0,.45)}
+.dk-ico{width:58px;height:58px;display:grid;place-items:center;border-radius:16px;margin-bottom:18px;color:#15171C;background:linear-gradient(145deg,#F5D061,#EFB92E);box-shadow:0 8px 20px rgba(239,185,46,.25)}
+.dk-ico svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dk-tag{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#EFB92E;margin-bottom:6px}
+.dk-card h3{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:38px;line-height:1;margin:0 0 12px;color:var(--bone)}
+.dk-sub{font-size:15.5px;line-height:1.55;color:#D5D6DA;margin:0 0 16px}
+.dk-steps{list-style:none;counter-reset:dk;margin:0 0 22px;padding:0;font-size:15px;line-height:1.5;color:#D5D6DA}
+.dk-steps li{counter-increment:dk;position:relative;padding-left:40px;margin:0 0 12px}
+.dk-steps li::before{content:counter(dk);position:absolute;left:0;top:-1px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#EFB92E;border:1.5px solid rgba(239,185,46,.7);background:rgba(239,185,46,.08)}
 .dk-card .btn{margin-top:auto;width:100%;text-align:center;justify-content:center}
+.dk-mail{display:flex;align-items:center;justify-content:center;gap:14px;max-width:900px;margin:26px auto 0;padding:18px 22px;border-radius:14px;border:1px solid rgba(239,185,46,.4);background:rgba(239,185,46,.08);color:#ECE9E2;font-size:18px;line-height:1.45;font-weight:600;text-align:left}
+.dk-mail svg{flex:none;width:30px;height:30px;fill:none;stroke:#EFB92E;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){.dk-card h3{font-size:34px}.dk-mail{font-size:16.5px;padding:16px}}
 @media screen,print{
 .voucher.xm-nik,.voucher.xm-xmas{border:2px solid #F5D061;box-shadow:inset 0 0 0 7px transparent,0 0 0 1px rgba(245,208,97,.25)}
 .voucher.xm-nik{background:linear-gradient(160deg,#7E1A22 0%,#4A0F15 100%)}
@@ -53,7 +65,7 @@
   <div class="wrap">
     <div class="eyebrow">Geschafft</div>
     <h1 id="headline">Danke f&uuml;r<br>deinen Kauf.</h1>
-    <p class="hero-sub" id="headsub">Dein Gutschein ist fertig. Eine Kopie ist gerade per E-Mail zu dir unterwegs &ndash; du kannst ihn hier auch direkt ausdrucken.</p>
+    <p class="hero-sub" id="headsub">Dein Gutschein ist fertig. Such dir unten aus, wie du ihn &uuml;berreichen m&ouml;chtest.</p>
   </div>
 </header>
 
@@ -95,7 +107,9 @@
       </div>
 
       <div class="dk-grid no-print" id="dkGrid">
-        <article class="dk-card">
+        <article class="dk-card" id="dkCardKarte">
+          <div class="dk-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 13l19-5v32L5 35z"/><path d="M24 8l19 5v22l-19 5"/><path d="M12 19l7-2M12 25l7-2"/></svg></div>
+          <div class="dk-tag">Zum Ausdrucken</div>
           <h3>Klappkarte</h3>
           <p class="dk-sub">Die Karte zum Verschenken: au&szlig;en Foto, innen Platz f&uuml;r deine Widmung und der Gutschein.</p>
           <ol class="dk-steps">
@@ -105,23 +119,16 @@
           </ol>
           <a class="btn btn-blitz" id="dlKarte" href="#" rel="noopener">Klappkarte als PDF</a>
         </article>
-        <article class="dk-card">
-          <h3>Gutschein</h3>
-          <p class="dk-sub">Der Gutschein im halben Format (A5): Seite 1 ist der Gutschein, Seite 2 bleibt leer, damit du selbst etwas hineinschreiben kannst. Als PDF herunterladen und ausdrucken oder weiterschicken.</p>
-          <a class="btn btn-ghost" id="dlGutschein" href="#" rel="noopener">Gutschein als PDF</a>
-        </article>
-        <article class="dk-card">
+        <article class="dk-card" id="dkCardAuspack">
+          <div class="dk-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="21" width="34" height="19" rx="2"/><rect x="5" y="15" width="38" height="6" rx="2"/><path d="M24 15v25"/><path d="M24 15c-3-7-11-9-12-4-1 4 8 4 12 4zM24 15c3-7 11-9 12-4 1 4-8 4-12 4z"/></svg></div>
+          <div class="dk-tag">Am Bildschirm</div>
           <h3>Zum Auspacken</h3>
-          <p class="dk-sub">Die Auspack-Animation f&uuml;r einen gro&szlig;en Bildschirm: iPad, Laptop oder Fernseher. Die beschenkte Person packt ihr Geschenk selbst aus. Erst dabei zeigt sich, dass es von Fitness Donner ist.</p>
-          <a class="btn btn-ghost" id="dlAuspacken" href="#" target="_blank" rel="noopener">Auspacken starten</a>
+          <p class="dk-sub" id="dkAuspackTxt">Die Auspack-Animation f&uuml;r einen gro&szlig;en Bildschirm: iPad, Laptop oder Fernseher. Die beschenkte Person packt ihr Geschenk selbst aus. Erst dabei zeigt sich, dass es von Fitness Donner ist.</p>
+          <a class="btn btn-blitz" id="dlAuspacken" href="#" target="_blank" rel="noopener">Auspacken starten</a>
         </article>
       </div>
 
-      <div class="gs-actions no-print">
-        <a class="btn btn-ghost" href="index.html">Zur&uuml;ck zur Startseite</a>
-      </div>
-
-      <p class="no-print" style="text-align:center;color:var(--muted);font-size:13px;margin-top:20px" id="hint"></p>
+      <div class="dk-mail no-print"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="3"/><path d="M4 9l12 9 12-9"/></svg><span id="hint"></span></div>
     </div>
   </div>
 </section>
@@ -211,9 +218,9 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
 
   function show(v) {
     var pdfBase = API_BASE + '/api/voucher-pdf?code=' + encodeURIComponent(v.code || '') + '&t=' + encodeURIComponent(v.token || '');
-    var dk = document.getElementById('dlKarte'), dg = document.getElementById('dlGutschein'), da = document.getElementById('dlAuspacken');
-    if (v.token && dk && dg) {
-      dk.href = pdfBase + '&typ=klappkarte'; dg.href = pdfBase;
+    var dk = document.getElementById('dlKarte'), da = document.getElementById('dlAuspacken');
+    if (v.token && dk) {
+      dk.href = pdfBase + '&typ=klappkarte';
       if (da) da.href = 'auspacken.html?code=' + encodeURIComponent(v.code || '') + '&t=' + encodeURIComponent(v.token) + '&zeigen=1';
     } else { var g = document.getElementById('dkGrid'); if (g) g.hidden = true; }
     loading.hidden = true;
@@ -247,11 +254,16 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
 
     var hint = document.getElementById('hint');
     if (v.delivery === 'gift') {
+      /* Direkt an die beschenkte Person: sie packt digital aus, der Kaeufer bekommt keine Klappkarte */
+      var ck = document.getElementById('dkCardKarte'); if (ck) ck.hidden = true;
+      var cg = document.getElementById('dkGrid'); if (cg) cg.classList.add('one');
+      var ct = document.getElementById('dkAuspackTxt'); if (ct) ct.textContent = 'Schau dir an, wie die beschenkte Person ihr Geschenk auspackt. Du siehst dabei genau das, was sie am Bildschirm bekommt.';
+      var cb = document.getElementById('dlAuspacken'); if (cb) cb.textContent = 'Auspacken ansehen';
       hint.textContent = v.send_date
         ? 'Der Gutschein wird am ' + fmtDate(v.send_date) + (v.send_time ? ' um ' + v.send_time + ' Uhr' : '') + ' automatisch an die beschenkte Person verschickt.'
         : 'Der Gutschein wurde bereits an die beschenkte Person verschickt.';
     } else {
-      hint.textContent = 'Eine Kopie ist per E-Mail unterwegs. Kein Mail dabei? Schau kurz im Spam-Ordner nach.';
+      hint.textContent = 'Eine Kopie ist per E-Mail unterwegs, die Klappkarte hängt als PDF dran. Keine Mail dabei? Schau kurz im Spam-Ordner nach.';
     }
     box.hidden = false;
   }
@@ -289,7 +301,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   } else {
     if (code && !sessionId) {
       document.getElementById('headline').innerHTML = 'Dein<br>Gutschein.';
-      document.getElementById('headsub').textContent = 'Hier ist dein Gutschein – zum Ausdrucken oder einfach auf dem Handy vorzeigen.';
+      document.getElementById('headsub').textContent = 'Hier ist dein Gutschein. Such dir unten aus, wie du ihn überreichen möchtest.';
     }
     load();
   }

@@ -1,6 +1,6 @@
 /* Gutschein-Seite: Vorschau-Fenster mit den drei Versionen, die der Käufer bekommt.
    Reiter: Gutschein (Karte live, = PDF und Mail) | Klappkarte (Aussen + Innen, live) | Auspacken (öffnet die Demo)
-   - Öffnen: jedes Element mit data-fd-preview="gutschein|klappkarte|auspacken" oder window.fdOpenPreview(reiter)
+   - Öffnen: jedes Element mit data-fd-preview="klappkarte|auspacken" oder window.fdOpenPreview(reiter)
    - Am Handy fährt das Fenster von unten hoch (Wischen nach unten, Tippen daneben, X oder Esc schliessen), am Desktop liegt es mittig
    - Liest nur aus dem Formular, ändert nichts. Ohne dieses Skript bleibt alles wie bisher. */
 (function () {
@@ -20,9 +20,10 @@
     '.fd-pv-grab i{width:42px;height:5px;border-radius:3px;background:#4A505C}' +
     '.fd-pv-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 10px 8px 20px;font:700 17px/1.3 "Archivo",Helvetica,Arial,sans-serif}' +
     '.fd-pv-x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#262A33;color:#ECE9E2;font-size:24px;line-height:1;cursor:pointer}' +
-    '.fd-pv-tabs{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 18px 12px}' +
+    '.fd-pv-tabs{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;padding:0 18px 12px}' +
     '.fd-pv-tab{min-height:44px;padding:6px 4px;border:1px solid #3A3F4A;background:#1C1F26;color:#C9CBD0;font:700 14px/1.15 "Archivo",Helvetica,Arial,sans-serif;cursor:pointer}' +
     '.fd-pv-tab[aria-selected="true"]{border-color:#EFB92E;background:rgba(239,185,46,.12);color:#F5D061;box-shadow:inset 0 0 0 1px #EFB92E}' +
+    '.fd-pv-tab[hidden]{display:none}' +
     '.fd-pv-x:focus-visible,.fd-pv-ok:focus-visible,.fd-pv-tab:focus-visible,.fd-pv-go:focus-visible{outline:2px solid #F5D061;outline-offset:2px}' +
     '.fd-pv-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 18px;-webkit-overflow-scrolling:touch}' +
     '.fd-pv-body .gs-vwrap{padding-top:18px}' +
@@ -48,16 +49,14 @@
   ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Vorschau deines Gutscheins');
   ov.innerHTML =
     '<div class="fd-pv-sheet"><div class="fd-pv-drag"><div class="fd-pv-grab"><i></i></div>' +
-    '<div class="fd-pv-head"><span>Deine drei Versionen</span><button type="button" class="fd-pv-x" aria-label="Vorschau schließen">&times;</button></div></div>' +
+    '<div class="fd-pv-head"><span>Deine Versionen</span><button type="button" class="fd-pv-x" aria-label="Vorschau schließen">&times;</button></div></div>' +
     '<div class="fd-pv-tabs" role="tablist" aria-label="Version wählen">' +
-      '<button type="button" class="fd-pv-tab" role="tab" data-t="gutschein">Gutschein</button>' +
       '<button type="button" class="fd-pv-tab" role="tab" data-t="klappkarte">Klappkarte</button>' +
       '<button type="button" class="fd-pv-tab" role="tab" data-t="auspacken">Auspacken</button></div>' +
     '<div class="fd-pv-body">' +
-      '<div class="fd-pv-p" data-p="gutschein" role="tabpanel"></div>' +
       '<div class="fd-pv-p" data-p="klappkarte" role="tabpanel"></div>' +
       '<div class="fd-pv-p" data-p="auspacken" role="tabpanel"></div></div>' +
-    '<div class="fd-pv-foot"><p class="fd-pv-all"><b>&#10003;</b><span>Alle drei Versionen bekommst du per E-Mail &ndash; auch wenn der Gutschein direkt an die beschenkte Person geht.</span></p>' +
+    '<div class="fd-pv-foot"><p class="fd-pv-all"><b>&#10003;</b><span>Beides bekommst du per E-Mail: die Klappkarte als PDF und den Link zum Auspacken.</span></p>' +
     '<button type="button" class="fd-pv-ok">Weiter gestalten</button></div></div>';
   document.body.appendChild(ov);
   var sheet = ov.querySelector('.fd-pv-sheet'), xBtn = ov.querySelector('.fd-pv-x');
@@ -66,20 +65,9 @@
   [].forEach.call(ov.querySelectorAll('.fd-pv-p'), function (p) { panels[p.dataset.p] = p; });
 
   var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-  var cur = 'gutschein';
+  var cur = 'klappkarte';
 
   /* ---- Inhalte ---- */
-  function fillGutschein() {
-    var c = wrap.cloneNode(true);
-    c.removeAttribute('id');
-    [].forEach.call(c.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); });
-    [].forEach.call(c.querySelectorAll('.gs-pv-btn,.gs-pv-sub,.xm-lights,.gs-v-note'), function (n) { n.parentNode.removeChild(n); });
-    panels.gutschein.innerHTML = '';
-    panels.gutschein.appendChild(c);
-    var cap = document.createElement('p'); cap.className = 'fd-pv-cap';
-    cap.innerHTML = '<b>So sieht dein Gutschein aus</b> &ndash; in der E-Mail und als PDF-Datei. Den echten Code bekommst du direkt nach der Zahlung.';
-    panels.gutschein.appendChild(cap);
-  }
   function state() {
     if (window.fdFormState) return window.fdFormState();
     return { design: window.fdDesign ? window.fdDesign() : '', farbe: window.fdFarbe ? window.fdFarbe() : '', hide_price: 0, title: '', bild: '', recipient_name: '', buyer_name: '', message: '', amount_formatted: '', code: 'FD-····-····', expires: '2029-12-31' };
@@ -109,7 +97,7 @@
   }
   function fillAuspacken() {
     panels.auspacken.innerHTML =
-      '<p class="fd-pv-cap"><b>Zum Auspacken</b> &ndash; der digitale Gutschein. Die beschenkte Person packt ihn am Bildschirm selbst aus. Du bekommst den Link in deiner E-Mail und kannst ihn weiterschicken.</p>' +
+      '<p class="fd-pv-cap"><b>Zum Auspacken</b> &ndash; der digitale Gutschein. Die beschenkte Person packt ihn am Bildschirm selbst aus. Du bekommst den Link in deiner E-Mail und kannst ihn weiterschicken. Beim Auspacken l&auml;sst sich der Gutschein auch als PDF speichern.</p>' +
       '<button type="button" class="fd-pv-go">' + EYE + '<span>Auspacken ansehen</span></button>';
     panels.auspacken.querySelector('.fd-pv-go').addEventListener('click', function () {
       var b = document.querySelector('.gs-pv-btn');
@@ -118,7 +106,7 @@
   }
 
   function show(t) {
-    if (!panels[t]) t = 'gutschein';
+    if (!panels[t]) t = 'klappkarte';
     cur = t;
     tabs.forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === t ? 'true' : 'false'); });
     Object.keys(panels).forEach(function (k) { panels[k].hidden = k !== t; });
@@ -133,10 +121,15 @@
   function chatHost() { return host || (host = document.getElementById('fd-chat')); }
   function onKey(e) { if (e.key === 'Escape') close(); }
   function open(t, from) {
-    fillGutschein(); fillKarte(); fillAuspacken();
+    var gm = !!document.querySelector('#gsMode button.on[data-mode="gift"]');
+    tabs.forEach(function (b) { if (b.dataset.t === 'klappkarte') b.hidden = gm; });
+    var allTxt = ov.querySelector('.fd-pv-all span');
+    if (allTxt) allTxt.innerHTML = gm ? 'Die beschenkte Person bekommt den Link per E-Mail und kann den Gutschein beim Auspacken auch als PDF speichern.' : 'Beides bekommst du per E-Mail: die Klappkarte als PDF und den Link zum Auspacken.';
+    t = gm ? 'auspacken' : (t === 'auspacken' ? 'auspacken' : 'klappkarte');
+    fillKarte(); fillAuspacken();
     opener = from || document.activeElement;
     ov.hidden = false; sheet.style.transform = '';
-    show(t || 'gutschein');
+    show(t);
     prevOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     var h = chatHost(); if (h) h.style.display = 'none';
@@ -155,7 +148,7 @@
   window.fdOpenPreview = function (t) { open(t); };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-fd-preview]');
-    if (b) { e.preventDefault(); open(b.getAttribute('data-fd-preview') || 'gutschein', b); }
+    if (b) { e.preventDefault(); open(b.getAttribute('data-fd-preview') || 'klappkarte', b); }
   });
   xBtn.addEventListener('click', close);
   ov.querySelector('.fd-pv-ok').addEventListener('click', close);

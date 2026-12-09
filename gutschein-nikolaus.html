@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=59">
 <link rel="stylesheet" href="gutschein.css?v=3">
-<link rel="stylesheet" href="gutschein-seite.css?v=15">
+<link rel="stylesheet" href="gutschein-seite.css?v=16">
 <link rel="stylesheet" href="gutschein-karte-vorschau.css?v=3">
 <link rel="stylesheet" href="kanal-kachel.css?v=1">
 <link rel="stylesheet" href="gutschein-xmas.css?v=5">
@@ -199,15 +199,14 @@
             <div class="small" style="margin-top:8px">Leer lassen = sofort. Der Versand erfolgt morgens am gew&auml;hlten Tag.</div>
           </div>
           <div class="gs-three" id="gsThree">
-            <div class="gs-three-h">Du bekommst deinen Gutschein in <b>3&nbsp;Versionen</b></div>
-            <p class="gs-three-s">Du entscheidest selbst, welche du verschenkst.</p>
+            <div class="gs-three-h" id="gsThreeH">Du bekommst deinen Gutschein in <b>2&nbsp;Versionen</b></div>
+            <p class="gs-three-s" id="gsThreeS">Du entscheidest selbst, welche du verschenkst.</p>
             <ol class="gs-three-l">
-              <li><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12.5h18M12 8c-1.5-4-6-4.5-6-1.5S10 8 12 8zm0 0c1.5-4 6-4.5 6-1.5S14 8 12 8z"/></svg></em><b>Zum Auspacken</b><span>Digital: Link per WhatsApp oder Mail weiterschicken.</span></li>
-              <li><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></em><b>Als PDF</b><span>Zum Speichern, Zeigen oder Ausdrucken.</span></li>
-              <li><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/><path d="M6 9h2M16 12h3M16 15h3"/></svg></em><b>Als Klappkarte</b><span>Selbst drucken, falten, Widmung dazuschreiben.</span></li>
+              <li><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12.5h18M12 8c-1.5-4-6-4.5-6-1.5S10 8 12 8zm0 0c1.5-4 6-4.5 6-1.5S14 8 12 8z"/></svg></em><b>Zum Auspacken</b><span>Digital: Link per WhatsApp oder Mail weiterschicken. Beim Auspacken l&auml;sst sich der Gutschein auch als PDF speichern.</span></li>
+              <li id="gsThreeK"><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/><path d="M6 9h2M16 12h3M16 15h3"/></svg></em><b>Als Klappkarte</b><span>Als PDF zum Selbstdrucken, falten, Widmung dazuschreiben.</span></li>
             </ol>
-            <p class="gs-three-n">Alles kommt per E-Mail an dich &ndash; auch wenn der Gutschein direkt an die beschenkte Person geht.</p>
-            <button type="button" class="gs-three-b" data-fd-preview="klappkarte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Alle drei ansehen</span></button>
+            <p class="gs-three-n" id="gsThreeN">Beides kommt per E-Mail an dich: der Link zum Auspacken und die Klappkarte als PDF.</p>
+            <button type="button" class="gs-three-b" id="gsThreeB" data-fd-preview="klappkarte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Beide ansehen</span></button>
           </div>
           <div class="gs-check">
             <input type="checkbox" id="agb">
@@ -281,7 +280,7 @@
 <div class="gs-sticky" id="gsSticky" aria-hidden="true">
   <div class="gs-st-prog" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="gs-st-row">
-    <button type="button" class="gs-st-pv" data-fd-preview="gutschein" aria-label="Vorschau ansehen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Vorschau</span></button>
+    <button type="button" class="gs-st-pv" data-fd-preview="klappkarte" aria-label="Vorschau ansehen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Vorschau</span></button>
     <div class="gs-st-sum"><b class="js-total">119 &euro;</b><span id="gsStickySum">Gutschein &middot; sofort per Mail</span></div>
     <a class="btn btn-blitz btn-sm" href="#kasse">Zur Kasse</a>
   </div>
@@ -480,7 +479,18 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   });
 
   /* An mich / direkt an die beschenkte Person */
+  function dreiBox(m) {
+    var g = m === 'gift', $ = function (id) { return document.getElementById(id); };
+    if (!$('gsThree')) return;
+    $('gsThreeH').innerHTML = g ? 'Die beschenkte Person packt ihr Geschenk <b>digital aus</b>' : 'Du bekommst deinen Gutschein in <b>2&nbsp;Versionen</b>';
+    $('gsThreeS').textContent = g ? 'Sie bekommt den Link per E-Mail und kann den Gutschein beim Auspacken auch als PDF speichern.' : 'Du entscheidest selbst, welche du verschenkst.';
+    $('gsThreeK').hidden = g;
+    $('gsThreeN').textContent = g ? 'Du bekommst eine Bestätigung per E-Mail.' : 'Beides kommt per E-Mail an dich: der Link zum Auspacken und die Klappkarte als PDF.';
+    $('gsThreeB').setAttribute('data-fd-preview', g ? 'auspacken' : 'klappkarte');
+    $('gsThreeB').querySelector('span').textContent = g ? 'Auspacken ansehen' : 'Beide ansehen';
+  }
   function setMode(m) {
+    dreiBox(m);
     mode = m;
     document.querySelectorAll('#gsMode button').forEach(function (x) {
       x.classList.toggle('on', x.dataset.mode === m);
@@ -617,7 +627,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 <script src="gutschein-termin.js?v=1"></script>
 <script src="gutschein-vorschau.js?v=3"></script>
 <script src="gutschein-karte.js?v=3"></script>
-<script src="gutschein-pille.js?v=2"></script>
+<script src="gutschein-pille.js?v=3"></script>
 <script src="menue.js?v=1" defer></script>
 <script src="nav2.js?v=2" defer></script>
 </body>

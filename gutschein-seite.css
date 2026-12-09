@@ -258,7 +258,7 @@ section.gs-cfg-sec{scroll-margin-top:56px}
 .gs-three{margin:22px 0 8px;padding:16px 16px 14px;border:1px solid #2E323B;background:rgba(239,185,46,.04)}
 .gs-three-h{font-size:15px;line-height:1.35;color:#ECE9E2;margin-bottom:12px}
 .gs-three-h b{color:var(--blitz)}
-.gs-three-l{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0}
+.gs-three-l{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0}
 .gs-three-l li{position:relative;display:flex;flex-direction:column;gap:3px;padding:12px 10px 10px;background:#1B1E25;border:1px solid rgba(236,233,226,.12)}
 .gs-three-l i{position:absolute;top:-1px;left:-1px;width:22px;height:22px;display:grid;place-items:center;background:var(--blitz);color:#15171C;font:700 12.5px/1 var(--body);font-style:normal}
 .gs-three-l li b{margin-top:14px;font-size:14px;line-height:1.2;color:#ECE9E2}
@@ -297,7 +297,7 @@ section.gs-cfg-sec{scroll-margin-top:56px}
 .gs-three-l em svg{width:23px;height:23px}
 .gs-three-l li b{grid-area:t;margin:0;font-size:16px;line-height:1.2;align-self:end}
 .gs-three-l li span{grid-area:d;font-size:13.5px;line-height:1.35;color:#C9CBD0;align-self:start}
-@media(min-width:700px){.gs-three-l{grid-template-columns:repeat(3,minmax(0,1fr))}.gs-three-l li{grid-template-columns:1fr;grid-template-areas:"ic" "t" "d";row-gap:6px;padding:14px}}
+@media(min-width:700px){.gs-three-l{grid-template-columns:repeat(2,minmax(0,1fr))}.gs-three-l li{grid-template-columns:1fr;grid-template-areas:"ic" "t" "d";row-gap:6px;padding:14px}}
 
 /* Preise: Mengenrabatte hinter Aufklapp-Knopf (nur Handy) */
 .gs-moreb{display:none}
@@ -315,3 +315,5 @@ section.gs-cfg-sec{scroll-margin-top:56px}
 /* Karten-Kacheln: Name neben dem Preis, Preis pro Einheit in der einen Textzeile (Kachel bleibt so hoch wie die anderen) */
 .gs-amts .gs-opt b .kn{margin-left:8px;font:500 13px/1 var(--body);letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}
 .gs-amts .gs-opt span .pe{display:inline;font-style:normal;font-weight:700;color:#F5D061;white-space:nowrap}
+
+.gs-three-l li[hidden]{display:none!important}
