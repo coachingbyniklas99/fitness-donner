@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="FD Verwaltung">
 <meta name="theme-color" content="#15171C">
 <link rel="stylesheet" href="style.css?v=59">
-<link rel="stylesheet" href="admin.css?v=26">
+<link rel="stylesheet" href="admin.css?v=28">
 </head>
 <body class="ad-body">
 
@@ -765,6 +765,29 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     searchTimer = setTimeout(function () { loadCodes(v); }, 300);
   };
 
+  function fmtD(iso) { return String(iso || '').slice(0, 10).split('-').reverse().join('.'); }
+  /* Verkaufter Wertgutschein: dieselben Links wie in der Verkaufsmail, dazu wer ihn bekommt und ob er raus ist */
+  function gsDetails(c) {
+    if (c.kind !== 'gutschein' || !c.link) return '';
+    var pdf = API_BASE + '/api/voucher-pdf?code=' + encodeURIComponent(c.code) + '&t=' + encodeURIComponent(c.t || '');
+    var wohin = c.delivery === 'buyer'
+      ? 'Alles geht an die kaufende Person'
+      : 'Geht an ' + esc(c.gift_email || 'die beschenkte Person') + (c.send_date ? ' am ' + esc(fmtD(c.send_date)) + (c.send_time ? ', ' + esc(c.send_time) + ' Uhr' : '') : ' sofort');
+    var stand = c.sent ? '<span class="st ok">Verschickt</span>' : '<span class="st offen">Noch nicht verschickt</span>';
+    return '<details class="ad-more ad-gsd"><summary>Ansicht &amp; Links</summary>'
+      + (c.recipient_name ? '<div class="ad-meta">F&uuml;r: <b>' + esc(c.recipient_name) + '</b>' + (c.title ? ' &middot; &bdquo;' + esc(c.title) + '&ldquo;' : '') + '</div>' : '')
+      + '<div class="ad-meta">' + wohin + ' &middot; ' + stand + '</div>'
+      + (c.message ? '<div class="ad-meta">Widmung: &bdquo;' + esc(c.message) + '&ldquo;</div>' : '')
+      + '<div class="ad-actions">'
+      + '<a class="ad-mini" target="_blank" rel="noopener" href="' + esc(c.link) + '">Gutschein ansehen</a>'
+      + (c.link_auspacken ? '<a class="ad-mini" target="_blank" rel="noopener" href="' + esc(c.link_auspacken) + '">Auspack-Seite</a>' : '')
+      + '<a class="ad-mini" target="_blank" rel="noopener" href="' + esc(pdf + '&typ=klappkarte') + '">Klappkarte (PDF)</a>'
+      + '<a class="ad-mini" target="_blank" rel="noopener" href="' + esc(pdf) + '">Gutschein (PDF)</a>'
+      + '<button type="button" class="ad-mini" data-kopie="' + esc(c.link) + '">Link kopieren</button>'
+      + '</div>'
+      + '<p class="ad-hint" style="margin:8px 0 12px">&Ouml;ffnet genau die Seiten, die der Kunde sieht. So pr&uuml;fst du, ob alles richtig rausgegangen ist.</p>'
+      + '</details>';
+  }
   function loadCodes(q) {
     api('codes?q=' + encodeURIComponent(q || '')).then(function (d) {
       state.codes = d.codes;
@@ -785,6 +808,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
             ? '<div class="ad-meta"><span class="st ' + (c.zahlstatus === 'offen' ? 'offen' : 'ok') + '">' + (c.zahlstatus === 'offen' ? 'Nicht bezahlt' : 'Bezahlt') + '</span>'
               + (c.rechnung ? ' &middot; Rechnung ' + esc(c.rechnung) : (c.zahlstatus === 'offen' ? ' &middot; Rechnung folgt' : '')) + '</div>' : '')
           + '<div class="ad-meta">' + esc(shownMail(c.email)) + (c.status !== 'active' ? ' &middot; ' + esc(c.status) : '') + '</div>'
+          + gsDetails(c)
           + '<div class="ad-actions">'
           + (c.kind === 'karte'
             ? '<button type="button" class="ad-mini" data-code="' + esc(c.code) + '" data-aktion="einheit_zurueck">+1 Einheit</button>'
@@ -799,6 +823,14 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
           + '</div></div>';
       }).join('') : '<div class="ad-empty">Nichts gefunden.</div>';
 
+      Array.prototype.forEach.call(el('codes').querySelectorAll('[data-kopie]'), function (b) {
+        b.onclick = function () {
+          var t = b.getAttribute('data-kopie');
+          var ok = function () { note('Link kopiert.'); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { window.prompt('Link kopieren:', t); });
+          else window.prompt('Link kopieren:', t);
+        };
+      });
       Array.prototype.forEach.call(el('codes').querySelectorAll('[data-zahl]'), function (b) {
         b.onclick = function () { if (window.FDKarte) window.FDKarte.zahlstatus(b.getAttribute('data-zahl'), function () { loadCodes(el('codeSearch').value); load(); }); };
       });

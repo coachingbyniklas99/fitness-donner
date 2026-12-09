@@ -11,6 +11,12 @@
   .kkp .tk{position:absolute;left:148.5mm;width:.25mm;height:5mm;background:#9aa0a8}
   .kkp .tk.t{top:2mm}.kkp .tk.b{bottom:2mm}
   .kkp .pn{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--c1) 0%,var(--c2) 100%)}
+  /* Aussenseite randlos: Farbe, Streifen und Foto laufen bis zum Papierrand, die Inhalte bleiben an ihrer Stelle */
+  .kkp .sheet.out{background:linear-gradient(160deg,var(--c1) 0%,var(--c2) 100%) 0 0/50% 100% no-repeat,linear-gradient(160deg,var(--c1) 0%,var(--c2) 100%) 100% 0/50% 100% no-repeat,var(--c2)}
+  .kkp .sheet.out .pn{background:none;overflow:visible}
+  .kkp .sheet.out .tk{display:none}
+  .kkp.fest .sheet.out::before{content:"";position:absolute;left:0;right:0;top:0;height:5mm;background:repeating-linear-gradient(135deg,#C8323A 0 4mm,#F3EEE3 4mm 8mm);z-index:3}
+  .kkp.fest .sheet.out .pn::before{display:none}
   .kkp .pn.fr{border-left:.2mm solid rgba(255,255,255,.12)}
   .kkp.fest .pn::before,.kkp.fest .cd::before{content:"";position:absolute;left:0;right:0;top:0;height:5mm;background:repeating-linear-gradient(135deg,#C8323A 0 4mm,#F3EEE3 4mm 8mm);z-index:3}
   .kkp .kind{font-weight:700;font-size:3mm;line-height:1.3;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
@@ -19,7 +25,7 @@
   .kkp .bk{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9mm}
   .kkp .bk .web{font-size:3.4mm;letter-spacing:.2em;color:var(--gold)}
   /* aussen rechts = Vorderseite */
-  .kkp .fr .ph{position:absolute;left:0;top:0;width:100%;height:122mm;object-fit:cover}
+  .kkp .fr .ph{position:absolute;left:0;top:-9mm;width:calc(100% + 9mm);max-width:none;height:131mm;object-fit:cover}
   .kkp .fr .tx{position:absolute;left:11mm;right:11mm;bottom:15mm;z-index:2}
   .kkp .fr .ttl{margin-top:5mm}
   .kkp .fr .sb{margin-top:5mm;font-size:4mm;line-height:1.3;color:#E4DED2}

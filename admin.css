@@ -577,3 +577,7 @@ details.pf-d>.pf-in{padding:0 14px 14px}
 .hf-box li{margin-bottom:8px}
 .hf-ok{width:100%}
 @media(min-width:900px){.hf-ov{align-items:center}.hf-box{border-radius:18px}}
+.ad-gsd{margin:12px 0 0}
+.ad-gsd .ad-actions{margin-top:10px}
+.ad-gsd .ad-actions .ad-mini{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-size:13px}
+.ad-gsd .ad-meta{margin-top:5px}
