@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" class="ap-zu">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#15171C">
-<title>Da ist etwas für dich | Fitness Donner</title>
+<title>Da ist etwas für dich</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="style.css?v=59">
@@ -24,6 +24,12 @@ html,body{overflow-x:clip}
 
 /* Studiofoto im Hintergrund, läuft nach allen Seiten in den Seitengrund aus */
 .ap-bg{position:absolute;inset:0 0 auto 0;height:min(860px,100%);margin:0;z-index:0;pointer-events:none}
+/* Solange das Geschenk zu ist: kein Studiofoto, kein Logo, keine Fusszeile. Erst beim Auspacken kommt alles dazu. */
+.ap{background:radial-gradient(ellipse 70% 55% at 50% 40%,color-mix(in srgb,var(--paper) 55%,transparent),transparent 75%)}
+.ap-bg{transition:opacity 1.6s ease .45s}
+nav,footer{transition:opacity 1.2s ease .6s}
+html.ap-zu .ap-bg{opacity:0;transition:none}
+html.ap-zu nav,html.ap-zu footer{opacity:0;pointer-events:none;transition:none}
 .ap-bg img{width:100%;height:100%;object-fit:cover;object-position:58% 50%;filter:brightness(.72) contrast(1.05)}
 .ap-bg::after{content:"";position:absolute;inset:0;background:
   radial-gradient(ellipse 70% 60% at 50% 46%,color-mix(in srgb,var(--paper) 46%,transparent),transparent 72%),
@@ -252,9 +258,10 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
 
   function first(n) { return String(n || '').trim().split(/\s+/)[0] || ''; }
   function fmtDate(isoStr) { var p = String(isoStr || '').slice(0, 10).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : ''; }
-  function fail(txt) { $('apLoading').hidden = true; $('apStage').hidden = true; $('apErrorTxt').textContent = txt; $('apError').hidden = false; }
+  function fail(txt) { document.documentElement.classList.remove('ap-zu'); $('apLoading').hidden = true; $('apStage').hidden = true; $('apErrorTxt').textContent = txt; $('apError').hidden = false; }
 
-  var V = null;
+  var V = null, titel = 'Da ist etwas für dich';
+  var zeigen = qs.get('zeigen') === '1';   /* Vorführen (iPad, Fernseher): beginnt immer eingepackt und merkt sich nichts */
   function show(v) {
     V = v;
     var design = v.design === 'nik' || v.design === 'xmas' ? v.design : 'std';
@@ -266,7 +273,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     var to = String(v.recipient_name || '').trim(), from = first(v.buyer_name), msg = String(v.message || '').trim();
     $('apFrom').textContent = from ? 'Von ' + from : 'Ein Geschenk';
     $('apH').textContent = to ? first(to) + ', da ist etwas für dich.' : 'Da ist etwas für dich.';
-    document.title = (to ? 'Ein Geschenk für ' + first(to) : 'Da ist etwas für dich') + ' | Fitness Donner';
+    titel = to ? 'Ein Geschenk für ' + first(to) : 'Da ist etwas für dich';
+    document.title = titel;
     $('apTag').textContent = 'Für ' + (to ? first(to) : 'dich');
     $('apKind').textContent = (design === 'nik' ? 'Frohen Nikolaus · ' : design === 'xmas' ? 'Frohe Weihnachten · ' : '') + 'Geschenkgutschein';
     if (design === 'std') $('apCardImg').src = 'trainer-highfive.webp';
@@ -297,7 +305,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     $('apLoading').hidden = true; $('apStage').hidden = false;
     if (design !== 'std') snow();
     /* Wer den Gutschein auf diesem Gerät schon ausgepackt hat, sieht ihn beim nächsten Besuch sofort */
-    var schon = false; try { schon = !demo && localStorage.getItem('fd-ap-' + v.code) === '1'; } catch (e) {}
+    var schon = false; try { schon = !demo && !zeigen && localStorage.getItem('fd-ap-' + v.code) === '1'; } catch (e) {}
     if (schon) open(true);
   }
 
@@ -327,13 +335,15 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     if (sofort) { gift.classList.add('instant'); setTimeout(function () { gift.classList.remove('instant'); }, 80); }
     gift.dataset.state = 'open'; gift.removeAttribute('role'); gift.removeAttribute('tabindex'); gift.setAttribute('aria-label', 'Dein Gutschein');
     $('apCardCode').textContent = V.code; $('apHint').hidden = true;
-    if (!demo) { try { localStorage.setItem('fd-ap-' + V.code, '1'); } catch (e) {} }
+    document.documentElement.classList.remove('ap-zu'); document.title = titel + ' | Fitness Donner';
+    if (!demo && !zeigen) { try { localStorage.setItem('fd-ap-' + V.code, '1'); } catch (e) {} }
     if (sofort) { $('apAfter').hidden = false; return; }
     if (!reduce) setTimeout(burst, 520);
     afterT = setTimeout(function () { $('apAfter').hidden = false; }, reduce ? 0 : 1250);
   }
   $('apAgain').addEventListener('click', function () {
     clearTimeout(afterT);
+    document.documentElement.classList.add('ap-zu'); document.title = titel;
     gift.dataset.state = 'wrapped'; gift.setAttribute('role', 'button'); gift.setAttribute('tabindex', '0'); gift.setAttribute('aria-label', 'Geschenk auspacken');
     $('apCardCode').textContent = 'FD-····-····'; $('apAfter').hidden = true; $('apHint').hidden = false;
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });

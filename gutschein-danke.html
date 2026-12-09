@@ -15,6 +15,13 @@
 <link rel="stylesheet" href="gutschein-karte.css?v=3">
 <link rel="stylesheet" href="kanal-kachel.css?v=1">
 <style>
+.dk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;max-width:1040px;margin:34px auto 0;text-align:left}
+.dk-card{display:flex;flex-direction:column;padding:22px 22px 24px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px}
+.dk-card h3{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:26px;line-height:1.05;margin:0 0 10px;color:var(--bone)}
+.dk-sub{font-size:14.5px;line-height:1.5;color:#C9CBD1;margin:0 0 12px}
+.dk-steps{margin:0 0 16px;padding-left:20px;font-size:14.5px;line-height:1.5;color:#C9CBD1}
+.dk-steps li{margin:0 0 7px}
+.dk-card .btn{margin-top:auto;width:100%;text-align:center;justify-content:center}
 @media screen,print{
 .voucher.xm-nik,.voucher.xm-xmas{border:2px solid #F5D061;box-shadow:inset 0 0 0 7px transparent,0 0 0 1px rgba(245,208,97,.25)}
 .voucher.xm-nik{background:linear-gradient(160deg,#7E1A22 0%,#4A0F15 100%)}
@@ -87,16 +94,34 @@
         </div>
       </div>
 
+      <div class="dk-grid no-print" id="dkGrid">
+        <article class="dk-card">
+          <h3>Klappkarte</h3>
+          <p class="dk-sub">Die Karte zum Verschenken: au&szlig;en Foto, innen Platz f&uuml;r deine Widmung und der Gutschein.</p>
+          <ol class="dk-steps">
+            <li>Einfach als PDF herunterladen.</li>
+            <li>Auf A4 doppelseitig bedrucken (&bdquo;Wenden an der kurzen Kante&ldquo;) und in der Mitte falten.</li>
+            <li>Kann dein Drucker nicht doppelseitig? Erst Seite 1 drucken, das Blatt zur&uuml;ck ins Papierfach legen und dann Seite 2 auf die R&uuml;ckseite drucken.</li>
+          </ol>
+          <a class="btn btn-blitz" id="dlKarte" href="#" rel="noopener">Klappkarte als PDF</a>
+        </article>
+        <article class="dk-card">
+          <h3>Gutschein</h3>
+          <p class="dk-sub">Der Gutschein im halben Format (A5): Seite 1 ist der Gutschein, Seite 2 bleibt leer, damit du selbst etwas hineinschreiben kannst. Als PDF herunterladen und ausdrucken oder weiterschicken.</p>
+          <a class="btn btn-ghost" id="dlGutschein" href="#" rel="noopener">Gutschein als PDF</a>
+        </article>
+        <article class="dk-card">
+          <h3>Zum Auspacken</h3>
+          <p class="dk-sub">Die Auspack-Animation f&uuml;r einen gro&szlig;en Bildschirm: iPad, Laptop oder Fernseher. Die beschenkte Person packt ihr Geschenk selbst aus. Erst dabei zeigt sich, dass es von Fitness Donner ist.</p>
+          <a class="btn btn-ghost" id="dlAuspacken" href="#" target="_blank" rel="noopener">Auspacken starten</a>
+        </article>
+      </div>
+
       <div class="gs-actions no-print">
-        <a class="btn btn-blitz" id="dlKarte" href="#" rel="noopener">Klappkarte als PDF</a>
-        <a class="btn btn-ghost" id="dlGutschein" href="#" rel="noopener">Gutschein als PDF</a>
-        <button class="btn btn-ghost" id="prKarte" onclick="fdPrint('karte')">Klappkarte drucken</button>
-        <button class="btn btn-ghost" id="prGutschein" onclick="fdPrint('einzeln')">Gutschein drucken</button>
         <a class="btn btn-ghost" href="index.html">Zur&uuml;ck zur Startseite</a>
       </div>
 
       <p class="no-print" style="text-align:center;color:var(--muted);font-size:13px;margin-top:20px" id="hint"></p>
-      <p class="no-print" style="text-align:center;color:var(--muted);font-size:13px;margin-top:10px;max-width:640px;margin-left:auto;margin-right:auto">Klappkarte: Papier A4 quer, beidseitig drucken (&bdquo;an der kurzen Kante wenden&ldquo;), dann in der Mitte falten. Innen links ist Platz f&uuml;r eine handgeschriebene Widmung. Die PDF hat beide Seiten im Querformat und ist f&uuml;r das beidseitige Drucken eingestellt: Das Foto steht au&szlig;en vorn, das Schreibfeld liegt direkt dahinter. Am Handy erst &bdquo;Klappkarte als PDF&ldquo; speichern und dann aus der PDF-Ansicht drucken (A4, &bdquo;Beidseitig&ldquo;, kurze Kante). Hat dein Drucker keinen Duplex-Modus: erst Seite 1 drucken, das Blatt an der kurzen Kante wenden, wieder einlegen und Seite 2 drucken. Beide PDFs bekommst du au&szlig;erdem per E-Mail.</p>
     </div>
   </div>
 </section>
@@ -178,9 +203,6 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     host.className = r.cls;
     host.innerHTML = r.html;
   }
-  /* iPhone/iPad-Safari ignoriert beim Drucken das Querformat: Vorder- und Rueckseite landen auf getrennten Hochformat-Seiten. Dort nur die PDF-Knoepfe zeigen. */
-  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (isIOS) { ['prKarte', 'prGutschein'].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = true; }); }
   window.fdPrint = function (mode) {
     document.body.classList.toggle('pm-einzel', mode === 'einzeln');
     window.print();
@@ -189,9 +211,11 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
 
   function show(v) {
     var pdfBase = API_BASE + '/api/voucher-pdf?code=' + encodeURIComponent(v.code || '') + '&t=' + encodeURIComponent(v.token || '');
-    var dk = document.getElementById('dlKarte'), dg = document.getElementById('dlGutschein');
-    if (v.token && dk && dg) { dk.href = pdfBase + '&typ=klappkarte'; dg.href = pdfBase; }
-    else { if (dk) dk.hidden = true; if (dg) dg.hidden = true; }
+    var dk = document.getElementById('dlKarte'), dg = document.getElementById('dlGutschein'), da = document.getElementById('dlAuspacken');
+    if (v.token && dk && dg) {
+      dk.href = pdfBase + '&typ=klappkarte'; dg.href = pdfBase;
+      if (da) da.href = 'auspacken.html?code=' + encodeURIComponent(v.code || '') + '&t=' + encodeURIComponent(v.token) + '&zeigen=1';
+    } else { var g = document.getElementById('dkGrid'); if (g) g.hidden = true; }
     loading.hidden = true;
     document.getElementById('vValue').textContent = v.amount_formatted;
     if (v.hide_price === 1 || v.hide_price === '1') document.getElementById('vValue').style.display = 'none';
