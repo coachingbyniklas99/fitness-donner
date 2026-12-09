@@ -24,7 +24,7 @@
   .kk .bk{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9mm}
   .kk .bk .web{font-size:3.4mm;letter-spacing:.2em;color:var(--gold)}
   /* aussen rechts = Vorderseite */
-  .kk .fr .ph{position:absolute;left:0;top:0;width:100%;height:122mm;object-fit:cover;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 42%,rgba(0,0,0,.5) 74%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 42%,rgba(0,0,0,.5) 74%,transparent 100%)}
+  .kk .fr .ph{position:absolute;left:0;top:0;width:100%;height:122mm;object-fit:cover}
   .kk .fr .tx{position:absolute;left:11mm;right:11mm;bottom:15mm;z-index:2}
   .kk .fr .ttl{margin-top:5mm}
   .kk .fr .sb{margin-top:5mm;font-size:4mm;line-height:1.3;color:#E4DED2}

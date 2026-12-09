@@ -110,7 +110,11 @@
 .legal-text .box p{color:var(--bone)}
 
 /* Druck: Der Gutschein wird genau so gedruckt, wie er am Bildschirm aussieht (Standard dunkel, Nikolaus rot, Weihnachten gruen). */
+/* Foto im Druck: ohne Maske (Maske druckt auf dem iPhone fehlerhaft), dafuer Bild mit eingebautem Auslaufen */
+.voucher .v-photo-p{display:none}
 @media print{
+  .voucher .v-photo{display:none!important}
+  .voucher .v-photo-p{display:block;width:calc(100% + 80px);max-width:none;height:250px;margin:-40px -40px -34px;object-fit:cover}
   nav,footer,.gs-actions,.no-print{display:none!important}
   body{background:#fff}
   section{padding:0!important}

@@ -11,8 +11,8 @@
 <title>Dein Gutschein | Fitness Donner</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="style.css?v=59">
-<link rel="stylesheet" href="gutschein.css?v=3">
-<link rel="stylesheet" href="gutschein-karte.css?v=1">
+<link rel="stylesheet" href="gutschein.css?v=4">
+<link rel="stylesheet" href="gutschein-karte.css?v=2">
 <link rel="stylesheet" href="kanal-kachel.css?v=1">
 <style>
 @media screen,print{
@@ -28,7 +28,7 @@
 }
 </style>
 <script src="consent.js?v=2" defer></script>
-<script src="gutschein-karte.js?v=1"></script>
+<script src="gutschein-karte.js?v=2"></script>
 </head>
 <body>
 <nav class="no-print">
@@ -62,6 +62,7 @@
     <div id="voucherBox" hidden>
       <div class="voucher">
         <img class="v-photo" id="vPhoto" alt="" width="1400" height="788" hidden>
+        <img class="v-photo-p" id="vPhotoP" alt="" width="1280" height="560" hidden>
         <div class="v-top">
           <svg width="150" viewBox="0 0 300 110" xmlns="http://www.w3.org/2000/svg" style="display:block">
             <text x="150" y="30" text-anchor="middle" font-family="Archivo" font-weight="600" font-size="16" letter-spacing="10" fill="#ECE9E2">FITNESS</text>
@@ -87,13 +88,15 @@
       </div>
 
       <div class="gs-actions no-print">
-        <button class="btn btn-blitz" onclick="fdPrint('karte')">Als Klappkarte drucken / PDF</button>
-        <button class="btn btn-ghost" onclick="fdPrint('einzeln')">Nur den Gutschein drucken</button>
+        <a class="btn btn-blitz" id="dlKarte" href="#" rel="noopener">Klappkarte als PDF</a>
+        <a class="btn btn-ghost" id="dlGutschein" href="#" rel="noopener">Gutschein als PDF</a>
+        <button class="btn btn-ghost" onclick="fdPrint('karte')">Klappkarte drucken</button>
+        <button class="btn btn-ghost" onclick="fdPrint('einzeln')">Gutschein drucken</button>
         <a class="btn btn-ghost" href="index.html">Zur&uuml;ck zur Startseite</a>
       </div>
 
       <p class="no-print" style="text-align:center;color:var(--muted);font-size:13px;margin-top:20px" id="hint"></p>
-      <p class="no-print" style="text-align:center;color:var(--muted);font-size:13px;margin-top:10px;max-width:640px;margin-left:auto;margin-right:auto">Klappkarte: Papier A4 quer, beidseitig drucken (&bdquo;an der kurzen Kante wenden&ldquo;), dann in der Mitte falten. Innen links ist Platz f&uuml;r eine handgeschriebene Widmung.</p>
+      <p class="no-print" style="text-align:center;color:var(--muted);font-size:13px;margin-top:10px;max-width:640px;margin-left:auto;margin-right:auto">Klappkarte: Papier A4 quer, beidseitig drucken (&bdquo;an der kurzen Kante wenden&ldquo;), dann in der Mitte falten. Innen links ist Platz f&uuml;r eine handgeschriebene Widmung. Am Handy klappt es am zuverl&auml;ssigsten so: erst &bdquo;Klappkarte als PDF&ldquo; speichern und dann aus der PDF-Ansicht drucken. Beide PDFs bekommst du au&szlig;erdem per E-Mail.</p>
     </div>
   </div>
 </section>
@@ -182,11 +185,15 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   };
 
   function show(v) {
+    var pdfBase = API_BASE + '/api/voucher-pdf?code=' + encodeURIComponent(v.code || '') + '&t=' + encodeURIComponent(v.token || '');
+    var dk = document.getElementById('dlKarte'), dg = document.getElementById('dlGutschein');
+    if (v.token && dk && dg) { dk.href = pdfBase + '&typ=klappkarte'; dg.href = pdfBase; }
+    else { if (dk) dk.hidden = true; if (dg) dg.hidden = true; }
     loading.hidden = true;
     document.getElementById('vValue').textContent = v.amount_formatted;
     if (v.hide_price === 1 || v.hide_price === '1') document.getElementById('vValue').style.display = 'none';
     var vph = document.getElementById('vPhoto');
-    if (vph) { var kb = v.bild === 'kurs'; vph.src = kb ? 'gutschein-bild-kurs.webp' : 'gutschein-bild-training.webp'; vph.style.objectPosition = kb ? '50% 36%' : '50% 16%'; vph.hidden = false; }
+    if (vph) { var kb = v.bild === 'kurs'; vph.src = kb ? 'gutschein-bild-kurs.webp' : 'gutschein-bild-training.webp'; vph.style.objectPosition = kb ? '50% 36%' : '50% 16%'; vph.hidden = false; var vpp = document.getElementById('vPhotoP'); if (vpp) { vpp.src = kb ? 'gutschein-bild-kurs-v.webp' : 'gutschein-bild-training-v.webp'; vpp.hidden = false; } }
     if (v.title) { var vh3 = document.querySelector('#voucherBox .voucher h3'); if (vh3) vh3.textContent = v.title; }
     if (sessionId && window.fdConversion) window.fdConversion('gutschein', v.amount_formatted, v.code);
     if (v.design === 'nik' || v.design === 'xmas') {

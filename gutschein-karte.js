@@ -19,8 +19,7 @@
     var ttl = v.title ? esc(v.title) : 'Personal Training<br>und Kurse';
     var fs = plain.length > 26 ? '12.5mm' : (plain.length > 16 ? '15mm' : '17mm');
     var kb = v.bild === 'kurs';
-    var img = kb ? 'gutschein-bild-kurs.webp' : 'gutschein-bild-training.webp';
-    var pos = kb ? '50% 36%' : '50% 20%';
+    var img = kb ? 'gutschein-bild-kurs-kk.webp' : 'gutschein-bild-training-kk.webp';   /* Foto mit eingebautem Auslaufen (Maske druckt auf dem iPhone fehlerhaft) */
     var sub = v.design === 'nik' ? 'Etwas Besonderes f&uuml;r deinen Stiefel' : 'Ein Geschenk f&uuml;r dich';
     var fv = [];
     if (v.recipient_name) fv.push('F&uuml;r <b>' + esc(v.recipient_name) + '</b>');
@@ -34,7 +33,7 @@
     var out =
       '<div class="sheet out"><i class="tk t"></i><i class="tk b"></i>' +
         '<div class="pn bk">' + KK_LOGO('62mm') + '<div class="web">fitnessdonner.de</div></div>' +
-        '<div class="pn fr"><img class="ph" src="' + img + '" alt="" style="object-position:' + pos + '">' +
+        '<div class="pn fr"><img class="ph" src="' + img + '" alt="">' +
           '<div class="tx"><div class="kind">' + kind + '</div>' +
           '<h2 class="ttl" style="font-size:' + fs + '">' + ttl + '</h2><div class="sb">' + sub + '</div></div></div>' +
       '</div>';
