@@ -359,3 +359,8 @@ html:not(.wahl) .slot-hero .hero-sub{display:none}
 /* Mail-Hinweis: Angebote-Absatz bleibt sichtbar, aber abgesetzt */
 .tk-mails p.tk-mails-werb{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .tk-mails p.tk-mails-werb b{color:var(--bone);font-weight:700}
+
+/* Adresse im Ortskasten ist der Link zur Karte */
+.tk-loc-addr a{color:var(--blitz);text-decoration:underline;text-underline-offset:3px}
+.tk-loc-addr a:hover{color:var(--bone)}
+.tk-loc-addr:first-child{margin-top:0}

@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=59">
 <link rel="stylesheet" href="gutschein.css?v=5">
-<link rel="stylesheet" href="termin.css?v=13">
+<link rel="stylesheet" href="termin.css?v=14">
 <script>
 /* Auswahl "Personal Training oder Kurse" bei jedem neuen Aufruf zeigen. Ausnahmen: Vorauswahl (?art=, ?code=), Rückkehr von der
    Zahlung (?abgebrochen) sowie Neuladen oder Zurück-Taste mitten in einer laufenden Buchung. */
@@ -255,7 +255,6 @@
     <!-- ---------- Schritt 2 ---------- -->
     <div class="gs-form tk-panel" data-panel="2" hidden>
       <h2>Wann passt es dir?</h2>
-      <p class="gs-sub">Standard ist das <a href="https://www.google.com/maps/search/?api=1&amp;query=Prinzenstra%C3%9Fe+2a%2C+42697+Solingen" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline dotted;text-underline-offset:3px" title="Adresse in Karten öffnen">Forged Studio</a> in Solingen-Ohligs &ndash; im PRIDE Solingen, in K&ouml;ln und Neuss trainiere ich nur rund um meine Kurse.</p>
 
       <p class="tk-typechip" id="typeChip" hidden><span>Gew&auml;hlt: <b id="typeChipText"></b></span> <button type="button" class="tk-ortlink" id="typeChipChange">&auml;ndern</button></p>
       <div class="tk-cardnote" id="redeemNote2" hidden></div>
@@ -344,9 +343,9 @@
       <div class="tk-mails">
         <div class="tk-mails-title">Was du per Mail bekommst</div>
         <ul>
-          <li>Best&auml;tigung mit Kalenderdatei zum Antippen &ndash; der Termin landet direkt in deinem Kalender</li>
-          <li>&Uuml;bersicht deiner weiteren gebuchten Termine, falls du mehrere hast</li>
-          <li>Eine kurze Erinnerung am Tag vorher</li>
+          <li>Best&auml;tigung mit Kalenderdatei zum Antippen</li>
+          <li>&Uuml;bersicht deiner weiteren Termine, falls du mehrere hast</li>
+          <li>Erinnerung am Tag vorher</li>
         </ul>
         <p>Das geh&ouml;rt zum Termin; die Erinnerung stellst du mit einer kurzen Antwort wieder ab.</p>
         <p class="tk-mails-werb"><b>Angebote per Mail:</b> Als Bestandskunde melde ich mich gelegentlich mit &auml;hnlichen Angeboten, zum Beispiel mit einem Gutschein f&uuml;r deinen n&auml;chsten Einzeltermin. Widersprechen kannst du jederzeit &ndash; mit einem Klick in jeder dieser Mails oder per Nachricht an mich; au&szlig;er den &Uuml;bermittlungskosten entstehen dir dabei keine Kosten. Mehr dazu in der <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerkl&auml;rung</a>.</p>
@@ -653,9 +652,14 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     });
     clearError();
     saveDraft();
-    var bar = el('stepBar');
-    var y = bar.getBoundingClientRect().top + window.scrollY - 8;
-    if (window.scrollY > y) window.scrollTo({ top: y, behavior: 'smooth' });
+    // Neuer Schritt beginnt oben: direkt unter der klebenden Leiste. Die Leiste klebt beim Scrollen,
+    // darum zählt die Lage des Abschnitts im Dokument, nicht die der Leiste.
+    var sec = document.querySelector('.tk-section');
+    if (sec && sec.offsetParent !== null) {
+      var navh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navh')) || 0;
+      var top = sec.getBoundingClientRect().top + window.scrollY - navh - el('stepBar').offsetHeight;
+      if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-next]'), function (b) {
@@ -782,17 +786,16 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     if (!loc) { box.hidden = true; return; }
     /* Ohne Foto keine leere Platzhalter-Flaeche - die frisst auf dem Handy 360 Pixel */
     box.className = 'tk-loc' + (loc.image ? '' : ' is-schmal');
+    var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(loc.name + ', ' + loc.address);
+    // Der Hauptstandort steht schon im Ortsfilter: dort nur Foto und Adresse, ohne Namen und Zusatztext
     box.innerHTML =
       (loc.image
         ? '<div class="tk-loc-media"><img src="' + esc(loc.image) + '" alt="' + esc(loc.name) + '"></div>'
         : '')
       + '<div class="tk-loc-text">'
-      + '<div class="tk-loc-name">' + esc(loc.name) + '</div>'
-      + (loc.address ? '<div class="tk-loc-addr">' + esc(loc.address) + '</div>' : '')
-      + (loc.note ? '<p class="tk-loc-note">' + esc(loc.note) + '</p>' : '')
-      + (loc.address
-        ? '<a class="tk-loc-map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='
-          + encodeURIComponent(loc.name + ', ' + loc.address) + '">Auf der Karte ansehen</a>' : '')
+      + (loc.primary ? '' : '<div class="tk-loc-name">' + esc(loc.name) + '</div>')
+      + (loc.address ? '<div class="tk-loc-addr"><a target="_blank" rel="noopener" href="' + mapUrl + '" title="In Karten öffnen">' + esc(loc.address) + '</a></div>' : '')
+      + (loc.note && !loc.primary ? '<p class="tk-loc-note">' + esc(loc.note) + '</p>' : '')
       + '</div>';
     box.hidden = false;
   }
