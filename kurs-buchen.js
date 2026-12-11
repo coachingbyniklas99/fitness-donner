@@ -43,6 +43,13 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   function loadDraft() { var raw = store(function (s) { return s.getItem('fd_kurs'); }); try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
 
   /* ---------- Schritte ---------- */
+  function scrollOben() {
+    var sec = document.querySelector('.tk-section');
+    if (!sec) return;
+    var navh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navh')) || 0;
+    var top = sec.getBoundingClientRect().top + window.scrollY - navh - el('stepBar').offsetHeight;
+    if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }
   function goStep(n) {
     if (n >= 2 && !S.termin) return;
     if (n >= 3 && !S.art) return;
@@ -56,7 +63,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     if (n === 2) renderAngebot();
     if (n === 3) renderDaten();
     clearError();
-    if (!EMBED && n > 1) window.scrollTo({ top: el('stepBar').offsetTop - 70, behavior: 'smooth' });
+    if (!EMBED && n > 1) scrollOben();
     groesse();
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-back]'), function (b) { b.onclick = function () { goStep(Number(b.getAttribute('data-back'))); }; });
@@ -88,39 +95,43 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     } catch (e) { return String(iso).slice(0, 10); }
   }
   function tageTxt(n) { return n + (Number(n) === 1 ? ' Tag' : ' Tage'); }
+  var ICO_KARTE = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="14" width="30" height="22" rx="3"/><path d="M12 9h30v22"/><path d="M6 22h30"/></svg>';
+  var ICO_TICKET = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 15h38v6a3 3 0 0 0 0 6v6H5v-6a3 3 0 0 0 0-6z"/><path d="M30 15v18" stroke-dasharray="2 4"/></svg>';
+  function punkte(a) { return '<ul class="ku-pkt">' + a.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
   function karte(o) {
-    return '<div class="ku-ang' + (o.erstes ? ' erstes' : '') + (o.zu ? ' zu' : '') + (o.flag ? ' mit-flag' : '') + (o.hinweis ? ' mit-info' : '') + '"' + (o.hinweis ? ' tabindex="0" role="button" aria-expanded="false"' : '') + '>'
+    return '<article class="ku-ang' + (o.erstes ? ' erstes' : '') + (o.zu ? ' zu' : '') + '">'
       + (o.flag ? '<span class="ku-flag">' + o.flag + '</span>' : '')
-      + '<div><div class="ku-ang-name">' + o.name + '</div><div class="ku-ang-preis">' + eur(o.cents) + '<small>' + o.einheit + '</small></div><div class="ku-ang-text">' + o.text + '</div></div>'
-      + '<div class="ku-ang-aktion">' + (o.aktion || '') + '</div>' + (o.extra || '')
-      + (o.hinweis ? '<div class="ku-ang-info" hidden>' + o.hinweis + '</div>' : '') + '</div>';
+      + '<div class="ku-ico">' + o.icon + '</div>'
+      + '<div class="ku-tag">' + o.tag + '</div>'
+      + '<h3 class="ku-ang-name">' + o.name + '</h3>'
+      + '<div class="ku-ang-preis">' + eur(o.cents) + '<small>' + o.einheit + '</small></div>'
+      + punkte(o.punkte)
+      + '<div class="ku-ang-aktion">' + (o.aktion || '') + '</div></article>';
   }
   function kartenAngebot(art) {
     var k = S.kurs, pr = k.produkte[art];
     if (!pr || !pr.aktiv) return '';
     var n = pr.termine;
-    return karte({ name: pr.label + ' · ohne feste Termine', cents: pr.cents, einheit: eur(Math.round(pr.cents / n)) + ' pro Kurs', erstes: art === 'karte10',
-      flag: art === 'karte10' ? 'Empfohlen · bester Preis pro Kurs' : '',
-      text: '<b>' + n + ' Kurse nach freier Wahl</b> &ndash; du buchst, wann es dir passt, bei allen Kursen von ' + esc(k.anbieterin) + '. ' + S.data.gueltig_monate + ' Monate gültig.'
-        + '<span class="ku-vorrang"><b>Vorrang vor Tageskarten:</b> Mit der Karte buchst du jeden Kurs, solange Plätze frei sind. Einzeltickets gibt es erst kurz vor Kursbeginn.</span>'
-        + '<span class="ku-vorrang">Absage bis ' + (S.data.absage_stunden || 24) + ' Stunden vorher: Die Einheit wird gutgeschrieben.</span>',
+    return karte({ name: pr.label, tag: 'Ohne feste Termine', icon: ICO_KARTE, cents: pr.cents, einheit: eur(Math.round(pr.cents / n)) + ' pro Kurs', erstes: art === 'karte10',
+      flag: art === 'karte10' ? 'Bester Preis' : '',
+      punkte: [n + ' Kurse frei wählbar, ' + S.data.gueltig_monate + ' Monate gültig', 'Vorrang vor Einzeltickets',
+        'Absage bis ' + (S.data.absage_stunden || 24) + ' Std. vorher: wird gutgeschrieben'],
       aktion: '<button type="button" class="btn ' + (art === 'karte10' ? 'btn-blitz' : 'btn-ghost') + '" data-art="' + art + '">' + esc(pr.label) + ' wählen</button>' });
   }
   function einzelAngebot() {
     var k = S.kurs, t = S.termin, pr = k.produkte.tageskarte;
     if (!pr || !pr.aktiv) return '';
-    var o = { name: pr.label, cents: pr.cents, einheit: 'für diesen Termin' };
+    var o = { name: pr.label, tag: 'Nur dieser Termin', icon: ICO_TICKET, cents: pr.cents, einheit: 'für diesen Termin' };
     if (t.frei < 1) {
-      o.text = 'Dieser Termin ist ausgebucht. Trag dich auf die Warteliste ein – wird ein Platz frei, bekommst du eine Mail und hast ' + S.data.warteliste_stunden + ' Stunden Zeit zum Buchen.';
+      o.punkte = ['Dieser Termin ist ausgebucht', 'Warteliste: Mail, sobald ein Platz frei wird', S.data.warteliste_stunden + ' Stunden Zeit zum Buchen'];
       o.aktion = '<button type="button" class="btn btn-ghost" id="wlAuf">Auf die Warteliste</button>';
     } else if (!t.tageskarte_offen) {
       var ab = berlinTag(t.tageskarte_ab);
       o.zu = true;
-      o.text = 'Noch nicht buchbar. Freischaltung <b>am ' + dk(ab) + '</b>, falls dann noch Plätze frei sind. Tippe hier für Details.';
-      o.hinweis = '<b>Tageskarten werden erst ' + tageTxt(k.produkte.tageskarte.freischalt_tage) + ' vor Kursbeginn freigeschaltet, falls noch Restplätze da sind.</b> Bis dahin haben Karten Vorrang.';
+      o.punkte = ['Buchbar ab ' + dk(ab), 'Bis dahin haben Karten Vorrang'];
       o.aktion = '<button type="button" class="btn btn-ghost" disabled>Ab ' + dk(ab) + '</button>';
     } else {
-      o.text = 'Nur dieser eine Termin.' + (t.frei <= 3 ? ' <b>Noch ' + t.frei + (t.frei === 1 ? ' Platz' : ' Plätze') + ' frei.</b>' : '');
+      o.punkte = ['Ein Kurs, ein Termin'].concat(t.frei <= 3 ? ['Noch ' + t.frei + (t.frei === 1 ? ' Platz' : ' Plätze') + ' frei'] : []);
       o.aktion = '<button type="button" class="btn btn-ghost" data-art="tageskarte">Einzelticket wählen</button>';
     }
     return karte(o);
@@ -129,28 +140,20 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var k = S.kurs, t = S.termin;
     el('aKurs').textContent = k.titel;
     el('aTermin').textContent = dl(t.datum) + ', ' + t.start + '–' + t.ende + ' Uhr';
-    el('aMeta').textContent = k.ort + ' · mit ' + k.anbieterin + (k.beschreibung ? ' · ' + k.beschreibung : '');
+    el('aMeta').textContent = k.ort + ' · mit ' + k.anbieterin;
+    var studio = /forged/i.test(k.ort || '');
+    var datei = studio ? 'newforge-studio-1000.webp' : (k.bild || '');
+    var fig = el('aBild');
+    fig.hidden = !datei;
+    if (datei) fig.innerHTML = '<img src="' + esc(datei) + '"' + (studio ? ' srcset="newforge-studio-640.webp 640w, newforge-studio-1000.webp 1000w" sizes="(min-width:900px) 860px, 100vw"' : '')
+      + ' alt="' + esc(k.ort) + '" width="1000" height="625" loading="lazy">';
     el('aPill').innerHTML = pill(t);
     el('angebote').innerHTML = kartenAngebot('karte10') + kartenAngebot('karte5') + einzelAngebot();
-    var h = el('aHinweis');
-    if (t.frei > 0 && !t.tageskarte_offen) {
-      h.innerHTML = '<b>Warum gerade nur Karten?</b> Alle Plätze stehen zuerst Kartenkunden offen. Tageskarten werden erst ' + tageTxt(k.produkte.tageskarte.freischalt_tage) + ' vor Kursbeginn freigeschaltet, falls noch Restplätze da sind.';
-      h.hidden = false;
-    } else h.hidden = true;
     Array.prototype.forEach.call(el('angebote').querySelectorAll('[data-art]'), function (b) {
       b.onclick = function () { S.art = b.getAttribute('data-art'); S.angebot = ''; goStep(3); };
     });
-    Array.prototype.forEach.call(el('angebote').querySelectorAll('.ku-ang.mit-info'), function (c) {
-      function umschalten() {
-        var i = c.querySelector('.ku-ang-info'), offen = i.hidden;
-        i.hidden = !offen; c.setAttribute('aria-expanded', offen ? 'true' : 'false'); c.classList.toggle('info-offen', offen);
-        groesse();
-      }
-      c.onclick = umschalten;
-      c.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); umschalten(); } };
-    });
     Array.prototype.forEach.call(el('angebote').querySelectorAll('[data-start]'), function (b) {
-      b.onclick = function () { waehle(S.kurs.id, b.getAttribute('data-start')); renderAngebot(); window.scrollTo({ top: el('stepBar').offsetTop - 70, behavior: 'smooth' }); };
+      b.onclick = function () { waehle(S.kurs.id, b.getAttribute('data-start')); renderAngebot(); scrollOben(); };
     });
     var wl = el('wlAuf');
     if (wl) wl.onclick = zeigWarteliste;
@@ -193,8 +196,8 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   function renderDaten() {
     var k = S.kurs, ts = termineDerWahl(), p = produkt();
     var istKarte = S.art !== 'tageskarte';
-    el('s3Sub').innerHTML = istKarte ? esc(p.label) + ' · ' + p.termine + ' Kurse nach freier Wahl · alle Kurse von ' + esc(k.anbieterin)
-      : esc(k.titel) + ' · ' + esc(p.label) + ' · ' + esc(dl(ts[0]));
+    el('s3Sub').innerHTML = istKarte ? esc(p.label) + ' · ' + p.termine + ' Kurse frei wählbar'
+      : esc(k.titel) + ' · ' + esc(dl(ts[0]));
     var items = istKarte ? [
       '<b style="color:var(--bone)">' + esc(p.label) + '</b> · ' + eur(p.cents),
       p.termine + ' Kurse nach freier Wahl, ohne feste Termine – du buchst nach dem Kauf im Mitgliederbereich',

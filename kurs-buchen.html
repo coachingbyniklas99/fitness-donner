@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="gutschein.css?v=5">
 <link rel="stylesheet" href="termin.css?v=9">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="kurs.css?v=3">
+<link rel="stylesheet" href="kurs.css?v=6">
 <script src="consent.js?v=2" defer></script>
 </head>
 <body>
@@ -79,7 +79,7 @@
   <div class="wrap">
     <div class="eyebrow">Kurse &middot; Solingen</div>
     <h1>Kurs buchen.</h1>
-    <p class="hero-sub">Termin w&auml;hlen, dann Einzelticket oder Karte. Eine Karte gilt f&uuml;r alle Kurse &ndash; ohne feste Termine.</p>
+    <p class="hero-sub">Termin w&auml;hlen, dann Einzelticket oder Karte.</p>
   </div>
 </header>
 
@@ -115,8 +115,8 @@
         </div>
         <div id="aPill"></div>
       </div>
+      <figure class="ku-bild" id="aBild" hidden></figure>
       <div class="ku-angebote" id="angebote"></div>
-      <div class="ku-box" id="aHinweis" hidden></div>
 
       <div class="ku-wl" id="wlBox" hidden>
         <h3>Warteliste</h3>
@@ -233,7 +233,7 @@
 if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&!a.classList.contains('sub-toggle')){n.classList.remove('open');b.textContent='☰';}});}})();
 </script>
 <script src="kursplan.js?v=9"></script>
-<script src="kurs-buchen.js?v=4"></script>
+<script src="kurs-buchen.js?v=5"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="menue.js?v=1" defer></script>
 <script src="nav2.js?v=2" defer></script>

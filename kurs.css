@@ -127,3 +127,31 @@ body.ku-embed .wrap{padding:0 2px}
 .ku-kal p{font-size:14px;color:#c9cbd0;margin:0 0 14px}
 .ku-kal .ku-act{margin-top:0}
 .ku-glink{font-size:12.5px;color:var(--blitz);text-decoration:underline;margin-left:10px;white-space:nowrap}
+
+/* ---------- Angebotskarten im Stil der Gutschein-Kästen (gutschein-danke) ---------- */
+.ku-bild{margin:0 0 22px;border-radius:14px;overflow:hidden;border:1px solid var(--line);line-height:0;background:#15171C}
+.ku-bild img{display:block;width:100%;height:auto;aspect-ratio:16/5.5;object-fit:cover;object-position:50% 45%}
+@media(max-width:600px){.ku-bild img{aspect-ratio:16/9}}
+.ku-angebote{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;align-items:stretch}
+.ku-ang{display:flex;flex-direction:column;align-items:stretch;gap:0;position:relative;padding:26px 24px 24px;border-radius:18px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(239,185,46,.13),transparent 60%),linear-gradient(165deg,#262932,#181A20);
+  border:1px solid rgba(239,185,46,.28);box-shadow:0 18px 40px rgba(0,0,0,.35);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.ku-ang::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#EFB92E,#F5D061 55%,rgba(239,185,46,0));z-index:1}
+.ku-ang:hover{transform:translateY(-3px);border-color:rgba(239,185,46,.6)}
+.ku-ang.erstes{border-color:var(--blitz);box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 0 0 1px var(--blitz)}
+.ku-ang.zu{opacity:.7}
+.ku-ang.zu:hover{transform:none}
+.ku-ico{width:52px;height:52px;display:grid;place-items:center;border-radius:14px;margin-bottom:16px;color:#15171C;background:linear-gradient(145deg,#F5D061,#EFB92E);box-shadow:0 8px 20px rgba(239,185,46,.25)}
+.ku-ico svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ku-tag{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#EFB92E;margin-bottom:6px}
+.ku-ang .ku-ang-name{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:34px;line-height:1;margin:0 0 10px;color:var(--bone)}
+.ku-ang.erstes .ku-ang-name{color:var(--bone)}
+.ku-ang .ku-ang-preis{font-family:var(--display);font-size:30px;line-height:1.05;margin:0 0 16px;color:var(--blitz)}
+.ku-ang .ku-ang-preis small{font-family:var(--body);font-size:13px;color:#D5D6DA;margin-left:8px}
+.ku-pkt{list-style:none;margin:0 0 22px;padding:0;font-size:15px;line-height:1.45;color:#D5D6DA}
+.ku-pkt li{position:relative;padding:0 0 9px 26px}
+.ku-pkt li::before{content:"";position:absolute;left:2px;top:.38em;width:11px;height:6px;border-left:2.4px solid #EFB92E;border-bottom:2.4px solid #EFB92E;transform:rotate(-45deg)}
+.ku-ang .ku-ang-aktion{margin-top:auto;align-items:stretch}
+.ku-ang .ku-ang-aktion .btn{width:100%;text-align:center;justify-content:center}
+.ku-ang .ku-flag{top:14px;right:14px;border-radius:999px;padding:5px 11px;z-index:2}
+@media(max-width:600px){.ku-ang{padding:24px 20px 20px}.ku-ang.mit-flag{padding-top:24px}.ku-ang .ku-ang-name{font-size:32px}}
