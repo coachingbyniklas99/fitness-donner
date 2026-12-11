@@ -15,7 +15,7 @@
 .gs-field{margin-bottom:16px}
 .gs-field label{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
 .gs-field .req{color:var(--blitz)}
-.gs-field input[type=text],.gs-field input[type=email],.gs-field input[type=date],.gs-field textarea{
+.gs-field input[type=text],.gs-field input[type=email],.gs-field input[type=tel],.gs-field input[type=date],.gs-field textarea{
   width:100%;background:var(--bg);border:1px solid var(--line);color:var(--bone);font-family:var(--body);font-size:15px;padding:13px 14px;outline:0;transition:border-color .2s;border-radius:0}
 .gs-field input:focus,.gs-field textarea:focus{border-color:var(--blitz)}
 .gs-field textarea{min-height:96px;resize:vertical}

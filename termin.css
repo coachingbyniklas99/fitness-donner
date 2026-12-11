@@ -338,3 +338,24 @@ html.wahl .tk-steps,html.wahl .tk-section{display:none}
 .tk-modal-note a{color:var(--blitz);text-decoration:underline}
 html.tk-modal-open{overflow:hidden}
 @media(max-width:520px){.tk-modal-box{padding:26px 20px 22px}.tk-modal-box h3{font-size:26px}.tk-modal-box .btn{width:100%}}
+
+/* ---------- Feinschliff Buchungsablauf (Dez 2026) ---------- */
+/* Kopf mit Foto: sobald gebucht wird, nimmt er weniger Platz ein */
+html:not(.wahl) .slot-hero{min-height:320px;padding:24px 0}
+html:not(.wahl) .slot-hero .hero-sub{display:none}
+@media(max-width:899px){
+  html:not(.wahl) .slot-hero{min-height:0;padding:clamp(110px,30vw,230px) 0 12px}
+  html:not(.wahl) .slot-hero-bild{bottom:0;max-height:none;aspect-ratio:auto}
+}
+/* Gewählte Leistung oben in Schritt 2 */
+.tk-typechip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 18px;padding:10px 14px;
+  border:1px solid var(--line);background:var(--bg);font-size:14px;color:var(--muted)}
+.tk-typechip b{color:var(--bone)}
+.tk-typechip .tk-ortlink{font-size:13px;color:var(--blitz);text-decoration:underline}
+/* Hinweis unter dem Kalender */
+.tk-timehint{margin:16px 0 0;font-size:14px;color:var(--muted)}
+.tk-timehint a{color:var(--blitz);text-decoration:underline}
+#slotEmpty:not([hidden]) ~ .tk-timehint{display:none}
+/* Mail-Hinweis: Angebote-Absatz bleibt sichtbar, aber abgesetzt */
+.tk-mails p.tk-mails-werb{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.tk-mails p.tk-mails-werb b{color:var(--bone);font-weight:700}
