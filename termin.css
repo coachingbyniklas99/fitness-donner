@@ -275,3 +275,66 @@ html.wahl .tk-steps,html.wahl .tk-section{display:none}
   .slot-hero-bild img{object-position:center top}
   .slot-hero-bild::after{background:linear-gradient(0deg,var(--bg) 4%,rgba(21,23,28,.72) 34%,rgba(21,23,28,0) 62%)}
 }
+
+/* ---------- Iron&Soul: Zutritt nur mit Mitgliedschaft, Urban Sports Club oder Tageskarte ---------- */
+/* Leiste: sitzt in der klebenden Schrittleiste und bleibt dadurch in allen Schritten sichtbar */
+.tk-ironbar{border-top:1px solid rgba(239,185,46,.4);background:rgba(239,185,46,.13)}
+.tk-ironbar-inner{display:flex;align-items:center;gap:12px;padding-top:8px;padding-bottom:8px}
+.tk-ironbar-icon,.tk-iron-i{flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:var(--blitz);color:#15171C;
+  font-family:var(--body);font-weight:800;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+.tk-ironbar-text{flex:1 1 auto;font-size:14px;line-height:1.35;color:var(--bone)}
+.tk-ironbar-text b{color:var(--blitz)}
+.tk-ironbar-btn{flex:0 0 auto;background:var(--blitz);color:#15171C;border:0;padding:8px 14px;cursor:pointer;
+  font-family:var(--body);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.tk-ironbar-btn:hover{background:var(--bone)}
+@media(max-width:620px){
+  .tk-ironbar-inner{gap:9px;padding-top:6px;padding-bottom:6px}
+  .tk-ironbar-text{font-size:12px;line-height:1.3}
+  .tk-ironbar-btn{padding:7px 10px;font-size:11px}
+  .tk-ironbar-icon{flex-basis:20px;width:20px;height:20px;font-size:13px}
+}
+
+/* Kasten in Schritt 2 (Terminwahl) und Schritt 3 (Daten) */
+.tk-iron{border:1px solid rgba(239,185,46,.55);border-left:4px solid var(--blitz);background:rgba(239,185,46,.08);
+  padding:18px 20px 16px;margin:0 0 22px}
+.tk-iron-h{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:20px;letter-spacing:.03em;
+  text-transform:uppercase;line-height:1.2}
+.tk-iron p{margin:10px 0 0;font-size:15px;color:var(--bone);max-width:62ch}
+.tk-iron p.tk-iron-sub{font-size:14px;color:var(--muted)}
+.tk-iron-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 0;padding:0;list-style:none}
+.tk-iron-opts li{border:1px solid var(--line);background:var(--bg);padding:10px 14px 12px}
+.tk-iron-opts small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blitz);margin-bottom:3px}
+.tk-iron-opts b{font-size:16px;color:var(--bone)}
+@media(max-width:620px){
+  .tk-iron{padding:16px 16px 14px}
+  .tk-iron-h{font-size:18px}
+  .tk-iron-opts{grid-template-columns:1fr;gap:8px}
+  .tk-iron-opts li{display:flex;align-items:baseline;gap:10px;padding:10px 14px}
+  .tk-iron-opts small{margin:0;min-width:58px}
+}
+
+/* Kennzeichnung auf den Zeit-Buttons (nur bei "Alle Orte" sichtbar relevant) */
+.tk-time .m{font-size:11px;font-weight:700;color:var(--blitz);letter-spacing:.02em}
+.tk-time.on .m{color:#15171C}
+
+/* Detailfenster */
+.tk-modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px}
+.tk-modal[hidden]{display:none}
+.tk-modal-bg{position:absolute;inset:0;background:rgba(10,11,14,.78)}
+.tk-modal-box{position:relative;width:100%;max-width:540px;max-height:90vh;overflow:auto;background:var(--panel);
+  border:1px solid var(--blitz);padding:30px 28px 26px;outline:none}
+.tk-modal-box h3{font-family:var(--display);font-size:30px;letter-spacing:.02em;text-transform:uppercase;margin:4px 0 12px;line-height:1.1}
+.tk-modal-box p{font-size:15px;color:var(--bone);margin:0 0 14px}
+.tk-modal-eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blitz)}
+.tk-modal-x{position:absolute;top:8px;right:10px;width:40px;height:40px;background:transparent;border:0;color:var(--bone);
+  font-size:28px;line-height:1;cursor:pointer}
+.tk-modal-opts{list-style:none;margin:16px 0;padding:0;display:grid;gap:10px;counter-reset:o}
+.tk-modal-opts li{counter-increment:o;position:relative;border:1px solid var(--line);background:var(--bg);padding:12px 14px 12px 52px}
+.tk-modal-opts li::before{content:counter(o);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;
+  background:var(--blitz);color:#15171C;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.tk-modal-opts b{display:block;font-size:16px;color:var(--bone)}
+.tk-modal-opts span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.tk-modal-note{font-size:14px!important;color:var(--muted)!important}
+.tk-modal-note a{color:var(--blitz);text-decoration:underline}
+html.tk-modal-open{overflow:hidden}
+@media(max-width:520px){.tk-modal-box{padding:26px 20px 22px}.tk-modal-box h3{font-size:26px}.tk-modal-box .btn{width:100%}}

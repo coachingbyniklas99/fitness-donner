@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=59">
 <link rel="stylesheet" href="gutschein.css?v=3">
-<link rel="stylesheet" href="termin.css?v=11">
+<link rel="stylesheet" href="termin.css?v=12">
 <script>
 /* Auswahl "Personal Training oder Kurse" bei jedem neuen Aufruf zeigen. Ausnahmen: Vorauswahl (?art=, ?code=), Rückkehr von der
    Zahlung (?abgebrochen) sowie Neuladen oder Zurück-Taste mitten in einer laufenden Buchung. */
@@ -169,6 +169,14 @@
       <span class="n">3</span><span class="l">Daten</span>
     </button>
   </div>
+  <!-- Nur bei Iron&Soul: bleibt in allen Schritten sichtbar, solange ein Termin dort gewählt ist -->
+  <div class="tk-ironbar" id="ironBar" hidden>
+    <div class="wrap tk-ironbar-inner">
+      <span class="tk-ironbar-icon" aria-hidden="true">!</span>
+      <span class="tk-ironbar-text" id="ironBarText"></span>
+      <button type="button" class="tk-ironbar-btn" data-iron-open aria-haspopup="dialog">Details</button>
+    </div>
+  </div>
 </div>
 
 <section class="tk-section">
@@ -251,6 +259,7 @@
       <div class="tk-cardnote" id="redeemNote2" hidden></div>
       <div class="tk-filter" id="cityFilter" hidden></div>
       <div class="tk-loc" id="locationBox" hidden></div>
+      <div class="tk-iron" id="ironBox2" hidden></div>
 
       <div id="slotLoading" class="gs-loading">Termine werden geladen &hellip;</div>
 
@@ -293,6 +302,7 @@
     <form class="gs-form tk-panel" data-panel="3" id="bookForm" hidden>
       <h2>Deine Daten</h2>
       <p class="gs-sub" id="chosenSlot"></p>
+      <div class="tk-iron" id="ironBox3" hidden></div>
       <div class="tk-cardnote" id="cardNote" hidden></div>
 
       <div class="gs-row">
@@ -413,6 +423,24 @@
     </div>
   </div>
 </footer>
+<!-- Iron&Soul: Hinweis im Detail (öffnet über "Details" in der Leiste oder "Mehr dazu") -->
+<div class="tk-modal" id="ironModal" hidden>
+  <div class="tk-modal-bg" data-iron-close></div>
+  <div class="tk-modal-box" role="dialog" aria-modal="true" aria-labelledby="ironModalH" tabindex="-1">
+    <button type="button" class="tk-modal-x" data-iron-close aria-label="Schlie&szlig;en">&times;</button>
+    <div class="tk-modal-eyebrow">Wichtig f&uuml;r dein Training</div>
+    <h3 id="ironModalH">Zutritt bei Iron&amp;Soul</h3>
+    <p>Mein Training findet im Club statt. Damit du hineinkommst, musst du dich mit <b>einer</b> dieser drei M&ouml;glichkeiten einchecken k&ouml;nnen &ndash; auch f&uuml;rs Probetraining:</p>
+    <ol class="tk-modal-opts">
+      <li><b>Mitgliedschaft</b><span>Du bist Mitglied bei Iron&amp;Soul und checkst ganz normal ein.</span></li>
+      <li><b>Urban Sports Club</b><span>Du checkst mit deiner Urban-Sports-Club-Mitgliedschaft im Club ein.</span></li>
+      <li><b>Tageskarte</b><span>Du holst dir eine Tageskarte f&uuml;r den Club.</span></li>
+    </ol>
+    <p class="tk-modal-note">Ohne eine davon kommst du nicht in den Club. Bitte kl&auml;re das vor deinem Termin. Unsicher? Ruf an unter <a href="tel:+491776311404">0177&nbsp;6311404</a> oder schreib mir per <a href="https://wa.me/491776311404">WhatsApp</a>.</p>
+    <button type="button" class="btn btn-blitz" data-iron-close>Verstanden</button>
+  </div>
+</div>
+
 <script>
 var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.dev';
 
@@ -512,11 +540,91 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     return state.slots.filter(function (s) { return !state.city || s.city === state.city; });
   }
 
+  /* ---------- Iron&Soul: Zutritt nur mit Mitgliedschaft, Urban Sports Club oder Tageskarte ----------
+     Gilt nur für Termine in den Iron&Soul-Clubs (Köln, Neuss). Erkannt am Namen des Ortes ("Iron&Soul …"),
+     nicht an der Stadt – ein anderer Ort in Köln oder Neuss löst den Hinweis also nicht aus. */
+  function ironClub(x) {
+    return !!x && /iron\s*&\s*soul/i.test((x.place || '') + ' ' + (x.name || ''));
+  }
+  function clubName(x) { return String(x.name || x.place || 'Iron&Soul').split(',')[0].trim(); }
+  // Clubs, die zur aktuellen Auswahl gehören: gewählte Termine (zählt in jedem Schritt)
+  function ironSelected() {
+    var seen = {}, out = [];
+    state.picked.concat(state.chosen ? [state.chosen] : []).forEach(function (s) {
+      if (ironClub(s) && !seen[clubName(s)]) { seen[clubName(s)] = true; out.push(clubName(s)); }
+    });
+    return out;
+  }
+  // Zusätzlich in Schritt 2: der Ort, der gerade im Filter steht, auch ohne gewählten Termin
+  function ironNames() {
+    var names = ironSelected();
+    if (state.step === 2 && state.city) {
+      var loc = state.locations.filter(function (l) { return l.city === state.city; })[0];
+      if (ironClub(loc) && names.indexOf(clubName(loc)) < 0) names.push(clubName(loc));
+    }
+    return names;
+  }
+  function ironLabel(names) { return names.length === 1 ? names[0] : 'Iron&Soul'; }
+
+  function ironBoxHtml(label) {
+    return '<div class="tk-iron-h"><span class="tk-iron-i" aria-hidden="true">!</span>Wichtig f&uuml;r dein Training bei ' + esc(label) + '</div>'
+      + '<p>Das Training findet im Club statt. Du kommst nur hinein, wenn du dich mit <b>einer</b> dieser drei M&ouml;glichkeiten einchecken kannst:</p>'
+      + '<ul class="tk-iron-opts">'
+      + '<li><small>Entweder</small><b>Mitgliedschaft</b></li>'
+      + '<li><small>oder</small><b>Urban Sports Club</b></li>'
+      + '<li><small>oder</small><b>Tageskarte</b></li>'
+      + '</ul>'
+      + '<p class="tk-iron-sub">Das gilt auch f&uuml;rs Probetraining. <button type="button" class="tk-ortlink" data-iron-open>Mehr dazu</button></p>';
+  }
+
+  function renderIron() {
+    var names = ironNames();
+    var on = names.length > 0;
+    var label = ironLabel(names);
+    el('ironBar').hidden = !on;
+    el('ironBox2').hidden = !on;
+    el('ironBox3').hidden = !ironSelected().length;
+    if (!on) return;
+    el('ironBarText').innerHTML = '<b>' + esc(label) + ':</b> Zutritt nur mit Mitgliedschaft, Urban Sports Club oder Tageskarte';
+    el('ironModalH').textContent = 'Zutritt bei ' + label;
+    el('ironBox2').innerHTML = ironBoxHtml(label);
+    if (!el('ironBox3').hidden) el('ironBox3').innerHTML = ironBoxHtml(ironLabel(ironSelected()));
+  }
+
+  // Zeile in der Bestellübersicht direkt über dem Bezahl-Knopf
+  function ironLine() {
+    var n = ironSelected();
+    return n.length ? 'Zutritt ' + ironLabel(n) + ': Mitgliedschaft, Urban Sports Club oder Tageskarte nötig' : '';
+  }
+
+  var ironLastFocus = null;
+  function openIron() {
+    ironLastFocus = document.activeElement;
+    el('ironModal').hidden = false;
+    document.documentElement.classList.add('tk-modal-open');
+    el('ironModal').querySelector('.tk-modal-box').focus();
+  }
+  function closeIron() {
+    el('ironModal').hidden = true;
+    document.documentElement.classList.remove('tk-modal-open');
+    if (ironLastFocus && ironLastFocus.focus) ironLastFocus.focus();
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-iron-open],[data-iron-close]') : null;
+    if (!t) return;
+    e.preventDefault();
+    if (t.hasAttribute('data-iron-open')) openIron(); else closeIron();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !el('ironModal').hidden) closeIron();
+  });
+
   /* ---------- Schritte ---------- */
   function goStep(n) {
     if (isCard() && !isMulti() && n === 2) n = 3;   // Karte ohne Terminwahl überspringt den Kalender
     if (n === 3 && !ready3()) return;
     state.step = n;
+    renderIron();
     Array.prototype.forEach.call(document.querySelectorAll('.tk-panel'), function (p) {
       p.hidden = Number(p.getAttribute('data-panel')) !== n;
     });
@@ -653,6 +761,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   function renderLocation() {
     var box = el('locationBox');
     var loc = state.locations.filter(function (l) { return l.city === state.city; })[0];
+    renderIron();
     if (!loc) { box.hidden = true; return; }
     /* Ohne Foto keine leere Platzhalter-Flaeche - die frisst auf dem Handy 360 Pixel */
     box.className = 'tk-loc' + (loc.image ? '' : ' is-schmal');
@@ -776,7 +885,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
         : (state.chosen && state.chosen.slotId === s.slotId && state.chosen.date === s.date);
       b.className = 'tk-time' + (active ? ' on' : '');
       b.innerHTML = '<span class="t">' + esc(s.start) + '&ndash;' + esc(s.end) + '</span>'
-        + '<span class="c">' + esc(ortLabel(s.city)) + '</span>';
+        + '<span class="c">' + esc(ortLabel(s.city)) + '</span>'
+        + (ironClub(s) ? '<span class="m">Club-Zutritt n&ouml;tig</span>' : '');
       b.onclick = function () { isMulti() ? togglePick(s) : chooseSlot(s); };
       box.appendChild(b);
     });
@@ -998,6 +1108,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
 
   /* ---------- Zusammenfassung ---------- */
   function renderSummary() {
+    renderIron();
     if (isCard()) {
       var c = cardInfo();
       var items = [
@@ -1016,6 +1127,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
         items.push('Termine buchst du später einzeln mit deinem Code');
       }
       items.push('12 Monate einlösbar');
+      if (ironLine()) items.push(ironLine());
       items.push('Verschieben kostenlos bis 12 Stunden vorher');
 
       el('orderList').innerHTML = items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
@@ -1036,6 +1148,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       if (!n) lines.push('Noch kein Termin gewählt');
       lines.push(einheiten(n) + (n === 1 ? ' wird' : ' werden') + ' eingelöst, ' + einheiten(k.sessions_left - n)
         + (k.sessions_left - n === 1 ? ' bleibt' : ' bleiben') + ' frei');
+      if (ironLine()) lines.push(ironLine());
       lines.push('Verschieben kostenlos bis 12 Stunden vorher');
       el('orderList').innerHTML = lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
       el('sumValue').textContent = 'bereits bezahlt';
@@ -1057,6 +1170,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     if (full > 0) items.push('Preis: ' + eur(full));
     if (applied > 0) items.push((state.voucher.aktion ? 'Aktionscode ' : 'Gutschein ') + state.voucher.code + ': −' + eur(applied));
     if (state.type === 'probe') items.push('Der Betrag wird auf dein erstes Training angerechnet');
+    if (ironLine()) items.push(ironLine());
     items.push('Verschieben kostenlos bis 12 Stunden vorher');
 
     el('orderList').innerHTML = items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
