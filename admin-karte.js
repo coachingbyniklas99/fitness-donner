@@ -117,7 +117,7 @@
   /* ---------- Neue Karte ausstellen ---------- */
   function ausstellen(v, fertig) {
     v = v || {};
-    var F = { person: v.person || '', person_name: v.person_name || '', name: v.name || '', email: v.email || '', card: '', zahlart: '', faellig: '', gueltig: '', preis: '', mail: true, zustimmung: false, besch: '', hinweis: '', zhd: '', notiz: '', beschAuto: '', opt: null, probe: true };
+    var F = { person: v.person || '', person_name: v.person_name || '', name: v.name || '', email: v.email || '', card: '', zahlart: '', faellig: '', gueltig: '', preis: '', mail: true, zustimmung: false, besch: '', hinweis: '', zhd: '', notiz: '', beschAuto: '', stripeMail: true, opt: null, probe: true };
     var o = fenster('Neue Karte ausstellen', '<div class="ad-empty">L&auml;dt &hellip;</div>');
     var busy = false;
 
@@ -146,6 +146,11 @@
         ? 'Eigener Text nur f&uuml;r diese Rechnung. <button type="button" class="ad-mini" id="ktBeschReset">Standardtext zur&uuml;ck</button>'
         : 'Das ist der Standardtext deiner Rechnungen. &Auml;nder ihn, wenn diese Rechnung etwas anderes sagen soll (z.&nbsp;B. &bdquo;Mitarbeiter Coaching &hellip;&ldquo;).';
     }
+    /* Stripe kann die Rechnungsmail nur bei offenen Rechnungen senden: Überweisung, Lastschrift ohne Mandat */
+    function stripeOk() {
+      var d = F.opt; if (!d || !F.mail) return false;
+      return F.zahlart === 'ueberweisung' || (F.zahlart === 'lastschrift' && !d.mandat);
+    }
     function summe() {
       var k = F.opt && F.opt.karten[F.card]; if (!k) return 0;
       var unit = F.preis !== '' && !isNaN(Number(F.preis)) ? Math.round(Number(F.preis) * 100) : k.unitCents;
@@ -173,7 +178,9 @@
       } else {
         if (F.zahlart === 'lastschrift') l.push(mandatFehlt ? '<b>Achtung:</b> Es ist kein Lastschrift-Mandat gespeichert &ndash; siehe Hinweis oben.' : 'Der Betrag wird in den nächsten Tagen per Lastschrift eingezogen.');
         if (F.zahlart === 'ueberweisung') l.push('Der Kunde soll bis zum <b>' + esc(fd(F.faellig)) + '</b> überweisen.');
-        l.push(F.mail ? 'Mail an <b>' + esc(F.email || '…') + '</b> mit Code, Rechnung (PDF), Zahlungshinweis und Widerrufsbelehrung.' : 'Keine Mail an den Kunden (du gibst ihm den Code selbst).');
+        l.push(!F.mail ? 'Keine Mail an den Kunden (du gibst ihm den Code selbst).' : (stripeOk() && F.stripeMail)
+          ? '<b>Mail 1</b> von Stripe an <b>' + esc(F.email || '…') + '</b>: die Rechnung im Stripe-Design. <b>Mail 2</b> von dir: Code, Terminbuchung und Widerrufsbelehrung.'
+          : 'Mail an <b>' + esc(F.email || '…') + '</b> mit Code, Rechnung (PDF), Zahlungshinweis und Widerrufsbelehrung.');
       }
       return l;
     }
@@ -217,6 +224,7 @@
         '<label class="ak-check"><input type="checkbox" id="ktZust"' + (F.zustimmung ? ' checked' : '') + '> Der Kunde hat ausdr&uuml;cklich zugestimmt, dass das Training schon vor Ablauf der 14 Tage beginnt (z.&nbsp;B. per WhatsApp)</label>' +
         '</div></details>' +
         '<label class="tm-check" style="margin-top:0"><input type="checkbox" id="ktMailOn"' + (F.mail ? ' checked' : '') + '> Kunden per Mail informieren</label>' +
+        (stripeOk() ? '<label class="tm-check" style="margin-top:0"><input type="checkbox" id="ktStripeMail"' + (F.stripeMail ? ' checked' : '') + '> <span>Rechnung direkt von Stripe senden (Stripe-Design). Danach kommt eine zweite Mail von dir mit Code und Terminbuchung, ohne Rechnungsanhang.</span></label>' : '') +
         '<details class="pf-d" id="ktPrevBox"><summary>So sieht die Mail aus</summary><div class="pf-in"><div id="ktPrev" class="ad-meta">Wird beim &Ouml;ffnen geladen &hellip;</div></div></details>') +
         '<div class="kt-steps"><h4>Das passiert beim Klick</h4><ol>' + schritte().map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div>' +
         '<div class="tm-msg" id="ktMsg"></div>' +
@@ -240,10 +248,11 @@
       var m = o.querySelector('#ktMailOn'); if (m) F.mail = m.checked;
       var z = o.querySelector('#ktZust'); if (z) F.zustimmung = z.checked;
       var pr = o.querySelector('#ktProbe'); if (pr) F.probe = pr.checked;
+      var sm = o.querySelector('#ktStripeMail'); if (sm) F.stripeMail = sm.checked;
     }
     function bodyFor(extra) {
       var b = { name: F.name, email: F.email, card: F.card, zahlart: F.zahlart, faellig: F.zahlart === 'bar' || F.zahlart === 'qr' ? '' : F.faellig, gueltig_bis: F.gueltig, mail: F.mail,
-        zustimmung: F.zustimmung, zhd: F.zhd, beschreibung: F.besch, hinweis: F.hinweis };
+        zustimmung: F.zustimmung, zhd: F.zhd, beschreibung: F.besch, hinweis: F.hinweis, stripe_mail: stripeOk() && F.stripeMail };
       if (F.person) { b.person = F.person; b.person_name = F.person_name; }
       if (F.opt && F.opt.probe_gutschrift) b.probe_anrechnen = F.probe !== false;
       if (F.preis !== '' && !isNaN(Number(F.preis))) b.einheitspreis = Number(F.preis);
@@ -270,7 +279,7 @@
       }
       function beschAnzeige() { var h = o.querySelector('#ktBeschHint'); if (h) { h.innerHTML = beschHinweis(); beschVerdrahten(); } }
       beschVerdrahten();
-      Array.prototype.forEach.call(o.querySelectorAll('#ktMailOn,#ktZust,#ktProbe'), function (e) { e.onchange = function () { lesen(); zeigen(); }; });
+      Array.prototype.forEach.call(o.querySelectorAll('#ktMailOn,#ktStripeMail,#ktZust,#ktProbe'), function (e) { e.onchange = function () { lesen(); zeigen(); }; });
       var mailEl = o.querySelector('#ktMail');
       mailEl.onchange = function () { lesen(); F.zahlart = ''; F.faellig = ''; optionen().then(zeigen).catch(fail); };
       // Kundensuche beim Tippen im Namensfeld
