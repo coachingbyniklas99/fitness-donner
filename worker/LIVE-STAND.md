@@ -1,3 +1,6 @@
+**Stand 15.12.2026, ca. 16:00 Uhr: „worker-code-52“, Version ca2d0b58, 100 % aktiv.** Rückfall: fa1100d1 (51) oder b45803e2 (50).
+= 51 plus: Stripe-Rechnungsmail (`stripe_mail: true`) wird unabhängig von der Terminmail (`mail`) gesendet; Antwort enthält `stripe_mail`.
+
 **Stand 15.12.2026, 15:43 Uhr: „worker-code-51“, Version fa1100d1, 100 % aktiv.** Rückfall: Version b45803e2 (worker-code-50, Stand 09.12.).
 = worker-code-50 plus optionale Stripe-Rechnungsmail bei offenen Rechnungen (`stripe_mail: true` in `karte/neu`: Stripe schickt die Rechnung selbst, die eigene Mail geht ohne PDF und mit kurzer Zahlungsbox). Eingespielt über die Cloudflare-API aus dem Dashboard (Versions-API, `keep_bindings`). Der Live-Code liegt nicht im Repository; Änderung als Ersetzungsliste in `worker/PATCH-STRIPE-MAIL.py` (Anker für worker-code-37, live leicht anders: `cents: rechnen.cents - abzug, abzug`).
 

@@ -148,7 +148,7 @@
     }
     /* Stripe kann die Rechnungsmail nur bei offenen Rechnungen senden: Überweisung, Lastschrift ohne Mandat */
     function stripeOk() {
-      var d = F.opt; if (!d || !F.mail) return false;
+      var d = F.opt; if (!d) return false;
       return F.zahlart === 'ueberweisung' || (F.zahlart === 'lastschrift' && !d.mandat);
     }
     function summe() {
@@ -178,9 +178,12 @@
       } else {
         if (F.zahlart === 'lastschrift') l.push(mandatFehlt ? '<b>Achtung:</b> Es ist kein Lastschrift-Mandat gespeichert &ndash; siehe Hinweis oben.' : 'Der Betrag wird in den nächsten Tagen per Lastschrift eingezogen.');
         if (F.zahlart === 'ueberweisung') l.push('Der Kunde soll bis zum <b>' + esc(fd(F.faellig)) + '</b> überweisen.');
-        l.push(!F.mail ? 'Keine Mail an den Kunden (du gibst ihm den Code selbst).' : (stripeOk() && F.stripeMail)
-          ? '<b>Mail 1</b> von Stripe an <b>' + esc(F.email || '…') + '</b>: die Rechnung im Stripe-Design. <b>Mail 2</b> von dir: Code, Terminbuchung und Widerrufsbelehrung.'
-          : 'Mail an <b>' + esc(F.email || '…') + '</b> mit Code, Rechnung (PDF), Zahlungshinweis und Widerrufsbelehrung.');
+        if (stripeOk() && F.stripeMail) {
+          l.push('Mail von <b>Stripe</b> an <b>' + esc(F.email || '…') + '</b>: die Rechnung im Stripe-Design.');
+          l.push(F.mail ? 'Zweite Mail von dir: Code, Terminbuchung und Widerrufsbelehrung (ohne Rechnungsanhang).' : 'Keine Terminmail &ndash; du gibst dem Kunden den Code selbst. Er bekommt dann auch keine Widerrufsbelehrung von dir.');
+        } else {
+          l.push(!F.mail ? 'Keine Mail an den Kunden (du gibst ihm den Code selbst).' : 'Mail an <b>' + esc(F.email || '…') + '</b> mit Code, Rechnung (PDF), Zahlungshinweis und Widerrufsbelehrung.');
+        }
       }
       return l;
     }
@@ -223,8 +226,8 @@
         '<div class="ad-field"><label for="ktHinw">Zusatzhinweis in der Mail (optional)</label><input type="text" id="ktHinw" value="' + esc(F.hinweis) + '"></div>' +
         '<label class="ak-check"><input type="checkbox" id="ktZust"' + (F.zustimmung ? ' checked' : '') + '> Der Kunde hat ausdr&uuml;cklich zugestimmt, dass das Training schon vor Ablauf der 14 Tage beginnt (z.&nbsp;B. per WhatsApp)</label>' +
         '</div></details>' +
-        '<label class="tm-check" style="margin-top:0"><input type="checkbox" id="ktMailOn"' + (F.mail ? ' checked' : '') + '> Kunden per Mail informieren</label>' +
-        (stripeOk() ? '<label class="tm-check" style="margin-top:0"><input type="checkbox" id="ktStripeMail"' + (F.stripeMail ? ' checked' : '') + '> <span>Rechnung direkt von Stripe senden (Stripe-Design). Danach kommt eine zweite Mail von dir mit Code und Terminbuchung, ohne Rechnungsanhang.</span></label>' : '') +
+        '<label class="tm-check" style="margin-top:0"><input type="checkbox" id="ktMailOn"' + (F.mail ? ' checked' : '') + '> ' + (stripeOk() ? 'Terminmail senden (Code, Terminbuchung, Widerrufsbelehrung)' : 'Kunden per Mail informieren') + '</label>' +
+        (stripeOk() ? '<label class="tm-check" style="margin-top:0"><input type="checkbox" id="ktStripeMail"' + (F.stripeMail ? ' checked' : '') + '> <span>Rechnung direkt von Stripe senden (Stripe-Design, mit Zahlungsinfos). Unabh&auml;ngig von der Terminmail.</span></label>' : '') +
         '<details class="pf-d" id="ktPrevBox"><summary>So sieht die Mail aus</summary><div class="pf-in"><div id="ktPrev" class="ad-meta">Wird beim &Ouml;ffnen geladen &hellip;</div></div></details>') +
         '<div class="kt-steps"><h4>Das passiert beim Klick</h4><ol>' + schritte().map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div>' +
         '<div class="tm-msg" id="ktMsg"></div>' +
@@ -334,7 +337,8 @@
         '<li>Karte angelegt, g&uuml;ltig bis ' + esc(fd(r.gueltig_bis)) + '.</li>' +
         (r.rechnung ? '<li>Rechnung ' + esc(r.rechnung.nummer || '') + ' erstellt' + (r.rechnung.status === 'paid' ? ' (bezahlt)' : '') + '.</li>' : '<li>Noch keine Rechnung &ndash; Status: <b>nicht bezahlt</b>.</li>') +
         (r.zahlung_text ? '<li>' + esc(r.zahlung_text) + '</li>' : '') +
-        '<li>' + (r.mail ? 'Mail an ' + esc(F.email) + ' ist raus.' : r.zahlstatus === 'offen' ? 'Noch keine Mail an den Kunden &ndash; die geht mit den Terminen raus (eine Mail für alle).' : 'Keine Mail verschickt.') + '</li></ol></div>' +
+        (r.stripe_mail ? '<li>Rechnung von Stripe an ' + esc(F.email) + ' geschickt.</li>' : '') +
+        '<li>' + (r.mail ? (r.stripe_mail ? 'Terminmail' : 'Mail') + ' an ' + esc(F.email) + ' ist raus.' : r.zahlstatus === 'offen' ? 'Noch keine Mail an den Kunden &ndash; die geht mit den Terminen raus (eine Mail für alle).' : (r.stripe_mail ? 'Keine Terminmail verschickt.' : 'Keine Mail verschickt.')) + '</li></ol></div>' +
         '<div class="tm-actions" style="margin-top:6px"><button type="button" class="btn btn-blitz" id="ktTermin">' + (r.zahlstatus === 'offen' ? 'Termine eintragen' : 'Ersten Termin eintragen') + '</button>' +
         (r.rechnung && r.rechnung.url ? '<a class="ad-mini" target="_blank" rel="noopener" href="' + esc(r.rechnung.url) + '">Rechnung ansehen</a>' : '') +
         '<button type="button" class="ad-mini" id="ktFertig">Fertig</button></div>';
