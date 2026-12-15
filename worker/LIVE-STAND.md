@@ -1,3 +1,6 @@
+**Stand 15.12.2026, 15:43 Uhr: „worker-code-51“, Version fa1100d1, 100 % aktiv.** Rückfall: Version b45803e2 (worker-code-50, Stand 09.12.).
+= worker-code-50 plus optionale Stripe-Rechnungsmail bei offenen Rechnungen (`stripe_mail: true` in `karte/neu`: Stripe schickt die Rechnung selbst, die eigene Mail geht ohne PDF und mit kurzer Zahlungsbox). Eingespielt über die Cloudflare-API aus dem Dashboard (Versions-API, `keep_bindings`). Der Live-Code liegt nicht im Repository; Änderung als Ersetzungsliste in `worker/PATCH-STRIPE-MAIL.py` (Anker für worker-code-37, live leicht anders: `cents: rechnen.cents - abzug, abzug`).
+
 # Live-Stand des Workers (fitnessdonner-gutscheine)
 
 **Stand 26.11.2026, ca. 12:00 Uhr: „worker-code-43“ (KUNDE2), Version 3d95a03d (Nr. 77), 100 % aktiv.** Rückfall: Version 6dca5ea5 (Nr. 76, ohne „trainierte Person“ in Liste/Profil/Karten) oder b8832036 (worker-code-42).
