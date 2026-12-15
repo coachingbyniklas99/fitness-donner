@@ -117,7 +117,7 @@
   /* ---------- Neue Karte ausstellen ---------- */
   function ausstellen(v, fertig) {
     v = v || {};
-    var F = { person: v.person || '', person_name: v.person_name || '', name: v.name || '', email: v.email || '', card: '', zahlart: '', faellig: '', gueltig: '', preis: '', mail: true, zustimmung: false, besch: '', hinweis: '', zhd: '', notiz: '', opt: null, probe: true };
+    var F = { person: v.person || '', person_name: v.person_name || '', name: v.name || '', email: v.email || '', card: '', zahlart: '', faellig: '', gueltig: '', preis: '', mail: true, zustimmung: false, besch: '', hinweis: '', zhd: '', notiz: '', beschAuto: '', opt: null, probe: true };
     var o = fenster('Neue Karte ausstellen', '<div class="ad-empty">L&auml;dt &hellip;</div>');
     var busy = false;
 
@@ -133,6 +133,19 @@
       });
     }
 
+    /* Text der Rechnungszeile: die Vorlage mit eingesetzten Werten, so wie der Worker sie einsetzt.
+       Bleibt das Feld bei diesem Standardtext, geht an den Worker nichts (= Vorlage); nur ein geänderter Text wird mitgeschickt. */
+    function standardText() {
+      var d = F.opt || {}, k = (d.karten || {})[F.card] || {};
+      var unit = F.preis !== '' && !isNaN(Number(F.preis)) ? Math.round(Number(F.preis) * 100) : (k.unitCents || 0);
+      var map = { karte: k.label || '', einheiten: String(k.sessions || ''), einheitspreis: eur(unit), betrag: eur(unit * (k.sessions || 0)), name: F.name || '' };
+      return String((d.vorlage && d.vorlage.beschreibung) || '').replace(/\{(\w+)\}/g, function (m, key) { return map[key] !== undefined ? map[key] : m; });
+    }
+    function beschHinweis() {
+      return F.besch
+        ? 'Eigener Text nur f&uuml;r diese Rechnung. <button type="button" class="ad-mini" id="ktBeschReset">Standardtext zur&uuml;ck</button>'
+        : 'Das ist der Standardtext deiner Rechnungen. &Auml;nder ihn, wenn diese Rechnung etwas anderes sagen soll (z.&nbsp;B. &bdquo;Mitarbeiter Coaching &hellip;&ldquo;).';
+    }
     function summe() {
       var k = F.opt && F.opt.karten[F.card]; if (!k) return 0;
       var unit = F.preis !== '' && !isNaN(Number(F.preis)) ? Math.round(Number(F.preis) * 100) : k.unitCents;
@@ -178,6 +191,7 @@
           (z === d.zahlart ? '<em>' + (d.zahlart_hinweis ? 'zuletzt' : 'Standard') + '</em>' : '') + '</button>';
       }).join('');
       var s = summe();
+      F.beschAuto = standardText();
       var body =
         '<div class="kt-sec"><label class="kt-lab" for="ktName">Kunde</label>' +
         '<div class="kt-two"><div class="ad-field" style="margin:0 0 10px"><input type="text" id="ktName" placeholder="Name" autocomplete="off" value="' + esc(F.name) + '"></div>' +
@@ -190,6 +204,7 @@
         (d.zahlart_hinweis ? '<div class="ad-meta" style="margin-top:8px">' + esc(d.zahlart_hinweis) + '</div>' : '') +
         (mandatFehlt ? '<div class="kt-warn">F&uuml;r diesen Kunden ist kein SEPA-Mandat gespeichert, deshalb kann ich nicht einfach abbuchen. Beim Klick schicke ich ihm stattdessen die Rechnung mit Zahlungslink (dort w&auml;hlt er Lastschrift oder &Uuml;berweisung). Tipp: Im Kundenprofil kannst du ein Mandat anfordern (Knopf &bdquo;Mandat anfordern&ldquo;). Neue Online-K&auml;ufe mit Lastschrift speichern es k&uuml;nftig automatisch.</div>' : '') + '</div>' +
         (F.zahlart !== 'bar' && F.zahlart !== 'qr' && F.zahlart !== 'offen' ? '<div class="kt-sec" id="ktFaellig"' + (F.zahlart === 'lastschrift' && !mandatFehlt ? ' hidden' : '') + '><div class="ad-field" style="margin:0"><label for="ktFael">Zahlung f&auml;llig am</label><input type="date" id="ktFael" min="' + plusDays(0) + '" value="' + esc(F.faellig) + '"></div></div>' : '') +
+        (!off ? '<div class="kt-sec"><div class="ad-field" style="margin:0"><label for="ktBesch">Text auf der Rechnung</label><input type="text" id="ktBesch" autocomplete="off" value="' + esc(F.besch || F.beschAuto) + '"><div class="ad-meta" id="ktBeschHint" style="margin:6px 0 0">' + beschHinweis() + '</div></div></div>' : '') +
         (off ? '<div class="kt-sec"><div class="kt-two">' +
           '<div class="ad-field"><label for="ktPreis">Preis pro Einheit (&euro;) <span class="ad-meta" style="margin:0">optional</span></label><input type="number" id="ktPreis" min="0" step="0.01" placeholder="' + ((k.unitCents || 0) / 100) + '" value="' + esc(F.preis) + '"></div>' +
           '<div class="ad-field"><label for="ktBis">Gültig bis</label><input type="date" id="ktBis" value="' + esc(F.gueltig) + '"></div></div>' +
@@ -198,7 +213,6 @@
         '<div class="kt-two"><div class="ad-field"><label for="ktPreis">Preis pro Einheit (&euro;)</label><input type="number" id="ktPreis" min="0" step="0.01" placeholder="' + ((k.unitCents || 0) / 100) + '" value="' + esc(F.preis) + '"></div>' +
         '<div class="ad-field"><label for="ktBis">Gültig bis</label><input type="date" id="ktBis" value="' + esc(F.gueltig) + '"></div></div>' +
         '<div class="ad-field"><label for="ktZhd">z. Hd. (Name auf der Rechnung)</label><input type="text" id="ktZhd" value="' + esc(F.zhd) + '"></div>' +
-        '<div class="ad-field"><label for="ktBesch">Rechnungstext (leer = Vorlage)</label><input type="text" id="ktBesch" placeholder="' + esc(d.vorlage ? d.vorlage.beschreibung : '') + '" value="' + esc(F.besch) + '"></div>' +
         '<div class="ad-field"><label for="ktHinw">Zusatzhinweis in der Mail (optional)</label><input type="text" id="ktHinw" value="' + esc(F.hinweis) + '"></div>' +
         '<label class="ak-check"><input type="checkbox" id="ktZust"' + (F.zustimmung ? ' checked' : '') + '> Der Kunde hat ausdr&uuml;cklich zugestimmt, dass das Training schon vor Ablauf der 14 Tage beginnt (z.&nbsp;B. per WhatsApp)</label>' +
         '</div></details>' +
@@ -219,7 +233,8 @@
       if (q('ktPreis') !== null) F.preis = q('ktPreis');
       if (q('ktBis') !== null) F.gueltig = q('ktBis');
       if (q('ktZhd') !== null) F.zhd = q('ktZhd');
-      if (q('ktBesch') !== null) F.besch = q('ktBesch');
+      var bv = q('ktBesch');
+      if (bv !== null) F.besch = (bv.trim() === '' || bv.trim() === F.beschAuto) ? '' : bv;
       if (q('ktNotiz') !== null) F.notiz = q('ktNotiz');
       if (q('ktHinw') !== null) F.hinweis = q('ktHinw');
       var m = o.querySelector('#ktMailOn'); if (m) F.mail = m.checked;
@@ -242,8 +257,19 @@
       Array.prototype.forEach.call(o.querySelectorAll('[data-card]'), function (b) { b.onclick = function () { lesen(); F.card = b.getAttribute('data-card'); zeigen(); }; });
       Array.prototype.forEach.call(o.querySelectorAll('[data-zahl]'), function (b) { b.onclick = function () { lesen(); F.zahlart = b.getAttribute('data-zahl'); zeigen(); }; });
       ['ktName', 'ktMail', 'ktPreis', 'ktBis', 'ktFael', 'ktZhd', 'ktBesch', 'ktHinw', 'ktNotiz'].forEach(function (id) {
-        var e = o.querySelector('#' + id); if (e) e.oninput = function () { lesen(); schritteAktualisieren(); var go = o.querySelector('#ktGo'); if (go) go.disabled = !F.email || !F.name; };
+        var e = o.querySelector('#' + id); if (e) e.oninput = function () {
+          lesen();
+          if (id === 'ktBesch') beschAnzeige();
+          else { var be = o.querySelector('#ktBesch'); if (be && !F.besch) { F.beschAuto = standardText(); be.value = F.beschAuto; } }   /* Standardtext folgt Preis und Name */
+          schritteAktualisieren(); var go = o.querySelector('#ktGo'); if (go) go.disabled = !F.email || !F.name;
+        };
       });
+      function beschVerdrahten() {
+        var r = o.querySelector('#ktBeschReset');
+        if (r) r.onclick = function () { F.besch = ''; F.beschAuto = standardText(); var e = o.querySelector('#ktBesch'); if (e) e.value = F.beschAuto; beschAnzeige(); };
+      }
+      function beschAnzeige() { var h = o.querySelector('#ktBeschHint'); if (h) { h.innerHTML = beschHinweis(); beschVerdrahten(); } }
+      beschVerdrahten();
       Array.prototype.forEach.call(o.querySelectorAll('#ktMailOn,#ktZust,#ktProbe'), function (e) { e.onchange = function () { lesen(); zeigen(); }; });
       var mailEl = o.querySelector('#ktMail');
       mailEl.onchange = function () { lesen(); F.zahlart = ''; F.faellig = ''; optionen().then(zeigen).catch(fail); };
