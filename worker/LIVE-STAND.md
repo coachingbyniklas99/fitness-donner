@@ -1,3 +1,6 @@
+**Stand 15.12.2026, ca. 16:05 Uhr: „worker-code-53“, Version a74ca2d8, 100 % aktiv.** Rückfall: ca2d0b58 (52).
+= 52 plus: Rechnungszeile der Karte mit Menge und Einzelpreis (z. B. 8 × 99 €) statt einer Zeile über den Gesamtbetrag (`quantity` + `unit_amount`, nur wenn Menge × Einzelpreis = Betrag).
+
 **Stand 15.12.2026, ca. 16:00 Uhr: „worker-code-52“, Version ca2d0b58, 100 % aktiv.** Rückfall: fa1100d1 (51) oder b45803e2 (50).
 = 51 plus: Stripe-Rechnungsmail (`stripe_mail: true`) wird unabhängig von der Terminmail (`mail`) gesendet; Antwort enthält `stripe_mail`.
 
