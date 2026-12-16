@@ -93,11 +93,17 @@
 
     <form class="gs-form" id="loginForm" autocomplete="on">
       <h2>Anmelden</h2>
-      <p class="gs-sub">Mit deinem Kartencode und der E-Mail-Adresse, mit der du die Karte gekauft hast. Beides steht in deiner Best&auml;tigungsmail.</p>
-      <div class="gs-field"><label for="code">Kartencode</label><input id="code" name="code" type="text" placeholder="KK-XXXX-XXXX" autocapitalize="characters" autocomplete="off" required></div>
-      <div class="gs-field"><label for="email">E-Mail-Adresse</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      <p class="gs-sub" id="loginSub">Gib die E-Mail-Adresse an, mit der du deine Karte gekauft hast. Du bekommst einen Code per Mail.</p>
+      <div id="stepMail">
+        <div class="gs-field"><label for="email">E-Mail-Adresse</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      </div>
+      <div id="stepCode" hidden>
+        <div class="gs-field"><label for="otp">Code aus der Mail</label><input id="otp" name="otp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="6 Ziffern"></div>
+        <p class="small" style="color:var(--muted);margin:-4px 0 12px">Der Code gilt 10&nbsp;Minuten. Schau auch im Spam-Ordner nach.</p>
+      </div>
       <label class="mg-merk"><input type="checkbox" id="merken"> Auf diesem Ger&auml;t angemeldet bleiben</label>
-      <button type="submit" class="btn btn-blitz" id="loginBtn">Anmelden</button>
+      <button type="submit" class="btn btn-blitz" id="loginBtn">Code senden</button>
+      <p class="small" id="codeLinks" hidden style="margin-top:14px"><button type="button" class="mg-link" id="codeNeu">Neuen Code senden</button> &middot; <button type="button" class="mg-link" id="codeAndere">Andere E-Mail-Adresse</button></p>
       <p class="small" style="color:var(--muted);margin-top:16px">Noch keine Karte? Du findest die 5er- und 10er-Karte bei den <a href="preise.html" style="color:var(--blitz)">Kursen</a>.</p>
     </form>
 
@@ -176,21 +182,41 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   var gespeichert = ls(function (l) { return JSON.parse(l.getItem('fd_mitglied') || 'null'); });
   var webauthn = !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create);
   var SPERRE = webauthn && ls(function (l) { return l.getItem('fd_mitglied_lock'); });
-  if (Q.get('code')) el('code').value = Q.get('code');
-  else if (gespeichert && !SPERRE) el('code').value = gespeichert.code;
+  var schritt = 1;
   if (gespeichert && !SPERRE) { el('email').value = gespeichert.email; el('merken').checked = true; }
+  function schrittWahl(n) {
+    schritt = n;
+    el('stepMail').hidden = n !== 1; el('stepCode').hidden = n !== 2; el('codeLinks').hidden = n !== 2;
+    el('loginBtn').textContent = n === 1 ? 'Code senden' : 'Anmelden';
+    el('email').readOnly = n === 2;
+    el('loginSub').textContent = n === 1 ? 'Gib die E-Mail-Adresse an, mit der du deine Karte gekauft hast. Du bekommst einen Code per Mail.' : 'Wir haben dir einen Code an ' + S.email + ' geschickt, falls dort eine Karte hinterlegt ist.';
+    if (n === 2) { el('stepMail').hidden = false; el('otp').value = ''; el('otp').focus(); }
+  }
+  function codeSenden(neu) {
+    clear();
+    var btn = el('loginBtn'); btn.disabled = true; btn.textContent = 'Moment …';
+    S.email = el('email').value.trim();
+    api('/karte-code-senden', { p: P, email: S.email }).then(function (r) {
+      btn.disabled = false;
+      if (r.s !== 200) { schrittWahl(1); fail(r.d.error || 'Das hat nicht geklappt.'); return; }
+      schrittWahl(2);
+      if (neu) note('Ein neuer Code ist unterwegs.');
+    }).catch(function () { btn.disabled = false; schrittWahl(schritt); fail('Keine Verbindung.'); });
+  }
   el('loginForm').onsubmit = function (e) {
     e.preventDefault(); clear();
+    if (schritt === 1) { codeSenden(false); return; }
     var btn = el('loginBtn'); btn.disabled = true; btn.textContent = 'Moment …';
-    S.code = el('code').value.trim(); S.email = el('email').value.trim();
-    api('/karte', { p: P, code: S.code, email: S.email }).then(function (r) {
+    api('/karte-code-pruefen', { p: P, email: S.email, code: el('otp').value.trim() }).then(function (r) {
       btn.disabled = false; btn.textContent = 'Anmelden';
       if (r.s !== 200) { fail(r.d.error || 'Das hat nicht geklappt.'); return; }
-      ls(function (l) { if (el('merken').checked) l.setItem('fd_mitglied', JSON.stringify({ code: S.code, email: S.email })); else l.removeItem('fd_mitglied'); });
-      S.code = r.d.code;
+      ls(function (l) { if (el('merken').checked) l.setItem('fd_mitglied', JSON.stringify({ code: r.d.code, email: S.email })); else l.removeItem('fd_mitglied'); });
+      S.code = r.d.code; S.neu = true;
       start(r.d);
     }).catch(function () { btn.disabled = false; btn.textContent = 'Anmelden'; fail('Keine Verbindung.'); });
   };
+  el('codeNeu').onclick = function () { codeSenden(true); };
+  el('codeAndere').onclick = function () { clear(); schrittWahl(1); el('email').focus(); };
   el('logout').onclick = function () {
     ls(function (l) { l.removeItem('fd_mitglied'); l.removeItem('fd_mitglied_lock'); });
     location.href = 'mitglied.html?p=' + encodeURIComponent(P);
@@ -200,7 +226,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     el('loginForm').hidden = true;
     el('portal').hidden = false;
     zeigeKarte(card);
-    if (!S.gestartet) { S.gestartet = true; zeigeDaten(card); renderInstall(); renderPush(); renderLock(); }
+    if (!S.gestartet) { S.gestartet = true; zeigeDaten(card); installNachOben(); renderInstall(); renderPush(); renderLock(); }
     if (S.daten) { plan(); return; }
     fetch(API_BASE + '/api/kurse?p=' + encodeURIComponent(P)).then(function (r) { return r.json(); }).then(function (d) {
       S.daten = d; plan();
@@ -305,16 +331,29 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   var STANDALONE = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var installEvt = null;
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; if (S.gestartet) renderInstall(); });
+  /* Direkt nach der Anmeldung zuerst die Anleitung zeigen, bis die App installiert oder „Später“ getippt wurde. */
+  function installNachOben() {
+    if (STANDALONE || !(IOS || ANDROID || installEvt)) return;
+    if (ls(function (l) { return l.getItem('fd_install_spaeter'); })) return;
+    var b = el('aInstall'), p = el('portal');
+    b.setAttribute('data-oben', '1');
+    p.insertBefore(b, p.firstChild);
+  }
   function renderInstall() {
     var b = el('aInstall');
     if (STANDALONE) { b.hidden = false; b.innerHTML = '<b>Als App geöffnet</b><span class="small" style="color:var(--muted)">Du nutzt den Mitgliederbereich schon als App auf deinem Startbildschirm.</span>'; return; }
-    var h = '<b>Als App auf den Startbildschirm</b><span class="small" style="color:var(--muted)">Dann ist dein Mitgliederbereich mit einem Tipp offen, ohne Code und Adresse.</span>';
+    var h = '<b>Als App auf den Startbildschirm</b><span class="small" style="color:var(--muted)">Dann ist dein Mitgliederbereich mit einem Tipp offen. Die Anmeldung l&auml;uft dort wie hier per E-Mail-Code.</span>';
     if (installEvt) h += '<button type="button" class="btn btn-blitz" id="aInstBtn">App installieren</button>';
     else if (CHROME_IOS) h += '<ol><li>Tippe auf das Teilen-Symbol neben der Adresszeile.</li><li>Wähle &bdquo;Zum Startbildschirm hinzuf&uuml;gen&ldquo;.</li><li>Tippe auf &bdquo;Hinzuf&uuml;gen&ldquo;. F&uuml;r Mitteilungen ist Safari zuverl&auml;ssiger.</li></ol>';
     else if (IOS) h += '<ol><li>Tippe unten auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).</li><li>Scrolle und w&auml;hle &bdquo;Zum Home-Bildschirm&ldquo;.</li><li>Tippe oben rechts auf &bdquo;Hinzuf&uuml;gen&ldquo; und &ouml;ffne den Mitgliederbereich danach vom Startbildschirm.</li></ol>';
     else if (ANDROID) h += '<ol><li>Tippe oben rechts in Chrome auf die drei Punkte.</li><li>W&auml;hle &bdquo;App installieren&ldquo; (manchmal hei&szlig;t es &bdquo;Zum Startbildschirm hinzuf&uuml;gen&ldquo;).</li><li>Best&auml;tige mit &bdquo;Installieren&ldquo;.</li></ol>';
     else h += '<span class="small" style="color:var(--muted);display:block;margin-top:6px">Am Handy: &Ouml;ffne diese Seite in Safari (iPhone) oder Chrome (Android) und f&uuml;ge sie zum Startbildschirm hinzu.</span>';
+    if (b.getAttribute('data-oben')) h += '<button type="button" class="mg-link" id="aSpaeter" style="margin-top:12px">Sp&auml;ter</button>';
     b.hidden = false; b.innerHTML = h;
+    if (el('aSpaeter')) el('aSpaeter').onclick = function () {
+      ls(function (l) { l.setItem('fd_install_spaeter', '1'); });
+      b.removeAttribute('data-oben'); document.querySelector('.mg-sec').insertBefore(b, document.querySelector('.mg-sec').children[1]); renderInstall();
+    };
     if (el('aInstBtn')) el('aInstBtn').onclick = function () { installEvt.prompt(); installEvt.userChoice.then(function () { installEvt = null; renderInstall(); }); };
   }
 
@@ -399,7 +438,6 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   function freigeben() {
     el('lockBox').hidden = true;
     if (S.card) { el('portal').hidden = false; return; }
-    if (gespeichert) { el('code').value = gespeichert.code; el('email').value = gespeichert.email; el('merken').checked = true; }
     autoLogin();
   }
   function versuchEntsperren() {
@@ -413,10 +451,17 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     if (document.hidden) { hiddenAt = Date.now(); return; }
     if (S.card && lockId() && Date.now() - hiddenAt > 60000) { sperrbild(); versuchEntsperren(); }
   });
-  function autoLogin() { el('loginForm').requestSubmit ? el('loginForm').requestSubmit() : el('loginForm').dispatchEvent(new Event('submit', { cancelable: true })); }
+  function autoLogin() {
+    var g = gespeichert; if (!g) return;
+    S.email = g.email;
+    api('/karte', { p: P, code: g.code, email: g.email }).then(function (r) {
+      if (r.s !== 200) { ls(function (l) { l.removeItem('fd_mitglied'); l.removeItem('fd_mitglied_lock'); }); el('loginForm').hidden = false; el('lockBox').hidden = true; return; }
+      S.code = r.d.code; start(r.d);
+    }).catch(function () { el('loginForm').hidden = false; el('lockBox').hidden = true; fail('Keine Verbindung.'); });
+  }
 
-  // Direkt anmelden, wenn Code und E-Mail gespeichert sind (mit Sperre erst nach Face ID)
-  if (gespeichert && (!Q.get('code') || Q.get('code') === gespeichert.code)) {
+  // Direkt anmelden, wenn die Anmeldung auf diesem Gerät gemerkt wurde (mit Sperre erst nach Face ID)
+  if (gespeichert) {
     if (SPERRE) { sperrbild(); versuchEntsperren(); }
     else autoLogin();
   }
