@@ -64,12 +64,21 @@ function mnShell(env, m) {
 </body></html>`;
 }
 
-/** Kleingedrucktes: Kursregeln und (wo noetig) Widerruf, unveraendert im Wortlaut, nur hell eingefaerbt. */
+/** Anhaenge mit den festen PDFs (liegen auf der Webseite unter /pdf): Kursregeln immer, Widerrufsbelehrung wo ein Widerrufsrecht besteht. */
+function mnPdfs(env, o, mitWiderruf) {
+  const cfg = config(env);
+  const liste = [{ path: `${cfg.siteOrigin}/pdf/Kursregeln-Fitness-Donner.pdf`, filename: 'Kursregeln Fitness Donner.pdf' }];
+  if (mitWiderruf && !o.widerruf_ausgeschlossen) liste.push({ path: `${cfg.siteOrigin}/pdf/Widerrufsbelehrung-Fitness-Donner.pdf`, filename: 'Widerrufsbelehrung Fitness Donner.pdf' });
+  return liste;
+}
+
+/** Kleingedrucktes: nur noch der Hinweis auf die PDF-Anhaenge; bei Kursen mit festen Terminen (kein Widerrufsrecht) bleibt der kurze Hinweis dazu in der Mail. */
 function mnKlein(env, p, o, mitWiderruf) {
-  const regeln = `<p style="margin:0 0 6px;font-size:12px;font-weight:700;color:#15171C">Kursregeln</p>` +
-    KURS_TEXTE.regeln.map((r) => `<p style="margin:0 0 6px;font-size:12px;line-height:1.55;color:#6B6F78">&ndash; ${esc(r)}</p>`).join('');
-  const widerruf = mitWiderruf ? mnHell(kursWiderrufHtml(env, p, o)).replace(/margin-top:(10|26)px/g, 'margin-top:8px') : '';
-  return regeln + widerruf;
+  const ps = 'margin:0;font-size:12px;line-height:1.55;color:#6B6F78';
+  const pdf = mitWiderruf && !o.widerruf_ausgeschlossen ? 'die Kursregeln und die Widerrufsbelehrung mit Muster-Widerrufsformular' : 'die Kursregeln';
+  const kopf = `<p style="${ps}"><b style="color:#15171C">Im Anhang (PDF):</b> ${pdf}. Bitte bewahre sie auf.</p>`;
+  const widerruf = mitWiderruf && o.widerruf_ausgeschlossen ? mnHell(kursWiderrufHtml(env, p, o)).replace(/margin-top:(10|26)px/g, 'margin-top:8px') : '';
+  return kopf + widerruf;
 }
 
 async function kursMailBestaetigung(env, p, kurs, o) {
@@ -112,7 +121,7 @@ async function kursMailBestaetigung(env, p, kurs, o) {
     to: o.kunde.email,
     subject: `Kurs bestätigt: ${kurs.titel} (${termine.length > 1 ? termine.length + ' Termine ab ' + fmtDate(termine[0].datum) : fmtDate(termine[0].datum)})`,
     html,
-    attachments: [kursIcs(env, p, kurs, termine, o.id)],
+    attachments: [kursIcs(env, p, kurs, termine, o.id)].concat(mnPdfs(env, o, o.art !== 'kartebuchung')),
   });
 }
 
@@ -120,23 +129,17 @@ async function kursMailKarte(env, p, o, card) {
   if (p.id !== 'niklas') return kursMailKarteAlt(env, p, o, card);
   const vor = esc(firstName(o.kunde.name));
   const kachel = (gross, klein) => `<td align="center" style="background-color:#F7F5EF;padding:12px 4px"><div style="font-size:19px;font-weight:800;color:#15171C;line-height:1.2">${gross}</div><div style="font-size:12px;color:#6B6F78">${klein}</div></td>`;
-  const box = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#15171C">
-      <tr><td align="center" style="padding:20px 10px">
-        <div style="font-size:11px;letter-spacing:3px;color:#9AA0AB">DEIN KARTENCODE</div>
-        <div style="font-size:30px;font-weight:800;letter-spacing:3px;color:#EFB92E;margin-top:6px">${esc(card.code)}</div>
-      </td></tr>
-    </table>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="6" border="0" style="margin-top:6px">
+  const box = `<table role="presentation" width="100%" cellpadding="0" cellspacing="6" border="0">
       <tr>${kachel(String(card.anzahl), 'Einheiten')}${kachel(fmtDate(card.bis), 'gültig bis')}${kachel(o.offen_cents > 0 ? fmtEur(o.offen_cents) : 'beglichen', 'bezahlt')}</tr>
     </table>
-    ${o.gutschein && o.gutschein.cents ? `<div style="font-size:13px;color:#6B6F78;margin-top:6px">Gutschein ${esc(o.gutschein.code)} &middot; ${fmtEur(o.gutschein.cents)} angerechnet</div>` : ''}`;
+    <div style="font-size:13px;line-height:1.5;color:#6B6F78;margin-top:6px">Karte ${esc(card.code)}${o.gutschein && o.gutschein.cents ? ` &middot; Gutschein ${esc(o.gutschein.code)} &middot; ${fmtEur(o.gutschein.cents)} angerechnet` : ''}</div>`;
   const html = mnShell(env, {
     kicker: 'KURSKARTE',
     titel: `Deine ${esc(o.label)} ist da, ${vor}.`,
-    intro: 'Du buchst Kurse frei nach Wahl, ohne feste Termine.',
+    intro: 'Du buchst Kurse frei nach Wahl, ohne feste Termine. Das geht im Mitgliederbereich: Melde dich dort mit dieser E-Mail-Adresse an. Den Code dafür schicken wir dir jedes Mal per Mail.',
     box,
-    button: { text: 'Jetzt Kurs buchen', href: kursPortalLink(p, card) },
-    zusatz: 'Im Mitgliederbereich meldest du dich mit deinem Code und dieser E-Mail-Adresse an. Bewahre die Mail auf.',
+    button: { text: 'Zum Mitgliederbereich', href: kursPortalLink(p, card) },
+    zusatz: 'Bewahre diese Mail auf. Die Kartennummer brauchst du, wenn du uns wegen deiner Karte schreibst.',
     hinweise: `<b>Absagen:</b> bis ${KARTE_ABSAGE_H} Stunden vor Kursbeginn. Dann wird die Einheit wieder auf deine Karte gutgeschrieben.<br><b>Als App aufs Handy:</b> Nach dem Anmelden zeigt dir der Mitgliederbereich, wie du ihn auf den Startbildschirm legst.`,
     klein: mnKlein(env, p, o, true),
     vorschau: `${o.label} · Code ${card.code}`,
@@ -145,5 +148,6 @@ async function kursMailKarte(env, p, o, card) {
     to: o.kunde.email,
     subject: `Deine ${o.label} – Code ${card.code}`,
     html,
+    attachments: mnPdfs(env, o, true),
   });
 }
