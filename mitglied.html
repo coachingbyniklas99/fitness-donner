@@ -358,13 +358,13 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
         NACH]);
     }
     if (IOS) {
-      var menue = BR === 'Chrome' ? 'Tippe oben in der Adresszeile auf <b>Teilen</b> ' + ICON_TEILEN + ' (Quadrat mit Pfeil nach oben). Alternativ: Tippe auf die drei Punkte <b>&bull;&bull;&bull;</b> und dann auf <b>&bdquo;Teilen&ldquo;</b>.'
-        : 'Tippe auf <b>Teilen</b> ' + ICON_TEILEN + ' (Quadrat mit Pfeil nach oben) oder &uuml;ber die drei Punkte <b>&bull;&bull;&bull;</b> auf <b>&bdquo;Teilen&ldquo;</b>.';
-      return schritte([
-        menue,
-        'Wische im Men&uuml;, das aufgeht, nach oben und tippe auf <b>&bdquo;Zum Home-Bildschirm&ldquo;</b>. Findest du den Punkt nicht, tippe ganz unten auf <b>&bdquo;Aktionen bearbeiten&ldquo;</b> und schalte ihn ein.',
-        'Tippe auf <b>&bdquo;Hinzuf&uuml;gen&ldquo;</b>.',
-        NACH]) + '<span class="small" style="color:var(--muted);display:block;margin-top:10px">Am zuverl&auml;ssigsten klappt es in <b>Safari</b>. <button type="button" class="mg-link" id="aLinkKopie">Link kopieren</button>, in Safari einf&uuml;gen und dort den Schritten oben folgen.</span>';
+      var safari = [
+        '<button type="button" class="btn btn-blitz" id="aLinkKopie" style="margin:0">Link kopieren</button>',
+        '&Ouml;ffne die App <b>Safari</b> (blaues Kompass-Symbol) und tippe in die Adresszeile. Halte den Finger darauf und tippe auf <b>&bdquo;Einsetzen und los&ldquo;</b>.',
+        'Tippe unten in der Leiste auf <b>Teilen</b> ' + ICON_TEILEN + ' (Quadrat mit Pfeil nach oben). Siehst du es nicht, tippe erst auf die drei Punkte <b>&bull;&bull;&bull;</b>.',
+        'Wische im Men&uuml; nach oben und tippe auf <b>&bdquo;Zum Home-Bildschirm&ldquo;</b>, dann oben rechts auf <b>&bdquo;Hinzuf&uuml;gen&ldquo;</b>.',
+        NACH];
+      return '<span class="small" style="color:var(--muted);display:block;margin-top:10px">In ' + BR + ' auf dem iPhone fehlt der Punkt &bdquo;Zum Home-Bildschirm&ldquo; bei vielen Handys. Zuverl&auml;ssig geht es &uuml;ber <b>Safari</b>:</span>' + schritte(safari);
     }
     if (ANDROID && BR === 'Samsung Internet') {
       return schritte(['Tippe unten rechts auf das Men&uuml; <b>&equiv;</b> (drei Striche).', 'Tippe auf <b>&bdquo;Seite hinzuf&uuml;gen zu&ldquo;</b> und dann auf <b>&bdquo;Startbildschirm&ldquo;</b>.', 'Best&auml;tige mit <b>&bdquo;Hinzuf&uuml;gen&ldquo;</b>.', NACH]);
