@@ -57,10 +57,9 @@ async function mcMailSenden(env, p, email, name, code) {
   const html = mnShell(env, {
     kicker: 'ANMELDUNG',
     titel: vor ? `Dein Code, ${vor}.` : 'Dein Code.',
-    intro: 'Gib den Code im Mitgliederbereich ein. Er gilt 10 Minuten.',
+    intro: 'Gib diesen Code im Mitgliederbereich ein, in der App auf deinem Startbildschirm. Er gilt 10 Minuten.',
     box,
-    button: { text: 'Mitgliederbereich öffnen', href },
-    zusatz: 'Am besten öffnest du den Mitgliederbereich über das App-Symbol auf deinem Handy.',
+    zusatz: `Noch keine App auf dem Handy? <a href="${href}" style="color:#6B6F78">Mitgliederbereich im Browser öffnen</a> und zum Startbildschirm hinzufügen.`,
     hinweise: 'Das warst nicht du? Dann ignoriere diese Mail, es passiert nichts.',
     vorschau: `${code} ist dein Anmeldecode`,
   });

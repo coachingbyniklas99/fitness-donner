@@ -42,7 +42,7 @@ function mnShell(env, m) {
       </td></tr>
       <tr><td style="padding:14px 28px 4px">${m.box}</td></tr>
       <tr><td align="center" style="padding:22px 28px 4px">
-        <a href="${esc(m.button.href)}" style="display:block;background-color:#EFB92E;color:#15171C;text-decoration:none;font-weight:800;font-size:16px;letter-spacing:.5px;padding:16px 20px;text-transform:uppercase">${esc(m.button.text)}</a>
+        ${m.button ? `<a href="${esc(m.button.href)}" style="display:block;background-color:#EFB92E;color:#15171C;text-decoration:none;font-weight:800;font-size:16px;letter-spacing:.5px;padding:16px 20px;text-transform:uppercase">${esc(m.button.text)}</a>` : ''}
         ${m.zusatz ? `<div style="font-size:13px;line-height:1.5;color:#6B6F78;margin-top:10px">${m.zusatz}</div>` : ''}
       </td></tr>
       <tr><td style="padding:18px 28px 4px">

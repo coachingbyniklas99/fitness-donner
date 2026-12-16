@@ -33,3 +33,5 @@ Stand 19.11.2026, Hash (sha256, erste 16 Zeichen des worker.js): **4e27e2b0d5110
 - Darauf gesetzt: der Prämien-Block (GET/POST /api/kurse/praemie, KURS_PRAEMIEN, K.praemie, zwei Router-Zeilen) aus `worker-code-36-praemie-auf-35.js`.
 
 Wichtig vor dem nächsten Einspielen: den Live-Code bei Cloudflare herunterladen und als Basis nehmen (oder die RECHNUNG-OFFEN-Fassung ins Repo legen), sonst gehen entweder die Rechnungs-Funktionen oder die Prämie verloren.
+
+- worker-code-56 (Version 78feaf6e, 16.12.2026): Anmeldecode-Mail ohne Knopf; mnShell: Knopf ist optional (m.button). Blöcke in patches/ entsprechend angepasst.
