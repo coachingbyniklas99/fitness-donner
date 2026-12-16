@@ -20,7 +20,7 @@
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="mitglied.css?v=3">
+<link rel="stylesheet" href="mitglied.css?v=4">
 <script src="consent.js?v=2" defer></script>
 </head>
 <body>
@@ -326,8 +326,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   /* ---------- App installieren ---------- */
   var UA = navigator.userAgent || '';
   var IOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var CHROME_IOS = IOS && /CriOS/.test(UA);
-  var ANDROID = /Android/.test(UA);
+    var ANDROID = /Android/.test(UA);
   var STANDALONE = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var installEvt = null;
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; if (S.gestartet) renderInstall(); });
@@ -339,15 +338,52 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     b.setAttribute('data-oben', '1');
     p.insertBefore(b, p.firstChild);
   }
+  /* Browser erkennen, damit nur die passende Schritt-für-Schritt-Anleitung erscheint */
+  var IPAD = /iPad/.test(UA) || (IOS && !/iPhone|iPod/.test(UA));
+  var BR = (function () {
+    if (IOS) { if (/CriOS/.test(UA)) return 'Chrome'; if (/FxiOS/.test(UA)) return 'Firefox'; if (/EdgiOS/.test(UA)) return 'Edge'; if (/OPiOS|OPT\//.test(UA)) return 'Opera'; return 'Safari'; }
+    if (ANDROID) { if (/SamsungBrowser/.test(UA)) return 'Samsung Internet'; if (/Firefox/.test(UA)) return 'Firefox'; if (/EdgA/.test(UA)) return 'Edge'; if (/OPR\//.test(UA)) return 'Opera'; if (/Chrome/.test(UA)) return 'Chrome'; return 'Browser'; }
+    return '';
+  })();
+  var GERAET = IPAD ? 'iPad' : IOS ? 'iPhone' : ANDROID ? 'Android' : '';
+  var ICON_TEILEN = '<svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  function schritte(l) { return '<ol>' + l.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>'; }
+  var NACH = 'Ab jetzt &ouml;ffnest du den Mitgliederbereich &uuml;ber das neue Symbol auf deinem Startbildschirm.';
+  function anleitung() {
+    if (IOS && BR === 'Safari') {
+      return schritte([
+        (IPAD ? 'Tippe oben rechts neben der Adresszeile auf <b>Teilen</b> ' + ICON_TEILEN + ' (Quadrat mit Pfeil nach oben).' : 'Tippe unten in der Leiste auf <b>Teilen</b> ' + ICON_TEILEN + ' (Quadrat mit Pfeil nach oben). Siehst du es nicht, tippe erst auf die drei Punkte <b>&bull;&bull;&bull;</b> unten rechts.'),
+        'Wische im Men&uuml;, das aufgeht, nach oben und tippe auf <b>&bdquo;Zum Home-Bildschirm&ldquo;</b>.',
+        'Tippe oben rechts auf <b>&bdquo;Hinzuf&uuml;gen&ldquo;</b>.',
+        NACH]);
+    }
+    if (IOS) {
+      var menue = BR === 'Chrome' ? 'Tippe oben in der Adresszeile auf <b>Teilen</b> ' + ICON_TEILEN + ' (Quadrat mit Pfeil nach oben). Alternativ: Tippe auf die drei Punkte <b>&bull;&bull;&bull;</b> und dann auf <b>&bdquo;Teilen&ldquo;</b>.'
+        : 'Tippe auf <b>Teilen</b> ' + ICON_TEILEN + ' (Quadrat mit Pfeil nach oben) oder &uuml;ber die drei Punkte <b>&bull;&bull;&bull;</b> auf <b>&bdquo;Teilen&ldquo;</b>.';
+      return schritte([
+        menue,
+        'Wische im Men&uuml;, das aufgeht, nach oben und tippe auf <b>&bdquo;Zum Home-Bildschirm&ldquo;</b>. Findest du den Punkt nicht, tippe ganz unten auf <b>&bdquo;Aktionen bearbeiten&ldquo;</b> und schalte ihn ein.',
+        'Tippe auf <b>&bdquo;Hinzuf&uuml;gen&ldquo;</b>.',
+        NACH]) + '<span class="small" style="color:var(--muted);display:block;margin-top:10px">Am zuverl&auml;ssigsten klappt es in <b>Safari</b>. <button type="button" class="mg-link" id="aLinkKopie">Link kopieren</button>, in Safari einf&uuml;gen und dort den Schritten oben folgen.</span>';
+    }
+    if (ANDROID && BR === 'Samsung Internet') {
+      return schritte(['Tippe unten rechts auf das Men&uuml; <b>&equiv;</b> (drei Striche).', 'Tippe auf <b>&bdquo;Seite hinzuf&uuml;gen zu&ldquo;</b> und dann auf <b>&bdquo;Startbildschirm&ldquo;</b>.', 'Best&auml;tige mit <b>&bdquo;Hinzuf&uuml;gen&ldquo;</b>.', NACH]);
+    }
+    if (ANDROID && BR === 'Firefox') {
+      return schritte(['Tippe oben oder unten rechts auf die drei Punkte <b>&#8942;</b>.', 'Tippe auf <b>&bdquo;Installieren&ldquo;</b>.', 'Best&auml;tige mit <b>&bdquo;Hinzuf&uuml;gen&ldquo;</b>.', NACH]);
+    }
+    if (ANDROID) {
+      return schritte(['Tippe oben rechts auf die drei Punkte <b>&#8942;</b>.', 'Tippe auf <b>&bdquo;App installieren&ldquo;</b>. Hei&szlig;t der Punkt bei dir anders, ist es <b>&bdquo;Zum Startbildschirm hinzuf&uuml;gen&ldquo;</b>.', 'Best&auml;tige mit <b>&bdquo;Installieren&ldquo;</b>.', NACH]);
+    }
+    return '<span class="small" style="color:var(--muted);display:block;margin-top:6px">Am Handy: &Ouml;ffne diese Seite in Safari (iPhone) oder Chrome (Android) und f&uuml;ge sie zum Startbildschirm hinzu.</span>';
+  }
   function renderInstall() {
     var b = el('aInstall');
-    if (STANDALONE) { b.hidden = false; b.innerHTML = '<b>Als App geöffnet</b><span class="small" style="color:var(--muted)">Du nutzt den Mitgliederbereich schon als App auf deinem Startbildschirm.</span>'; return; }
+    if (STANDALONE) { b.hidden = false; b.innerHTML = '<b>Als App ge&ouml;ffnet</b><span class="small" style="color:var(--muted)">Du nutzt den Mitgliederbereich schon als App auf deinem Startbildschirm.</span>'; return; }
     var h = '<b>Als App auf den Startbildschirm</b><span class="small" style="color:var(--muted)">Dann ist dein Mitgliederbereich mit einem Tipp offen. Die Anmeldung l&auml;uft dort wie hier per E-Mail-Code.</span>';
+    if (BR) h += '<span class="small" style="color:var(--muted);display:block;margin-top:8px">Erkannt: ' + BR + ' auf ' + (ANDROID ? '' : 'dem ') + GERAET + '</span>';
     if (installEvt) h += '<button type="button" class="btn btn-blitz" id="aInstBtn">App installieren</button>';
-    else if (CHROME_IOS) h += '<ol><li>Tippe auf das Teilen-Symbol neben der Adresszeile.</li><li>Wähle &bdquo;Zum Startbildschirm hinzuf&uuml;gen&ldquo;.</li><li>Tippe auf &bdquo;Hinzuf&uuml;gen&ldquo;. F&uuml;r Mitteilungen ist Safari zuverl&auml;ssiger.</li></ol>';
-    else if (IOS) h += '<ol><li>Tippe unten auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).</li><li>Scrolle und w&auml;hle &bdquo;Zum Home-Bildschirm&ldquo;.</li><li>Tippe oben rechts auf &bdquo;Hinzuf&uuml;gen&ldquo; und &ouml;ffne den Mitgliederbereich danach vom Startbildschirm.</li></ol>';
-    else if (ANDROID) h += '<ol><li>Tippe oben rechts in Chrome auf die drei Punkte.</li><li>W&auml;hle &bdquo;App installieren&ldquo; (manchmal hei&szlig;t es &bdquo;Zum Startbildschirm hinzuf&uuml;gen&ldquo;).</li><li>Best&auml;tige mit &bdquo;Installieren&ldquo;.</li></ol>';
-    else h += '<span class="small" style="color:var(--muted);display:block;margin-top:6px">Am Handy: &Ouml;ffne diese Seite in Safari (iPhone) oder Chrome (Android) und f&uuml;ge sie zum Startbildschirm hinzu.</span>';
+    else h += anleitung();
     if (b.getAttribute('data-oben')) h += '<button type="button" class="mg-link" id="aSpaeter" style="margin-top:12px">Sp&auml;ter</button>';
     b.hidden = false; b.innerHTML = h;
     if (el('aSpaeter')) el('aSpaeter').onclick = function () {
@@ -355,6 +391,12 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       b.removeAttribute('data-oben'); document.querySelector('.mg-sec').insertBefore(b, document.querySelector('.mg-sec').children[1]); renderInstall();
     };
     if (el('aInstBtn')) el('aInstBtn').onclick = function () { installEvt.prompt(); installEvt.userChoice.then(function () { installEvt = null; renderInstall(); }); };
+    if (el('aLinkKopie')) el('aLinkKopie').onclick = function () {
+      var u = location.origin + location.pathname, t = el('aLinkKopie');
+      var ok = function () { t.textContent = 'Link kopiert'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, function () { t.textContent = u; });
+      else t.textContent = u;
+    };
   }
 
   /* ---------- Mitteilungen ---------- */
