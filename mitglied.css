@@ -24,3 +24,8 @@
 .mg-form input[readonly]{opacity:.65}
 .mg-zwei{display:grid;grid-template-columns:110px 1fr;gap:12px}
 .mg-note{color:var(--muted);margin-top:14px}
+/* Installationsanleitung: gleiche Darstellung, auch wenn sie nach oben verschoben wurde */
+#aInstall b{display:block;margin-bottom:6px;font-size:16px}
+#aInstall ol{margin:10px 0 0 18px;padding:0;color:#c9cbd0;font-size:14px;line-height:1.6}
+#aInstall li{padding:3px 0}
+#aInstall .btn{margin-top:10px}
