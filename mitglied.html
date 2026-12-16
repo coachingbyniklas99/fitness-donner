@@ -20,7 +20,7 @@
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="mitglied.css?v=5">
+<link rel="stylesheet" href="mitglied.css?v=6">
 <script src="consent.js?v=2" defer></script>
 </head>
 <body>
@@ -363,43 +363,40 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   var ICON_TEILEN = '<svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
   function schritte(l) { return '<ol>' + l.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>'; }
   var NACH = 'Ab jetzt &ouml;ffnest du den Mitgliederbereich &uuml;ber das neue Symbol auf deinem Startbildschirm.';
-  function anleitung() {
-    if (IOS && BR === 'Safari') {
-      return schritte([
-        (IPAD ? 'Tippe oben rechts neben der Adresszeile auf <b>Teilen</b> ' + ICON_TEILEN + ' (Quadrat mit Pfeil nach oben).' : 'Tippe unten in der Leiste auf <b>Teilen</b> ' + ICON_TEILEN + ' (Quadrat mit Pfeil nach oben). Siehst du es nicht, tippe erst auf die drei Punkte <b>&bull;&bull;&bull;</b> unten rechts.'),
-        'Wische im Men&uuml;, das aufgeht, nach oben und tippe auf <b>&bdquo;Zum Home-Bildschirm&ldquo;</b>.',
-        'Tippe oben rechts auf <b>&bdquo;Hinzuf&uuml;gen&ldquo;</b>.',
-        NACH]);
-    }
-    if (IOS) {
-      var safari = [
-        '<button type="button" class="btn btn-blitz" id="aLinkKopie" style="margin:0">Link kopieren</button>',
-        '&Ouml;ffne die App <b>Safari</b> (blaues Kompass-Symbol) und tippe in die Adresszeile. Halte den Finger darauf und tippe auf <b>&bdquo;Einsetzen und los&ldquo;</b>.',
-        'Tippe unten in der Leiste auf <b>Teilen</b> ' + ICON_TEILEN + ' (Quadrat mit Pfeil nach oben). Siehst du es nicht, tippe erst auf die drei Punkte <b>&bull;&bull;&bull;</b>.',
-        'Wische im Men&uuml; nach oben und tippe auf <b>&bdquo;Zum Home-Bildschirm&ldquo;</b>, dann oben rechts auf <b>&bdquo;Hinzuf&uuml;gen&ldquo;</b>.',
-        NACH];
-      return '<span class="small" style="color:var(--muted);display:block;margin-top:10px">In ' + BR + ' auf dem iPhone fehlt der Punkt &bdquo;Zum Home-Bildschirm&ldquo; bei vielen Handys. Zuverl&auml;ssig geht es &uuml;ber <b>Safari</b>:</span>' + schritte(safari);
-    }
-    if (ANDROID && BR === 'Samsung Internet') {
-      return schritte(['Tippe unten rechts auf das Men&uuml; <b>&equiv;</b> (drei Striche).', 'Tippe auf <b>&bdquo;Seite hinzuf&uuml;gen zu&ldquo;</b> und dann auf <b>&bdquo;Startbildschirm&ldquo;</b>.', 'Best&auml;tige mit <b>&bdquo;Hinzuf&uuml;gen&ldquo;</b>.', NACH]);
-    }
-    if (ANDROID && BR === 'Firefox') {
-      return schritte(['Tippe oben oder unten rechts auf die drei Punkte <b>&#8942;</b>.', 'Tippe auf <b>&bdquo;Installieren&ldquo;</b>.', 'Best&auml;tige mit <b>&bdquo;Hinzuf&uuml;gen&ldquo;</b>.', NACH]);
-    }
-    if (ANDROID) {
-      return schritte(['Tippe oben rechts auf die drei Punkte <b>&#8942;</b>.', 'Tippe auf <b>&bdquo;App installieren&ldquo;</b>. Hei&szlig;t der Punkt bei dir anders, ist es <b>&bdquo;Zum Startbildschirm hinzuf&uuml;gen&ldquo;</b>.', 'Best&auml;tige mit <b>&bdquo;Installieren&ldquo;</b>.', NACH]);
-    }
-    return '<span class="small" style="color:var(--muted);display:block;margin-top:6px">Am Handy: &Ouml;ffne diese Seite in Safari (iPhone) oder Chrome (Android) und f&uuml;ge sie zum Startbildschirm hinzu.</span>';
+  var TAB = null;
+  function standardTab() { if (IOS) return BR === 'Safari' ? 'safari' : 'chrome'; if (ANDROID) return 'android'; return 'safari'; }
+  function kopierKnopf() { return '<button type="button" class="btn btn-blitz" id="aLinkKopie" style="margin:0">Link kopieren</button>'; }
+  function tabSafari() {
+    return '<span class="small" style="color:var(--muted);display:block;margin-top:12px">Kurzes Video, 22 Sekunden. Du siehst, wo du tippen musst.</span>'
+      + '<video id="aVideo" controls playsinline preload="metadata" poster="video/startbildschirm-iphone.jpg" style="display:block;width:100%;max-width:300px;margin:10px auto 0;border-radius:14px;background:#000"><source src="video/startbildschirm-iphone.mp4" type="video/mp4"></video>'
+      + '<span class="small" style="color:var(--muted);display:block;margin-top:12px">Sieht es bei dir anders aus, zum Beispiel auf einem &auml;lteren iPhone? Tippe unten in der Leiste auf <b>Teilen</b> ' + ICON_TEILEN + ' und dann auf <b>&bdquo;Zum Home-Bildschirm&ldquo;</b>.</span>';
+  }
+  function tabChrome() {
+    return '<span class="small" style="color:var(--muted);display:block;margin-top:12px">Mit Chrome (oder anderen Browsern) geht das auf dem iPhone nicht zuverl&auml;ssig. Sicher klappt es mit <b>Safari</b>:</span>'
+      + schritte([kopierKnopf(), '&Ouml;ffne die App <b>Safari</b> (blaues Kompass-Symbol). Tippe in die Adresszeile, halte den Finger darauf und tippe auf <b>&bdquo;Einsetzen und los&ldquo;</b>.', 'Dort erscheint diese Seite mit einer <b>Videoanleitung</b>. Folge ihr, dann liegt die App auf deinem Startbildschirm.']);
+  }
+  function tabAndroid() {
+    if (installEvt) return '<button type="button" class="btn btn-blitz" id="aInstBtn" style="margin-top:12px">App installieren</button>';
+    if (ANDROID && BR === 'Samsung Internet') return schritte(['Tippe unten rechts auf das Men&uuml; <b>&equiv;</b> (drei Striche).', 'Tippe auf <b>&bdquo;Seite hinzuf&uuml;gen zu&ldquo;</b> und dann auf <b>&bdquo;Startbildschirm&ldquo;</b>.', 'Best&auml;tige mit <b>&bdquo;Hinzuf&uuml;gen&ldquo;</b>.', NACH]);
+    if (ANDROID && BR === 'Firefox') return schritte(['Tippe oben oder unten rechts auf die drei Punkte <b>&#8942;</b>.', 'Tippe auf <b>&bdquo;Installieren&ldquo;</b>.', 'Best&auml;tige mit <b>&bdquo;Hinzuf&uuml;gen&ldquo;</b>.', NACH]);
+    return schritte(['Tippe oben rechts auf die drei Punkte <b>&#8942;</b>.', 'Tippe auf <b>&bdquo;App installieren&ldquo;</b>. Hei&szlig;t der Punkt bei dir anders, ist es <b>&bdquo;Zum Startbildschirm hinzuf&uuml;gen&ldquo;</b>.', 'Best&auml;tige mit <b>&bdquo;Installieren&ldquo;</b> bzw. <b>&bdquo;Hinzuf&uuml;gen&ldquo;</b>.', NACH]);
   }
   function renderInstall() {
     var b = el('aInstall');
     if (STANDALONE) { b.hidden = false; b.innerHTML = '<b>Als App ge&ouml;ffnet</b><span class="small" style="color:var(--muted)">Du nutzt den Mitgliederbereich schon als App auf deinem Startbildschirm.</span>'; return; }
     var h = '<b>Als App auf den Startbildschirm</b><span class="small" style="color:var(--muted)">Dann ist dein Mitgliederbereich mit einem Tipp offen. Die Anmeldung l&auml;uft dort wie hier per E-Mail-Code.</span>';
-    if (BR) h += '<span class="small" style="color:var(--muted);display:block;margin-top:8px">Erkannt: ' + BR + ' auf ' + (ANDROID ? '' : 'dem ') + GERAET + '</span>';
-    if (installEvt) h += '<button type="button" class="btn btn-blitz" id="aInstBtn">App installieren</button>';
-    else h += anleitung();
+    if (IOS || ANDROID) {
+      if (!TAB) TAB = standardTab();
+      var tabs = [['safari', 'iPhone &middot; Safari'], ['chrome', 'iPhone &middot; Chrome'], ['android', 'Android']];
+      h += '<span class="small" style="color:var(--muted);display:block;margin-top:12px">Welchen Browser nutzt du?</span><div class="mg-tabs" role="tablist">'
+        + tabs.map(function (t) { return '<button type="button" role="tab" class="mg-tab' + (TAB === t[0] ? ' on' : '') + '" data-t="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+      h += TAB === 'safari' ? tabSafari() : TAB === 'chrome' ? tabChrome() : tabAndroid();
+    } else {
+      h += '<span class="small" style="color:var(--muted);display:block;margin-top:6px">Am Handy: &Ouml;ffne diese Seite in Safari (iPhone) oder Chrome (Android) und f&uuml;ge sie zum Startbildschirm hinzu.</span>';
+    }
     if (b.getAttribute('data-oben')) h += '<button type="button" class="mg-link" id="aSpaeter" style="margin-top:12px">Sp&auml;ter</button>';
     b.hidden = false; b.innerHTML = h;
+    Array.prototype.forEach.call(b.querySelectorAll('.mg-tab'), function (t) { t.onclick = function () { TAB = t.getAttribute('data-t'); renderInstall(); }; });
     if (el('aSpaeter')) el('aSpaeter').onclick = function () {
       ls(function (l) { l.setItem('fd_install_spaeter', '1'); });
       b.removeAttribute('data-oben'); document.querySelector('.mg-sec').insertBefore(b, document.querySelector('.mg-sec').children[1]); renderInstall();

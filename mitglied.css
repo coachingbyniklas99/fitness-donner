@@ -69,3 +69,8 @@ a,button,summary,label{touch-action:manipulation}
   .btn{min-height:50px}
   .ku-act .btn{flex:1 1 100%}
 }
+
+/* Browser-Auswahl der Installationsanleitung */
+.mg-tabs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.mg-tab{min-height:44px;padding:0 14px;border:1px solid var(--line);background:none;color:var(--bone);font:inherit;font-size:14px;cursor:pointer;border-radius:0}
+.mg-tab.on{background:var(--blitz);border-color:var(--blitz);color:#15171C;font-weight:700}
