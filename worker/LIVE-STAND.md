@@ -36,3 +36,9 @@ Wichtig vor dem nächsten Einspielen: den Live-Code bei Cloudflare herunterladen
 
 - worker-code-56 (Version 78feaf6e, 16.12.2026): Anmeldecode-Mail ohne Knopf; mnShell: Knopf ist optional (m.button). Blöcke in patches/ entsprechend angepasst.
 - worker-code-57 (Version 7138d1c5-e51d-49d5-9696-3beb2320ba50, 16.12.2026): Kurs-Mails (Bestätigung, Kurskarte, Anbieterin Niklas) hängen Kursregeln und Widerrufsbelehrung als PDF an (`pdf/Kursregeln-Fitness-Donner.pdf`, `pdf/Widerrufsbelehrung-Fitness-Donner.pdf`, Anhang per `path` von der Webseite; die PDFs müssen online bleiben, sonst scheitert der Mailversand). Kurskarte ohne schwarzen Code-Kasten, Knopf „Zum Mitgliederbereich“. Kleingedrucktes in der Mail nur noch als Hinweis; bei Kursen ohne Widerrufsrecht bleibt der kurze Hinweis dazu in der Mail, kein Widerruf-PDF.
+
+## worker-code-58 (16.12.2026)
+Kartenmail: Satz „Den Code dafür schicken wir dir jedes Mal per Mail.“ entfernt. Version 22119aeb-1331-43df-bf8b-7006ca1bb521.
+
+## worker-code-59 (16.12.2026)
+Gebühr für kurzfristige Absage (Kurskarten): bis 24 h vor Beginn kostenlos (Einheit zurück). Danach im Mitgliederbereich Absage gegen 5 € (Stripe Checkout, metadata kind=absagegebuehr, Route /api/kurse/karte-absage-gebuehr, Webhook-Zweig GEBUEHR-HOOK, Einheit wird gutgeschrieben, Mail an Kunden). Ohne Gebühr: /karte-absagen mit verfallen:true, Einheit verfällt. Ohne verfallen liefert /karte-absagen bei <24 h {kurzfristig:true}. Zu knapp (<35 min) keine Zahlung. Doppelzahlung/Platz nicht mehr gebucht: Mail an Anbieterin zur Erstattung. Mailtexte und KURS_TEXTE.regeln angepasst. Version 601aedd5-fa52-48c8-83d3-152d6814cbe2.

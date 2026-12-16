@@ -78,3 +78,9 @@ a,button,summary,label{touch-action:manipulation}
 .mg-hilfe{display:flex;gap:10px;align-items:center;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px;line-height:1.4;color:var(--muted)}
 .mg-hilfe svg{flex:none}
 .mg-hilfe a{color:var(--bone);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+/* Absage unter 24 Stunden: Auswahl mit Gebühr */
+.ku-geb{flex-basis:100%;margin-top:10px;padding:14px 14px 12px;background:rgba(239,185,46,.08);border-left:3px solid var(--blitz)}
+.ku-geb p{margin:0 0 10px;font-size:15px;line-height:1.5}
+.ku-geb .ku-act{margin-top:0;align-items:center}
+.ku-geb .btn{min-height:44px;width:100%;text-align:center}
+.ku-geb .mg-link{min-height:44px}

@@ -104,7 +104,7 @@ async function kursMailBestaetigung(env, p, kurs, o) {
       </td></tr>
     </table>`;
   const absage = o.art === 'kartebuchung'
-    ? `<b>Absagen:</b> bis ${KARTE_ABSAGE_H} Stunden vor Beginn über &bdquo;Termin verwalten&ldquo;. Die Einheit wird deiner Karte gutgeschrieben, danach verfällt sie.`
+    ? `<b>Absagen:</b> bis ${KARTE_ABSAGE_H} Stunden vor Beginn kostenlos über &bdquo;Termin verwalten&ldquo;, die Einheit wird deiner Karte gutgeschrieben.<br><b>Kurzfristiger:</b> im Mitgliederbereich gegen ${fmtEur(KARTE_GEBUEHR_CENTS)} Gebühr, die Einheit wird trotzdem gutgeschrieben.`
     : `<b>Kannst du nicht?</b> Gib deinen Platz über &bdquo;Termin verwalten&ldquo; frei. Eine Erstattung gibt es dafür nicht, aber jemand von der Warteliste freut sich.`;
   const html = mnShell(env, {
     kicker: 'KURS GEBUCHT',
@@ -136,11 +136,11 @@ async function kursMailKarte(env, p, o, card) {
   const html = mnShell(env, {
     kicker: 'KURSKARTE',
     titel: `Deine ${esc(o.label)} ist da, ${vor}.`,
-    intro: 'Du buchst Kurse frei nach Wahl, ohne feste Termine. Das geht im Mitgliederbereich: Melde dich dort mit dieser E-Mail-Adresse an. Den Code dafür schicken wir dir jedes Mal per Mail.',
+    intro: 'Du buchst Kurse frei nach Wahl, ohne feste Termine. Das geht im Mitgliederbereich: Melde dich dort mit deiner E-Mail-Adresse an.',
     box,
     button: { text: 'Zum Mitgliederbereich', href: kursPortalLink(p, card) },
     zusatz: 'Bewahre diese Mail auf. Die Kartennummer brauchst du, wenn du uns wegen deiner Karte schreibst.',
-    hinweise: `<b>Absagen:</b> bis ${KARTE_ABSAGE_H} Stunden vor Kursbeginn. Dann wird die Einheit wieder auf deine Karte gutgeschrieben.<br><b>Als App aufs Handy:</b> Nach dem Anmelden zeigt dir der Mitgliederbereich, wie du ihn auf den Startbildschirm legst.`,
+    hinweise: `<b>Absagen:</b> bis ${KARTE_ABSAGE_H} Stunden vor Kursbeginn kostenlos, die Einheit wird deiner Karte gutgeschrieben.<br><b>Kurzfristiger:</b> im Mitgliederbereich gegen ${fmtEur(KARTE_GEBUEHR_CENTS)} Gebühr, die Einheit wird trotzdem gutgeschrieben.<br><b>Als App aufs Handy:</b> Nach dem Anmelden zeigt dir der Mitgliederbereich, wie du ihn auf den Startbildschirm legst.`,
     klein: mnKlein(env, p, o, true),
     vorschau: `${o.label} · Code ${card.code}`,
   });

@@ -20,7 +20,7 @@
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="mitglied.css?v=7">
+<link rel="stylesheet" href="mitglied.css?v=8">
 <script src="consent.js?v=2" defer></script>
 </head>
 <body>
@@ -238,7 +238,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     el('portal').hidden = false; innen(true);
     ansicht((location.hash || '').slice(1));
     zeigeKarte(card);
-    if (!S.gestartet) { S.gestartet = true; zeigeDaten(card); installNachOben(); renderInstall(); renderPush(); renderLock(); }
+    if (!S.gestartet) { S.gestartet = true; zeigeDaten(card); installNachOben(); renderInstall(); renderPush(); renderLock(); gebuehrRueckkehr(); }
     if (S.daten) { plan(); return; }
     fetch(API_BASE + '/api/kurse?p=' + encodeURIComponent(P)).then(function (r) { return r.json(); }).then(function (d) {
       S.daten = d; plan();
@@ -247,9 +247,23 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     }).catch(function () { el('mPlan').innerHTML = '<div class="kp-leer">Der Kursplan l&auml;sst sich gerade nicht laden.</div>'; });
   }
 
+  /* ---------- R&uuml;ckkehr von der Zahlung der Absagegeb&uuml;hr ---------- */
+  function gebuehrRueckkehr() {
+    var g = Q.get('gebuehr'); if (!g) return;
+    try { history.replaceState(null, '', location.pathname + '?p=' + encodeURIComponent(P) + '#buchungen'); } catch (x) {}
+    ansicht('buchungen');
+    if (g === 'abbruch') { note('<b>Zahlung abgebrochen.</b> Dein Platz ist weiterhin gebucht.'); return; }
+    note('<b>Zahlung erhalten.</b> Dein Platz wird freigegeben und die Einheit deiner Karte gutgeschrieben. Eine Best&auml;tigung kommt per Mail.');
+    var n = 0;
+    (function nachladen() {
+      api('/karte', { p: P, code: S.code, email: S.email }).then(function (r) { if (r.s === 200) { zeigeKarte(r.d); plan(); } });
+      if (++n < 4) setTimeout(nachladen, 4000);
+    })();
+  }
+
   /* ---------- Karte und Buchungen ---------- */
   function zeigeKarte(c) {
-    S.card = c;
+    S.card = c; if (c.absage_gebuehr_cents) GEB = c.absage_gebuehr_cents;
     var punkte = '';
     for (var i = 0; i < c.anzahl; i++) punkte += '<i class="' + (i < c.genutzt ? 'voll' : '') + '"></i>';
     el('mKarte').innerHTML = '<div class="mg-k-eb">' + esc(c.label) + ' &middot; ' + esc(c.code) + '</div>'
@@ -273,11 +287,49 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   function zeile(b) {
     var st = STATUS[b.status] || [b.status, ''];
     var badge = b.status === 'gebucht' && b.vorbei ? '<span class="ku-badge">vorbei</span>' : '<span class="ku-badge ' + st[1] + '">' + esc(st[0]) + '</span>';
-    var act = b.absagen ? '<div class="ku-act" style="flex-basis:100%"><button type="button" class="btn btn-ghost" data-abs="' + esc(b.bestellung) + '" data-gut="' + (b.mit_gutschrift ? '1' : '0') + '">Absagen</button></div>' : '';
+    var act = b.absagen ? '<div class="ku-act" style="flex-basis:100%"><button type="button" class="btn btn-ghost" data-abs="' + esc(b.bestellung) + '" data-gut="' + (b.mit_gutschrift ? '1' : '0') + '" data-geb="' + (b.gebuehr_moeglich ? '1' : '0') + '">Absagen</button></div>' : '';
     var link = b.token ? ' <a class="ku-glink" href="kurs-buchung.html?p=' + encodeURIComponent(P) + '&o=' + encodeURIComponent(b.bestellung) + '&t=' + encodeURIComponent(b.token) + '">Details</a>' : '';
     return '<li><div><div class="d">' + esc(b.kurs_titel) + '</div><div class="z">' + esc(dl(b.datum)) + ', ' + esc(b.start) + '–' + esc(b.ende) + ' Uhr' + link + '</div></div><div>' + badge + '</div>' + act + '</li>';
   }
+  var GEB = 500;
+  function euro(c) { return (c / 100).toFixed(c % 100 ? 2 : 0).replace('.', ',') + ' &euro;'; }
+  function fertigAbgesagt(r) {
+    zeigeKarte(r.d); plan();
+    note(r.d.einheit_zurueck ? '<b>Abgesagt.</b> Deine Einheit wurde gutgeschrieben.' : '<b>Abgesagt.</b> Weil weniger als 24 Stunden bis zum Kurs waren, ist die Einheit verfallen. Bei einem besonderen Grund schreib mir kurz.');
+  }
+  /* Weniger als 24 Stunden vor Kursbeginn: gegen Geb&uuml;hr absagen (Einheit kommt zur&uuml;ck) oder ohne Geb&uuml;hr (Einheit verf&auml;llt) */
+  function kurzfristig(b) {
+    var li = b.parentNode.parentNode, alt = li.querySelector('.ku-geb');
+    if (alt) { alt.parentNode.removeChild(alt); return; }
+    var kann = b.getAttribute('data-geb') === '1', id = b.getAttribute('data-abs');
+    var d = document.createElement('div'); d.className = 'ku-geb';
+    d.innerHTML = '<p>Es sind weniger als 24 Stunden bis zum Kurs. ' + (kann
+        ? 'Du kannst trotzdem absagen: Gegen eine Geb&uuml;hr von <b>' + euro(GEB) + '</b> wird die Einheit deiner Karte gutgeschrieben. Ohne Geb&uuml;hr verf&auml;llt sie.'
+        : 'F&uuml;r eine Zahlung ist es jetzt zu knapp. Wenn du absagst, verf&auml;llt die Einheit.') + '</p><div class="ku-act">'
+      + (kann ? '<button type="button" class="btn btn-blitz" data-g="zahlen">F&uuml;r ' + euro(GEB) + ' absagen, Einheit zur&uuml;ck</button>' : '')
+      + '<button type="button" class="btn btn-ghost" data-g="verfall">Ohne Geb&uuml;hr absagen, Einheit verf&auml;llt</button>'
+      + '<button type="button" class="mg-link" data-g="zu">Doch behalten</button></div>';
+    li.appendChild(d);
+    var z = d.querySelector('[data-g=zahlen]'), v = d.querySelector('[data-g=verfall]');
+    d.querySelector('[data-g=zu]').onclick = function () { li.removeChild(d); };
+    if (z) z.onclick = function () {
+      clear(); z.disabled = true; v.disabled = true; z.textContent = 'Einen Moment …';
+      api('/karte-absage-gebuehr', { p: P, code: S.code, email: S.email, bestellung: id }).then(function (r) {
+        if (r.s === 200 && r.d.url) { location.href = r.d.url; return; }
+        z.disabled = false; v.disabled = false; z.innerHTML = 'F&uuml;r ' + euro(GEB) + ' absagen, Einheit zur&uuml;ck'; fail(r.d.error || 'Das hat nicht geklappt.');
+      }).catch(function () { z.disabled = false; v.disabled = false; fail('Keine Verbindung.'); });
+    };
+    v.onclick = function () {
+      if (v.getAttribute('data-armed') !== '1') { v.setAttribute('data-armed', '1'); v.textContent = 'Wirklich? Die Einheit verf\u00e4llt'; setTimeout(function () { v.removeAttribute('data-armed'); v.innerHTML = 'Ohne Geb&uuml;hr absagen, Einheit verf&auml;llt'; }, 6000); return; }
+      clear(); v.disabled = true; if (z) z.disabled = true;
+      api('/karte-absagen', { p: P, code: S.code, email: S.email, bestellung: id, verfallen: true }).then(function (r) {
+        if (r.s !== 200) { v.disabled = false; if (z) z.disabled = false; fail(r.d.error || 'Das hat nicht geklappt.'); return; }
+        fertigAbgesagt(r);
+      }).catch(function () { v.disabled = false; if (z) z.disabled = false; fail('Keine Verbindung.'); });
+    };
+  }
   function absagen(b) {
+    if (b.getAttribute('data-gut') !== '1') { kurzfristig(b); return; }
     if (b.getAttribute('data-armed') !== '1') {
       b.setAttribute('data-armed', '1');
       b.textContent = b.getAttribute('data-gut') === '1' ? 'Wirklich absagen? Einheit wird gutgeschrieben' : 'Wirklich absagen? Unter 24 h: Einheit verfällt';
@@ -287,8 +339,8 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     clear(); b.disabled = true;
     api('/karte-absagen', { p: P, code: S.code, email: S.email, bestellung: b.getAttribute('data-abs') }).then(function (r) {
       if (r.s !== 200) { b.disabled = false; fail(r.d.error || 'Das hat nicht geklappt.'); return; }
-      zeigeKarte(r.d); plan();
-      note(r.d.einheit_zurueck ? '<b>Abgesagt.</b> Deine Einheit wurde gutgeschrieben.' : '<b>Abgesagt.</b> Weil weniger als 24 Stunden bis zum Kurs waren, ist die Einheit verfallen. Bei einem besonderen Grund schreib mir kurz.');
+      if (r.d.kurzfristig) { b.disabled = false; b.removeAttribute('data-armed'); b.textContent = 'Absagen'; b.setAttribute('data-gut', '0'); b.setAttribute('data-geb', '1'); kurzfristig(b); return; }
+      fertigAbgesagt(r);
     }).catch(function () { b.disabled = false; fail('Keine Verbindung.'); });
   }
   function note(html) { var o = el('mOk'); o.innerHTML = html; o.hidden = false; o.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
