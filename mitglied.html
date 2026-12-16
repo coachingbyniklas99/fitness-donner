@@ -20,13 +20,12 @@
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="mitglied.css?v=4">
+<link rel="stylesheet" href="mitglied.css?v=5">
 <script src="consent.js?v=2" defer></script>
 </head>
 <body>
-<nav class="n2" aria-label="Hauptmenü">
-  <div class="wrap n2-bar nav-inner">
-    <a class="n2-logo" href="index.html" aria-label="Fitness Donner - Startseite"><svg width="132" style="display:block" aria-hidden="true" viewBox="0 0 300 110" xmlns="http://www.w3.org/2000/svg">
+<header class="mb" id="mbBar">
+  <a class="mb-logo" id="mbLogo" href="index.html" aria-label="Fitness Donner"><svg width="104" style="display:block" aria-hidden="true" viewBox="0 0 300 110" xmlns="http://www.w3.org/2000/svg">
   <g class="lg-f">
     <text x="86.02" y="30" font-family="Archivo" font-weight="600" font-size="16" fill="#ECE9E2">F</text>
     <text x="105.76" y="30" font-family="Archivo" font-weight="600" font-size="16" fill="#ECE9E2">I</text>
@@ -46,39 +45,17 @@
   </g>
   <polyline class="lg-z" points="60,99 150,99 168,93 186,105 204,95 240,99" fill="none" stroke="#EFB92E" stroke-width="6"/>
 </svg></a>
-    <button class="n2-burger" type="button" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
-    <div class="n2-panel" id="n2Panel">
-      <ul class="n2-list">
-        <li class="n2-item has-sub">
-          <button class="n2-top" type="button" aria-expanded="false" aria-haspopup="true">Standorte<i class="n2-pm" aria-hidden="true"></i></button>
-          <div class="n2-sub">
-            <a href="personal-training-solingen-ohligs.html"><b>Forged Studio</b><small>Ohligs · Prinzenstraße 2a</small><em>Hauptstudio</em></a>
-            <a href="personal-training-pride-solingen.html"><b>PRIDE Solingen</b><small>Hauptstraße 90 · Hyrox &amp; 1:1</small></a>
-            <a href="personal-training-koeln.html"><b>Iron&amp;Soul Köln</b><small>Zollstock</small></a>
-            <a href="personal-training-neuss.html"><b>Iron&amp;Soul Neuss</b><small>Römerstraße</small></a>
-          </div>
-        </li>
-        <li class="n2-item"><a class="n2-top" href="kurse.html">Kurse</a></li>
-        <li class="n2-item has-sub">
-          <button class="n2-top" type="button" aria-expanded="false" aria-haspopup="true">Training<i class="n2-pm" aria-hidden="true"></i></button>
-          <div class="n2-sub">
-            <a href="personal-training-rueckenschmerzen.html"><b>Gesundheitstraining</b><small>Rücken, Knie, Schulter</small></a>
-            <a href="personal-training-jugendliche.html"><b>Jugendliche</b><small>ab 14 Jahren</small></a>
-            <a href="personal-training-abnehmen.html"><b>Abnehmen</b><small>Kraft &amp; Alltag, ohne Crashdiät</small></a>
-            <a href="hyrox.html"><b>Hyrox</b><small>Wettkampf-Vorbereitung</small></a>
-          </div>
-        </li>
-        <li class="n2-item"><a class="n2-top" href="preise.html">Preise</a></li>
-        <li class="n2-item"><a class="n2-top" href="gutschein.html">Gutscheine</a></li>
-      </ul>
-      <a class="btn btn-blitz btn-sm n2-cta" href="termin-buchen.html">Termin buchen</a>
-      <div class="n2-mob">
-        <a class="btn btn-blitz" href="termin-buchen.html">Termin buchen &middot; Probetraining 39&nbsp;€</a>
-        <div class="n2-mob-row"><a href="tel:+491776311404">Anrufen</a><a href="https://wa.me/491776311404" target="_blank" rel="noopener">WhatsApp</a></div>
-      </div>
-    </div>
-  </div>
-</nav>
+  <button class="mb-burger" id="mbBurger" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mbMenu" hidden><span></span><span></span><span></span></button>
+</header>
+<div class="mb-menu" id="mbMenu" role="navigation" aria-label="Mitgliederbereich" hidden>
+  <a href="#start" data-v="start">Kurskarte &amp; Kurs buchen</a>
+  <a href="#buchungen" data-v="buchungen">Meine Buchungen</a>
+  <a href="#daten" data-v="daten">Meine Daten</a>
+  <a href="#app" data-v="app">App &amp; Sicherheit</a>
+  <a href="index.html">Zur Webseite</a>
+  <button type="button" id="logout">Abmelden</button>
+  <p class="mb-legal"><a href="impressum.html">Impressum</a> &middot; <a href="datenschutz.html">Datenschutz</a> &middot; <a href="buchungsbedingungen.html">Buchungsbedingungen</a></p>
+</div>
 
 <header class="page-hero tk-hero">
   <div class="wrap">
@@ -115,21 +92,27 @@
     </div>
 
     <div id="portal" hidden>
+      <div class="ku-ok" id="mOk" hidden></div>
+      <div class="mg-view" id="v-start">
       <div class="mg-karte" id="mKarte"></div>
       <div class="ku-box" id="mHinweis" hidden></div>
-      <div class="ku-ok" id="mOk" hidden></div>
+      <div class="mg-next" id="mNext" hidden></div>
 
       <h2 class="mg-h">Kurs buchen</h2>
       <p class="gs-sub">W&auml;hl einen Tag und tipp beim Kurs auf &bdquo;Mit Karte buchen&ldquo;. Karten haben Vorrang vor Einzeltickets.</p>
       <div class="mg-confirm" id="mConfirm" hidden></div>
       <div id="mPlan"></div>
 
+      </div>
+      <div class="mg-view" id="v-buchungen" hidden>
       <h2 class="mg-h">Meine Buchungen</h2>
       <ul class="ku-termine" id="mListe"></ul>
       <details class="mg-alt" id="mAltBox" hidden><summary>Vergangene und abgesagte Termine</summary><ul class="ku-termine" id="mAlt"></ul></details>
 
       <div class="ku-box" style="margin-top:28px"><b>Absagen:</b> Bis 24&nbsp;Stunden vor Kursbeginn wird die Einheit gutgeschrieben. Bei sp&auml;terer Absage verf&auml;llt sie. In begr&uuml;ndeten F&auml;llen sind Ausnahmen nach Absprache m&ouml;glich &ndash; schreib mir einfach.</div>
       <div class="ku-box"><b>Personal Training?</b> Termine f&uuml;r das Personal Training buchst du weiterhin <a href="termin-buchen.html" style="color:var(--blitz);text-decoration:underline">hier</a>.</div>
+      </div>
+      <div class="mg-view" id="v-daten" hidden>
       <h2 class="mg-h">Meine Daten</h2>
       <form class="gs-form mg-form" id="datenForm" autocomplete="on">
         <div class="gs-field"><label for="dName">Name</label><input id="dName" type="text" readonly></div>
@@ -148,6 +131,8 @@
         </details>
       </form>
 
+      </div>
+      <div class="mg-view" id="v-app" hidden>
       <div class="mg-sec">
         <h2 class="mg-h">App &amp; Sicherheit</h2>
         <div class="ku-box" id="aInstall" hidden></div>
@@ -155,7 +140,7 @@
         <div class="ku-box" id="aLock" hidden></div>
       </div>
 
-      <p style="margin-top:22px"><button type="button" class="btn btn-ghost btn-sm" id="logout">Abmelden</button></p>
+      </div>
     </div>
   </div>
 </section>
@@ -222,9 +207,36 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     location.href = 'mitglied.html?p=' + encodeURIComponent(P);
   };
 
+  /* ---------- Menü und Ansichten ---------- */
+  var ANSICHTEN = ['start', 'buchungen', 'daten', 'app'];
+  function menue(auf) {
+    el('mbMenu').hidden = !auf; el('mbBurger').setAttribute('aria-expanded', auf ? 'true' : 'false');
+    el('mbBurger').setAttribute('aria-label', auf ? 'Menü schließen' : 'Menü öffnen');
+    document.body.classList.toggle('mb-offen', !!auf);
+  }
+  function ansicht(v) {
+    if (ANSICHTEN.indexOf(v) < 0) v = 'start';
+    ANSICHTEN.forEach(function (x) { el('v-' + x).hidden = x !== v; });
+    Array.prototype.forEach.call(document.querySelectorAll('#mbMenu [data-v]'), function (a) { a.classList.toggle('on', a.getAttribute('data-v') === v); });
+    menue(false); window.scrollTo(0, 0);
+  }
+  function innen(an) {
+    document.body.classList.toggle('mg-in', !!an); el('mbBurger').hidden = !an;
+    if (!an) menue(false);
+  }
+  el('mbBurger').onclick = function () { menue(el('mbMenu').hidden); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menue(false); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[data-v]') : null;
+    if (!a || !document.body.classList.contains('mg-in')) return;
+    e.preventDefault(); var v = a.getAttribute('data-v'); try { history.replaceState(null, '', '#' + v); } catch (x) {} ansicht(v);
+  });
+  el('mbLogo').onclick = function (e) { if (document.body.classList.contains('mg-in')) { e.preventDefault(); try { history.replaceState(null, '', '#start'); } catch (x) {} ansicht('start'); } };
+
   function start(card) {
     el('loginForm').hidden = true;
-    el('portal').hidden = false;
+    el('portal').hidden = false; innen(true);
+    ansicht((location.hash || '').slice(1));
     zeigeKarte(card);
     if (!S.gestartet) { S.gestartet = true; zeigeDaten(card); installNachOben(); renderInstall(); renderPush(); renderLock(); }
     if (S.daten) { plan(); return; }
@@ -250,8 +262,10 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     else h.hidden = true;
     var kommend = c.buchungen.filter(function (b) { return b.status === 'gebucht' && !b.vorbei; });
     var rest = c.buchungen.filter(function (b) { return !(b.status === 'gebucht' && !b.vorbei); }).reverse();
-    el('mListe').innerHTML = kommend.length ? kommend.map(zeile).join('') : '<li><div class="z">Noch nichts gebucht. W&auml;hl oben einen Kurs aus.</div></li>';
+    el('mListe').innerHTML = kommend.length ? kommend.map(zeile).join('') : '<li><div class="z">Noch nichts gebucht. W&auml;hl auf der Startseite einen Kurs aus.</div></li>';
     el('mAlt').innerHTML = rest.map(zeile).join('');
+    var nx = kommend.slice().sort(function (a, b) { return (a.datum + a.start) < (b.datum + b.start) ? -1 : 1; })[0], nb = el('mNext');
+    if (nx) { nb.innerHTML = '<div class="mg-n-eb">Dein n&auml;chster Kurs</div><div class="mg-n-t">' + esc(nx.kurs_titel) + '</div><div class="mg-n-d">' + esc(dl(nx.datum)) + ', ' + esc(nx.start) + '–' + esc(nx.ende) + ' Uhr</div><a href="#buchungen" data-v="buchungen" class="mg-link">Alle Buchungen und absagen</a>'; nb.hidden = false; } else nb.hidden = true;
     el('mAltBox').hidden = !rest.length;
     Array.prototype.forEach.call(el('mListe').querySelectorAll('[data-abs]'), function (b) { b.onclick = function () { absagen(b); }; });
   }
@@ -334,7 +348,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   function installNachOben() {
     if (STANDALONE || !(IOS || ANDROID || installEvt)) return;
     if (ls(function (l) { return l.getItem('fd_install_spaeter'); })) return;
-    var b = el('aInstall'), p = el('portal');
+    var b = el('aInstall'), p = el('v-start');
     b.setAttribute('data-oben', '1');
     p.insertBefore(b, p.firstChild);
   }
@@ -476,10 +490,10 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var id = lockId(); if (!id) return Promise.reject();
     return navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.hostname, allowCredentials: [{ type: 'public-key', id: b64uBytes(id), transports: ['internal'] }], userVerification: 'required', timeout: 60000 } });
   }
-  function sperrbild() { el('portal').hidden = true; el('loginForm').hidden = true; el('lockBox').hidden = false; }
+  function sperrbild() { innen(false); el('portal').hidden = true; el('loginForm').hidden = true; el('lockBox').hidden = false; }
   function freigeben() {
     el('lockBox').hidden = true;
-    if (S.card) { el('portal').hidden = false; return; }
+    if (S.card) { el('portal').hidden = false; innen(true); return; }
     autoLogin();
   }
   function versuchEntsperren() {
@@ -557,7 +571,5 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
 if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&!a.classList.contains('sub-toggle')){n.classList.remove('open');b.textContent='☰';}});}})();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="menue.js?v=1" defer></script>
-<script src="nav2.js?v=2" defer></script>
 </body>
 </html>

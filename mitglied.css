@@ -31,3 +31,41 @@
 #aInstall ol{margin:10px 0 0 18px;padding:0;color:#c9cbd0;font-size:14px;line-height:1.6}
 #aInstall li{padding:3px 0}
 #aInstall .btn{margin-top:10px}
+
+/* ---------- Eigenes Menü des Mitgliederbereichs ---------- */
+.mb{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.mb-logo{display:block;line-height:0}
+.mb-burger{width:48px;height:44px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;background:none;border:1px solid var(--line);cursor:pointer;padding:0}
+.mb-burger[hidden]{display:none}
+.mb-burger span{display:block;width:22px;height:2px;background:var(--bone);transition:transform .2s,opacity .2s}
+.mb-burger[aria-expanded=true] span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.mb-burger[aria-expanded=true] span:nth-child(2){opacity:0}
+.mb-burger[aria-expanded=true] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+.mb-menu{position:fixed;top:60px;left:0;right:0;bottom:0;z-index:59;background:var(--bg);padding:8px 18px 28px;overflow:auto}
+.mb-menu[hidden]{display:none}
+.mb-menu a,.mb-menu button{display:flex;align-items:center;width:100%;min-height:58px;padding:0 4px;font:inherit;font-size:19px;color:var(--bone);background:none;border:0;border-bottom:1px solid var(--line);text-align:left;text-decoration:none;cursor:pointer;border-radius:0}
+.mb-menu a.on{color:var(--blitz);font-weight:700}
+.mb-menu #logout{color:var(--muted)}
+.mb-menu .mb-legal{margin-top:22px;font-size:13px;color:var(--muted)}
+.mb-menu .mb-legal a{display:inline;min-height:0;padding:0;font-size:13px;color:var(--muted);border:0;text-decoration:underline}
+body.mb-offen{overflow:hidden}
+/* Eingeloggt: Webseiten-Kopf und -Fuß weg, Startseite schlicht */
+body.mg-in .page-hero,body.mg-in .ft{display:none}
+body.mg-in .tk-section{padding-top:20px}
+.mg-view>.mg-h:first-child{margin-top:0}
+.mg-next{border:1px solid var(--line);background:rgba(236,233,226,.04);padding:16px 18px;margin:0 0 6px}
+.mg-n-eb{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mg-n-t{font-family:var(--display);font-size:24px;line-height:1.2;margin-top:6px}
+.mg-n-d{color:#c9cbd0;margin:2px 0 10px}
+.mg-view .mg-h{font-size:30px}
+/* Handy: kein Zoomen beim Antippen von Feldern, nichts ragt über den Rand */
+html{-webkit-text-size-adjust:100%}
+a,button,summary,label{touch-action:manipulation}
+.gs-field input,.gs-field select,.gs-field textarea{font-size:16px!important}
+@media (max-width:700px){
+  body{overflow-x:hidden}
+  .mg-karte{padding:18px}
+  .mg-k-zahl b{font-size:48px}
+  .btn{min-height:50px}
+  .ku-act .btn{flex:1 1 100%}
+}
