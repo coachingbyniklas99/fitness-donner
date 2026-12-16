@@ -1,3 +1,9 @@
+**Stand 16.12.2026, ca. 16:45 Uhr: „worker-code-55“, Version 503acf0a, 100 % aktiv.** Rückfall: 20afeac0 (54), a74ca2d8 (53).
+= 54 plus Mitglieder-Login per E-Mail-Code (Haken `MITGLIED-CODE-HOOK`, Block `worker/patches/mitglied-code-block.js`): Routen `karte-code-senden` und `karte-code-pruefen`, 6-stelliger Code, 10 Minuten gültig, höchstens 5 Mails je Adresse und Stunde, nach 5 Fehlversuchen ungültig. Kartenmail-Texte angepasst (Login per E-Mail-Code, Rechnung kommt separat von Stripe).
+
+**Stand 16.12.2026, ca. 16:30 Uhr: „worker-code-54“, Version 20afeac0, 100 % aktiv.** Rückfall: a74ca2d8 (53).
+= 53 plus helles Mail-Design für Kursbestätigung und Kurskarte (Haken `MAIL-NEU-HOOK`, Block `worker/patches/mail-neu-block.js`, Kopfbild `mail/kopf.jpg`). Gilt nur für Anbieterin „niklas“; die alten Funktionen heißen `kursMailBestaetigungAlt` und `kursMailKarteAlt`.
+
 **Stand 15.12.2026, ca. 16:05 Uhr: „worker-code-53“, Version a74ca2d8, 100 % aktiv.** Rückfall: ca2d0b58 (52).
 = 52 plus: Rechnungszeile der Karte mit Menge und Einzelpreis (z. B. 8 × 99 €) statt einer Zeile über den Gesamtbetrag (`quantity` + `unit_amount`, nur wenn Menge × Einzelpreis = Betrag).
 
