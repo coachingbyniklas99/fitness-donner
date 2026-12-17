@@ -42,3 +42,6 @@ Kartenmail: Satz „Den Code dafür schicken wir dir jedes Mal per Mail.“ entf
 
 ## worker-code-59 (16.12.2026)
 Gebühr für kurzfristige Absage (Kurskarten): bis 24 h vor Beginn kostenlos (Einheit zurück). Danach im Mitgliederbereich Absage gegen 5 € (Stripe Checkout, metadata kind=absagegebuehr, Route /api/kurse/karte-absage-gebuehr, Webhook-Zweig GEBUEHR-HOOK, Einheit wird gutgeschrieben, Mail an Kunden). Ohne Gebühr: /karte-absagen mit verfallen:true, Einheit verfällt. Ohne verfallen liefert /karte-absagen bei <24 h {kurzfristig:true}. Zu knapp (<35 min) keine Zahlung. Doppelzahlung/Platz nicht mehr gebucht: Mail an Anbieterin zur Erstattung. Mailtexte und KURS_TEXTE.regeln angepasst. Version 601aedd5-fa52-48c8-83d3-152d6814cbe2.
+
+## worker-code-60 (17.12.2026)
+Neue Route /api/kurse/karte-pt (POST, Code + E-Mail wie karte-buchen): liefert PT-Karten (voucher:* mit kind=karte und buyer_email), kommende PT-Termine (Kartenbuchungen und Einzeltermine der nächsten 4 Monate), probe_moeglich. Block: worker/patches/mitglied-pt-block.js (Hook MITGLIED-PT-HOOK, am Dateiende; Router-Zeile nach karte-profil). Gebucht wird über die bestehenden /api/slots und /api/book (slots-Array, voucherCode). Version 67f798bc-eb0d-4775-8d64-5a3aa97b27c4.

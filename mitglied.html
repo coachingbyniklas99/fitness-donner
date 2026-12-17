@@ -20,7 +20,7 @@
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="mitglied.css?v=22">
+<link rel="stylesheet" href="mitglied.css?v=23">
 <script>
 /* Als installierte App (Startbildschirm): Startseite mit Anmelden, kein Cookie-Banner, kein Fußbereich */
 (function () {
@@ -108,6 +108,7 @@
         <div id="mGeb" hidden>
           <div class="mg-sek"><h2>Meine Termine</h2></div>
           <ul class="ku-termine" id="mListe"></ul>
+          <ul class="ku-termine" id="mPtListe" hidden></ul>
           <details class="mg-alt" id="mAltBox" hidden><summary>Vergangene und abgesagte Termine</summary><ul class="ku-termine" id="mAlt"></ul></details>
           <div id="mAbsNote"><div class="ku-box" style="margin-top:20px"><b>Absagen:</b> Bis 24&nbsp;Stunden vor Kursbeginn wird die Einheit gutgeschrieben. Bei sp&auml;terer Absage verf&auml;llt sie. In begr&uuml;ndeten F&auml;llen sind Ausnahmen nach Absprache m&ouml;glich &ndash; schreib mir einfach.</div></div>
         </div>
@@ -130,12 +131,14 @@
 
       <div class="mg-view" id="v-training" hidden>
         <h2 class="mg-h">Personal Training</h2>
-        <div class="mg-trn">
-          <img src="hero-niklas-640.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
-          <p class="gs-sub">Einzeltraining mit Niklas: Du buchst deinen Termin auf der Buchungsseite. Deinen Kartencode f&uuml;r das Personal Training gibst du dort im Formular an.</p>
+        <div id="ptBox" hidden></div>
+        <div id="ptAlt">
+          <div class="mg-trn">
+            <img src="hero-niklas-640.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
+            <p class="gs-sub">Einzeltraining mit Niklas: Du buchst deinen Termin auf der Buchungsseite. Deinen Kartencode f&uuml;r das Personal Training gibst du dort im Formular an.</p>
+          </div>
+          <a class="btn btn-blitz" href="termin-buchen.html">Termin buchen</a>
         </div>
-        <a class="btn btn-blitz" href="termin-buchen.html">Termin buchen</a>
-        <div class="ku-box" style="margin-top:20px">Deine Kurskarte gilt nur f&uuml;r die Kurse, nicht f&uuml;rs Personal Training.</div>
       </div>
 
       <div class="mg-view" id="v-profil" hidden>
@@ -280,7 +283,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     el('portal').hidden = false; innen(true);
     ansicht((location.hash || '').slice(1));
     zeigeKarte(card);
-    if (!S.gestartet) { S.gestartet = true; zeigeDaten(card); installNachOben(); renderInstall(); renderPush(); renderLock(); gebuehrRueckkehr(); }
+    if (!S.gestartet) { S.gestartet = true; ladePT(); zeigeDaten(card); installNachOben(); renderInstall(); renderPush(); renderLock(); gebuehrRueckkehr(); }
     if (S.daten) { plan(); return; }
     fetch(API_BASE + '/api/kurse?p=' + encodeURIComponent(P)).then(function (r) { return r.json(); }).then(function (d) {
       S.daten = d; plan();
@@ -344,7 +347,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     el('mListe').innerHTML = kommend.map(zeile).join(''); el('mListe').hidden = !kommend.length; el('mAbsNote').hidden = !kommend.length;
     el('mAlt').innerHTML = rest.map(zeile).join('');
     el('mAltBox').hidden = !rest.length;
-    el('mGeb').hidden = !kommend.length && !rest.length;
+    el('mGeb').hidden = !kommend.length && !rest.length && !(S.pt && (S.pt.termine || []).length);
     Array.prototype.forEach.call(el('mListe').querySelectorAll('[data-abs]'), function (b) { b.onclick = function () { absagen(b); }; });
     var nx = kommend.slice().sort(function (a, b) { return (a.datum + a.start) < (b.datum + b.start) ? -1 : 1; })[0], vn = vorname(c);
     el('mGruss').textContent = 'Hi' + (vn ? ' ' + vn : '') + ',';
@@ -418,6 +421,134 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     };
   }
   function kaufFehler(t) {
+    var e = el('kFehler');
+    if (!e) { e = document.createElement('div'); e.id = 'kFehler'; e.className = 'gs-error'; el('mKauf').insertBefore(e, el('mKauf').querySelector('.ku-act')); }
+    e.textContent = t; e.hidden = false;
+  }
+  /* ---------- Personal Training (Karten und Termine h&auml;ngen an der E-Mail-Adresse) ---------- */
+  var PT_DEF = { probe: 3900, training: 11900, karte4: { u: 10900, t: 43600 }, karte8: { u: 9900, t: 79200 } };
+  function ptPreis() {
+    var s = S.ptSlots || {}, pr = s.prices || {}, ca = s.cards || {};
+    function k(n, d) { var c = ca[n]; return c && c.unit_cents ? { u: c.unit_cents, t: c.total_cents || c.unit_cents * (n === 'karte4' ? 4 : 8) } : d; }
+    return { probe: pr.probe || PT_DEF.probe, training: pr.training || PT_DEF.training, karte4: k('karte4', PT_DEF.karte4), karte8: k('karte8', PT_DEF.karte8) };
+  }
+  function ptNutzbar() {
+    var k = ((S.pt && S.pt.karten) || []).filter(function (x) { return x.frei > 0 && !x.abgelaufen; });
+    k.sort(function (a, b) { return String(a.bis) < String(b.bis) ? -1 : 1; });
+    return k[0] || null;
+  }
+  function ptAnzeige() {
+    var k = ((S.pt && S.pt.karten) || []).slice();
+    k.sort(function (a, b) { return String(a.bis) < String(b.bis) ? 1 : -1; });
+    return ptNutzbar() || k[0] || null;
+  }
+  function ptAngebote(mitProbe) {
+    var p = ptPreis(), h = '<div class="mg-off-l">';
+    if (mitProbe) h += '<a class="mg-off" href="termin-buchen.html?art=probe"><span class="mg-off-t"><b>Probetraining</b><small>Zum Start. Wird bei einer Karte angerechnet.</small></span><span class="mg-off-p">' + euro(p.probe) + '</span></a>';
+    h += '<a class="mg-off" href="termin-buchen.html?art=training"><span class="mg-off-t"><b>Einzelstunde</b><small>Ein Termin, 60 Minuten</small></span><span class="mg-off-p">' + euro(p.training) + '</span></a>'
+      + '<a class="mg-off" href="termin-buchen.html?art=karte4"><span class="mg-off-t"><b>4er-Karte</b><small>' + euro(p.karte4.t) + ' gesamt, inkl. 1 Monat freies Training</small></span><span class="mg-off-p">' + euro(p.karte4.u) + '<small>pro Einheit</small></span></a>'
+      + '<a class="mg-off mg-off-top" href="termin-buchen.html?art=karte8"><span class="mg-off-t"><b>8er-Karte</b><small>' + euro(p.karte8.t) + ' gesamt, inkl. 2 Monate freies Training</small></span><span class="mg-off-p">' + euro(p.karte8.u) + '<small>pro Einheit</small></span><i class="mg-off-tag">Bester Preis</i></a></div>';
+    return h;
+  }
+  function ptZeit(t) { return esc(tagText(t.datum)) + ', ' + esc(t.start) + '&ndash;' + esc(t.ende) + ' Uhr'; }
+  function ptOrt(t) { return esc([t.ort, t.stadt].filter(function (x) { return x; }).join(', ')); }
+  function renderPT() {
+    var box = el('ptBox'), pt = S.pt; if (!box || !pt) return;
+    el('ptAlt').hidden = true; box.hidden = false;
+    var h = '<div class="mg-trn"><img src="hero-niklas-640.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><p class="gs-sub">Einzeltraining mit Niklas. Deine Karten und Termine findest du hier.</p></div>';
+    var nutz = ptNutzbar(), zeig = ptAnzeige(), termine = pt.termine || [];
+    if (!zeig && !termine.length) {
+      h += '<p class="gs-sub mg-pt-intro">Such dir ein Angebot aus. Ein Probetraining ist der leichteste Einstieg.</p>' + ptAngebote(pt.probe_moeglich !== false)
+        + '<a class="mg-konto-zeile" href="termin-buchen.html">PT-Karte mit anderer E-Mail? Code eingeben<span aria-hidden="true">&rsaquo;</span></a>';
+      box.innerHTML = h; return;
+    }
+    if (zeig) {
+      var pu = ''; for (var i = 0; i < zeig.anzahl; i++) pu += '<i class="' + (i < zeig.genutzt ? 'voll' : '') + '"></i>';
+      h += '<div class="mg-karte"><div class="mg-k-l"><div class="mg-k-zahl"><b>' + zeig.frei + '</b> von ' + zeig.anzahl + ' Einheiten frei</div>'
+        + '<div class="mg-k-info">' + esc(zeig.label) + ' &middot; g&uuml;ltig bis ' + esc(String(zeig.bis).slice(8, 10) + '.' + String(zeig.bis).slice(5, 7) + '.' + String(zeig.bis).slice(0, 4)) + '</div></div>'
+        + '<div class="mg-punkte" aria-hidden="true">' + pu + '</div></div>';
+      if (!nutz) h += '<div class="ku-box mg-hint">' + (zeig.abgelaufen ? '<b>Deine Karte ist abgelaufen.</b> F&uuml;r neue Termine brauchst du eine neue Karte.' : '<b>Alle Einheiten sind gebucht.</b> Wenn du einen Termin verschiebst, bleibt die Einheit erhalten. Eine neue Karte kannst du schon jetzt kaufen.') + '</div>';
+    }
+    if (termine.length) {
+      var n = termine[0];
+      h += '<div class="mg-sek"><h2>Dein n&auml;chster Termin</h2></div><div class="mg-pt-next"><div class="mg-pt-d">' + ptZeit(n) + '</div><div class="mg-pt-o">' + esc(n.label || 'Personal Training') + (ptOrt(n) ? ' &middot; ' + ptOrt(n) : '') + '</div>'
+        + (n.verschiebbar ? '<a class="btn btn-ghost" href="termin-verschieben.html?id=' + encodeURIComponent(n.id) + '">Verschieben</a>' : '<p class="small mg-note">Verschieben ist nicht mehr m&ouml;glich, weil weniger als 12 Stunden bis zum Termin bleiben.</p>') + '</div>';
+      if (termine.length > 1) h += '<ul class="ku-termine mg-pt-mehr">' + termine.slice(1).map(function (t) {
+        return '<li><div><div class="d">' + esc(t.label || 'Personal Training') + '</div><div class="z">' + ptZeit(t) + (t.verschiebbar ? ' <a class="ku-glink" href="termin-verschieben.html?id=' + encodeURIComponent(t.id) + '">Verschieben</a>' : '') + '</div></div></li>';
+      }).join('') + '</ul>';
+      h += '<p class="small mg-note">Verschieben ist kostenlos bis 12&nbsp;Stunden vor dem Termin. Zum Absagen schreib mir bitte kurz per WhatsApp: <a href="https://wa.me/491776311404">0177&nbsp;6311404</a>.</p>';
+    } else if (zeig) h += '<p class="gs-sub mg-pt-intro">Du hast gerade keinen Personal-Training-Termin gebucht.</p>';
+    if (nutz) h += '<button type="button" class="btn btn-blitz mg-pt-cta" data-ptbuch="1">Neuen Termin buchen</button>';
+    h += '<details class="mg-alt mg-pt-neu"' + (nutz ? '' : ' open') + '><summary>Neue Karte kaufen</summary>' + ptAngebote(pt.probe_moeglich !== false && !zeig) + '</details>'
+      + '<a class="mg-konto-zeile" href="termin-buchen.html">PT-Karte mit anderer E-Mail? Code eingeben<span aria-hidden="true">&rsaquo;</span></a>';
+    box.innerHTML = h;
+    var cta = box.querySelector('[data-ptbuch]'); if (cta) cta.onclick = function () { ptBuchen(); };
+  }
+  /* Personal-Training-Termine auch unter &bdquo;Meine Termine&ldquo; auf der Startseite */
+  function ptStartListe() {
+    var box = el('mPtListe'); if (!box) return;
+    var t = (S.pt && S.pt.termine) || [];
+    box.innerHTML = t.map(function (x) {
+      return '<li><div><div class="d">Personal Training</div><div class="z">' + ptZeit(x) + (ptOrt(x) ? ', ' + ptOrt(x) : '') + ' <a class="ku-glink" href="#training" data-v="training">Details</a></div></div><div><span class="ku-badge ok">gebucht</span></div></li>';
+    }).join('');
+    box.hidden = !t.length;
+    if (t.length) el('mGeb').hidden = false;
+  }
+  function ladePT() {
+    var a = api('/karte-pt', { p: P, code: S.code, email: S.email }).then(function (r) { if (r.s === 200 && r.d && r.d.ok) S.pt = r.d; }).catch(function () {});
+    var b = S.ptSlots ? Promise.resolve() : fetch(API_BASE + '/api/slots').then(function (r) { return r.json(); }).then(function (d) { S.ptSlots = d; }).catch(function () {});
+    return Promise.all([a, b]).then(function () { renderPT(); ptStartListe(); });
+  }
+  function ptZu() { kaufZu(); }
+  function ptBuchen() {
+    clear();
+    var karte = ptNutzbar(), box = el('mKauf'), pf = (S.card && S.card.profil) || {};
+    if (!karte) return;
+    el('mSheet').hidden = false; document.body.classList.add('mg-sheet-offen');
+    box.innerHTML = '<h3 id="kTitel">Termin buchen</h3><p class="small mg-note">Termine werden geladen &hellip;</p>';
+    fetch(API_BASE + '/api/slots').then(function (r) { return r.json(); }).then(function (d) {
+      S.ptSlots = d;
+      var slots = d.slots || [], tage = {}, order = [];
+      slots.forEach(function (s) { if (!tage[s.date]) { tage[s.date] = []; order.push(s.date); } tage[s.date].push(s); });
+      order.sort();
+      if (!order.length) { box.innerHTML = '<h3 id="kTitel">Termin buchen</h3><p>Gerade sind keine Termine frei. Schreib mir gern per WhatsApp: <a href="https://wa.me/491776311404">0177&nbsp;6311404</a>.</p><div class="ku-act"><button type="button" class="btn btn-ghost" id="ptZu">Schlie&szlig;en</button></div>'; el('ptZu').onclick = ptZu; return; }
+      var tag = order[0], wahl = null;
+      var orte = {}; slots.forEach(function (s) { orte[(s.place || '') + '|' + (s.city || '')] = 1; });
+      var mehrOrte = Object.keys(orte).length > 1;
+      function zeichne() {
+        var zeiten = tage[tag] || [];
+        box.innerHTML = '<h3 id="kTitel">Termin buchen</h3>'
+          + '<p class="small mg-note">Mit deiner ' + esc(karte.label) + ': ' + karte.frei + (karte.frei === 1 ? ' Einheit' : ' Einheiten') + ' frei. Eine wird beim Buchen abgezogen.</p>'
+          + '<div class="mg-tage">' + order.slice(0, 21).map(function (t) { return '<button type="button" class="mg-tag' + (t === tag ? ' on' : '') + '" data-tag="' + t + '"><small>' + esc(WD[new Date(t + 'T12:00:00Z').getUTCDay()].slice(0, 2)) + '</small><b>' + t.slice(8, 10) + '</b><small>' + t.slice(5, 7) + '.</small></button>'; }).join('') + '</div>'
+          + '<div class="mg-zeiten">' + zeiten.map(function (s) {
+            return '<button type="button" class="mg-zeit' + (wahl && wahl.slotId === s.slotId ? ' on' : '') + '" data-slot="' + esc(s.slotId) + '"><b>' + esc(s.start) + '</b><small>' + (mehrOrte ? esc(s.place || s.city || '') : esc(s.minutes || '') + ' Min.') + '</small></button>';
+          }).join('') + '</div>'
+          + (wahl ? '<div class="mg-pt-sum"><b>' + esc(dl(wahl.date)) + ', ' + esc(wahl.start) + '&ndash;' + esc(wahl.end) + ' Uhr</b><span>' + esc([wahl.place, wahl.city].filter(function (x) { return x; }).join(', ')) + '</span></div>' : '')
+          + (pf.phone ? '' : '<div class="gs-field"><label for="ptTel">Telefon</label><input id="ptTel" type="tel" autocomplete="tel"></div>')
+          + '<div class="ku-act"><button type="button" class="btn btn-blitz" id="ptGo"' + (wahl ? '' : ' disabled') + '>Mit Karte buchen</button><button type="button" class="btn btn-ghost" id="ptZu">Abbrechen</button></div>'
+          + '<p class="small mg-note">Kostenlos verschieben bis 12&nbsp;Stunden vor dem Termin.</p>';
+        Array.prototype.forEach.call(box.querySelectorAll('[data-tag]'), function (b) { b.onclick = function () { tag = b.getAttribute('data-tag'); wahl = null; zeichne(); }; });
+        Array.prototype.forEach.call(box.querySelectorAll('[data-slot]'), function (b) { b.onclick = function () { wahl = zeiten.filter(function (s) { return s.slotId === b.getAttribute('data-slot'); })[0]; zeichne(); }; });
+        el('ptZu').onclick = ptZu;
+        if (S.ptMeld) { ptFehler(S.ptMeld); S.ptMeld = ''; }
+        el('ptGo').onclick = function () {
+          var g = el('ptGo'), tel = pf.phone || (el('ptTel') ? el('ptTel').value.trim() : '');
+          if (!tel) { ptFehler('Bitte gib deine Telefonnummer an.'); return; }
+          g.disabled = true; g.textContent = 'Moment \u2026';
+          fetch(API_BASE + '/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'training', voucherCode: karte.code, name: pf.name || (S.card && S.card.name) || '', email: S.email, phone: tel, slots: [{ slotId: wahl.slotId, date: wahl.date }] }) })
+            .then(function (r) { return r.json().then(function (x) { return { s: r.status, d: x }; }); })
+            .then(function (r) {
+              if (r.s === 200) { ptZu(); note('<b>Gebucht.</b> ' + esc(dl(wahl.date)) + ', ' + esc(wahl.start) + ' Uhr. Die Best&auml;tigung kommt per Mail.'); ladePT(); return; }
+              g.disabled = false; g.textContent = 'Mit Karte buchen';
+              if (r.s === 409) { S.ptMeld = r.d.error || 'Dieser Termin ist leider schon vergeben.'; ptBuchen(); return; }
+              ptFehler(r.d.error || 'Das hat nicht geklappt. Bitte versuch es noch einmal.');
+            }).catch(function () { g.disabled = false; g.textContent = 'Mit Karte buchen'; ptFehler('Keine Verbindung.'); });
+        };
+      }
+      zeichne();
+    }).catch(function () { box.innerHTML = '<h3 id="kTitel">Termin buchen</h3><p>Die Termine lassen sich gerade nicht laden.</p><div class="ku-act"><button type="button" class="btn btn-ghost" id="ptZu">Schlie&szlig;en</button></div>'; el('ptZu').onclick = ptZu; });
+  }
+  function ptFehler(t) {
     var e = el('kFehler');
     if (!e) { e = document.createElement('div'); e.id = 'kFehler'; e.className = 'gs-error'; el('mKauf').insertBefore(e, el('mKauf').querySelector('.ku-act')); }
     e.textContent = t; e.hidden = false;
