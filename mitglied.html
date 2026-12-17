@@ -20,7 +20,7 @@
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="mitglied.css?v=18">
+<link rel="stylesheet" href="mitglied.css?v=20">
 <script>
 /* Als installierte App (Startbildschirm): Startseite mit Anmelden, kein Cookie-Banner, kein Fußbereich */
 (function () {
@@ -105,17 +105,15 @@
         <div class="mg-karte" id="mKarte"></div>
         <div class="ku-box mg-hint" id="mHinweis" hidden></div>
 
-        <div class="mg-sek"><h2>Kursangebot</h2><button type="button" class="mg-alle" data-v="kurse">Alle ansehen &rsaquo;</button></div>
-        <div class="mg-seg" role="tablist" aria-label="Kursangebot">
-          <button type="button" role="tab" id="segBev" class="on" aria-selected="true">Bevorstehend</button>
-          <button type="button" role="tab" id="segGeb" aria-selected="false">Gebucht<span class="mg-seg-n" id="segN" hidden></span></button>
-        </div>
-        <div id="mBev"></div>
         <div id="mGeb" hidden>
+          <div class="mg-sek"><h2>Meine Termine</h2></div>
           <ul class="ku-termine" id="mListe"></ul>
           <details class="mg-alt" id="mAltBox" hidden><summary>Vergangene und abgesagte Termine</summary><ul class="ku-termine" id="mAlt"></ul></details>
-      <div class="ku-box" style="margin-top:20px"><b>Absagen:</b> Bis 24&nbsp;Stunden vor Kursbeginn wird die Einheit gutgeschrieben. Bei sp&auml;terer Absage verf&auml;llt sie. In begr&uuml;ndeten F&auml;llen sind Ausnahmen nach Absprache m&ouml;glich &ndash; schreib mir einfach.</div>
+          <div id="mAbsNote"><div class="ku-box" style="margin-top:20px"><b>Absagen:</b> Bis 24&nbsp;Stunden vor Kursbeginn wird die Einheit gutgeschrieben. Bei sp&auml;terer Absage verf&auml;llt sie. In begr&uuml;ndeten F&auml;llen sind Ausnahmen nach Absprache m&ouml;glich &ndash; schreib mir einfach.</div></div>
         </div>
+
+        <div class="mg-sek"><h2>Direkt buchen</h2><button type="button" class="mg-alle" data-v="kurse">Alle Kurse &rsaquo;</button></div>
+        <div id="mBev"></div>
 
         <h2 class="mg-sek-h">Pers&ouml;nliche Termine</h2>
         <button type="button" class="mg-pt" data-v="training">
@@ -258,14 +256,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   /* ---------- Menü und Ansichten ---------- */
   var ANSICHTEN = ['start', 'kurse', 'training', 'profil'];
   var ALT = { buchungen: 'start', daten: 'profil', app: 'profil' };
-  function segment(w) {
-    var geb = w === 'geb';
-    el('mBev').hidden = geb; el('mGeb').hidden = !geb;
-    el('segBev').classList.toggle('on', !geb); el('segGeb').classList.toggle('on', geb);
-    el('segBev').setAttribute('aria-selected', geb ? 'false' : 'true'); el('segGeb').setAttribute('aria-selected', geb ? 'true' : 'false');
-  }
-  el('segBev').onclick = function () { segment('bev'); };
-  el('segGeb').onclick = function () { segment('geb'); };
+  function segment() { var g = el('mGeb'); if (g && !g.hidden) setTimeout(function () { g.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 50); }
   function ansicht(v) {
     var geb = v === 'buchungen'; v = ALT[v] || v;
     if (ANSICHTEN.indexOf(v) < 0) v = 'start';
@@ -325,6 +316,10 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var h = heute(), m = new Date(new Date(h + 'T12:00:00Z').getTime() + 864e5).toISOString().slice(0, 10);
     return d === h ? 'Heute' : d === m ? 'Morgen' : dl(d);
   }
+  function tagKurz(d) {
+    var t = tagText(d); if (t === 'Heute' || t === 'Morgen') return t;
+    return WD[new Date(d + 'T12:00:00Z').getUTCDay()] + ' ' + d.slice(8, 10) + '.' + d.slice(5, 7) + '.';
+  }
   function vorname(c) {
     var n = String(c.name || '').trim();
     if (!n || /gmbh|\bug\b|e\.v\.|&|\bkg\b|\bohg\b/i.test(n)) return '';
@@ -347,10 +342,10 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     else h.hidden = true;
     var kommend = c.buchungen.filter(function (b) { return b.status === 'gebucht' && !b.vorbei; });
     var rest = c.buchungen.filter(function (b) { return !(b.status === 'gebucht' && !b.vorbei); }).reverse();
-    el('mListe').innerHTML = kommend.length ? kommend.map(zeile).join('') : '<li><div class="z">Noch nichts gebucht. W&auml;hl unter &bdquo;Bevorstehend&ldquo; oder im Reiter &bdquo;Kurse&ldquo; einen Kurs aus.</div></li>';
+    el('mListe').innerHTML = kommend.map(zeile).join(''); el('mListe').hidden = !kommend.length; el('mAbsNote').hidden = !kommend.length;
     el('mAlt').innerHTML = rest.map(zeile).join('');
     el('mAltBox').hidden = !rest.length;
-    var sn = el('segN'); sn.textContent = kommend.length; sn.hidden = !kommend.length;
+    el('mGeb').hidden = !kommend.length && !rest.length;
     Array.prototype.forEach.call(el('mListe').querySelectorAll('[data-abs]'), function (b) { b.onclick = function () { absagen(b); }; });
     var nx = kommend.slice().sort(function (a, b) { return (a.datum + a.start) < (b.datum + b.start) ? -1 : 1; })[0], vn = vorname(c);
     el('mGruss').textContent = 'Hi' + (vn ? ' ' + vn : '') + ',';
@@ -369,15 +364,13 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       });
     });
     liste.sort(function (a, b) { return (a.t.datum + a.t.start) < (b.t.datum + b.t.start) ? -1 : 1; });
-    liste = liste.slice(0, 3);
+    liste = liste.slice(0, 4);
     if (!liste.length) { box.innerHTML = '<div class="kp-leer">Gerade sind keine weiteren Kurse buchbar.</div>'; return; }
     box.innerHTML = liste.map(function (x, i) {
-      var k = x.k, t = x.t, kap = Number(k.kapazitaet) || 0, voll = t.frei < 1;
-      var proz = kap ? Math.max(0, Math.min(100, Math.round((kap - t.frei) / kap * 100))) : 0;
-      return '<button type="button" class="mg-kc" data-i="' + i + '"><div class="mg-kc-d">' + esc(tagText(t.datum)) + '</div><div class="mg-kc-t">' + esc(k.titel) + '</div>'
-        + '<div class="mg-kc-m">' + esc(t.start) + ' &ndash; ' + esc(t.ende) + ' Uhr' + (k.minuten ? ' &middot; ' + esc(k.minuten) + ' Min.' : '') + (k.ort ? ' &middot; ' + esc(k.ort) : '') + '</div>'
-        + '<div class="mg-kc-f"><span class="' + (voll ? 'voll' : t.frei <= 3 ? 'knapp' : '') + '">' + (voll ? 'Ausgebucht' : t.frei + (t.frei === 1 ? ' Platz frei' : ' Pl&auml;tze frei')) + '</span>'
-        + (kap ? '<i class="mg-bar" aria-hidden="true"><b style="width:' + proz + '%"></b></i>' : '') + '</div></button>';
+      var k = x.k, t = x.t, voll = t.frei < 1;
+      return '<button type="button" class="mg-kr" data-i="' + i + '"><span class="mg-kr-z"><b>' + esc(tagKurz(t.datum)) + '</b>' + esc(t.start) + '</span>'
+        + '<span class="mg-kr-t"><b>' + esc(k.titel) + '</b><small>' + (k.minuten ? esc(k.minuten) + ' Min. &middot; ' : '') + esc(k.ort || '') + '</small></span>'
+        + '<span class="mg-kr-f ' + (voll ? 'voll' : t.frei <= 3 ? 'knapp' : '') + '">' + (voll ? 'Ausgebucht' : t.frei + (t.frei === 1 ? ' Platz' : ' Pl&auml;tze')) + '</span><span class="mg-kr-go" aria-hidden="true">&rsaquo;</span></button>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('[data-i]'), function (b) {
       b.onclick = function () { var x = liste[+b.getAttribute('data-i')]; bestaetigen(x.k, x.t); };
