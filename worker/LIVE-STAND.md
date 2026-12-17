@@ -45,3 +45,10 @@ Gebühr für kurzfristige Absage (Kurskarten): bis 24 h vor Beginn kostenlos (Ei
 
 ## worker-code-60 (17.12.2026)
 Neue Route /api/kurse/karte-pt (POST, Code + E-Mail wie karte-buchen): liefert PT-Karten (voucher:* mit kind=karte und buyer_email), kommende PT-Termine (Kartenbuchungen und Einzeltermine der nächsten 4 Monate), probe_moeglich. Block: worker/patches/mitglied-pt-block.js (Hook MITGLIED-PT-HOOK, am Dateiende; Router-Zeile nach karte-profil). Gebucht wird über die bestehenden /api/slots und /api/book (slots-Array, voucherCode). Version 67f798bc-eb0d-4775-8d64-5a3aa97b27c4.
+
+## worker-code-61 (17.12.2026)
+Personal Training im Mitgliederbereich erweitert (Block `worker/patches/mitglied-pt-block.js` ersetzt, Hook MITGLIED-PT-HOOK am Dateiende):
+- Neue Route /api/kurse/karte-pt-absagen: Kunde sagt einen PT-Termin mit Karte bis 12 h vorher selbst ab (moveRules), nutzt adminCancel (Einheit zurück auf die Karte, Platz frei, Kalender), Mail an Kunde und an Inhaber. Direkt bezahlte Termine (Probetraining, Einzelstunde) lassen sich nicht selbst absagen (keine Erstattung): Hinweis auf WhatsApp.
+- Anmeldung ohne Kurskarte: Router-Zeilen karte-code-senden / karte-code-pruefen rufen jetzt ptCodeSenden / ptCodePruefen auf. Mit Kurskarte laufen die alten mcCodeSenden / mcCodePruefen. Ohne Kurskarte: Code geht raus, wenn die E-Mail zu einer PT-Karte (voucher kind=karte, buyer_email), einer Buchung (Monate -3 bis +4) oder once:probe gehört. Ergebnis: PT-Sitzung `PT-<24 Hex>` (KV kurs:<p>:ptsess:<sha256>, 180 Tage), antwortet mit pt_only:true. ptAuth prüft sowohl PT-Sitzung als auch Kurskarte; karte-pt und karte-pt-absagen nutzen ptAuth.
+- karte-pt liefert zusätzlich person {name, phone}.
+Version 7f7d8608-1d96-4659-9c07-9678b59ab5d0.

@@ -20,7 +20,7 @@
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="mitglied.css?v=23">
+<link rel="stylesheet" href="mitglied.css?v=24">
 <script>
 /* Als installierte App (Startbildschirm): Startseite mit Anmelden, kein Cookie-Banner, kein Fußbereich */
 (function () {
@@ -76,7 +76,7 @@
       <div class="mg-form-logo" id="formLogo"></div>
       <button type="button" class="mg-back" id="welBack">&lsaquo; Zur&uuml;ck</button>
       <h2>Anmelden</h2>
-      <p class="gs-sub" id="loginSub">Gib die E-Mail-Adresse an, mit der du deine Karte gekauft hast. Du bekommst einen Code per Mail.</p>
+      <p class="gs-sub" id="loginSub">Gib die E-Mail-Adresse an, mit der du gebucht oder gekauft hast. Du bekommst einen Code per Mail.</p>
       <div id="stepMail">
         <div class="gs-field"><label for="email">E-Mail-Adresse</label><input id="email" name="email" type="email" autocomplete="email" required></div>
       </div>
@@ -216,7 +216,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     el('stepMail').hidden = n !== 1; el('stepCode').hidden = n !== 2; el('codeLinks').hidden = n !== 2;
     el('loginBtn').textContent = n === 1 ? 'Code senden' : 'Anmelden';
     el('email').readOnly = n === 2;
-    el('loginSub').textContent = n === 1 ? 'Gib die E-Mail-Adresse an, mit der du deine Karte gekauft hast. Du bekommst einen Code per Mail.' : 'Wir haben dir einen Code an ' + S.email + ' geschickt, falls dort eine Karte hinterlegt ist.';
+    el('loginSub').textContent = n === 1 ? 'Gib die E-Mail-Adresse an, mit der du gebucht oder gekauft hast. Du bekommst einen Code per Mail.' : 'Wir haben dir einen Code an ' + S.email + ' geschickt, falls dort eine Buchung oder Karte hinterlegt ist.';
     if (n === 2) { el('stepMail').hidden = false; el('otp').value = ''; el('otp').focus(); }
   }
   function codeSenden(neu) {
@@ -239,7 +239,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       if (r.s !== 200) { fail(r.d.error || 'Das hat nicht geklappt.'); return; }
       ls(function (l) { if (el('merken').checked) l.setItem('fd_mitglied', JSON.stringify({ code: r.d.code, email: S.email })); else l.removeItem('fd_mitglied'); });
       S.code = r.d.code; S.neu = true;
-      start(r.d);
+      start(r.d.pt_only ? ptKarteLeer(r.d) : r.d);
     }).catch(function () { btn.disabled = false; btn.textContent = 'Anmelden'; fail('Keine Verbindung.'); });
   };
   el('codeNeu').onclick = function () { codeSenden(true); };
@@ -283,7 +283,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     el('portal').hidden = false; innen(true);
     ansicht((location.hash || '').slice(1));
     zeigeKarte(card);
-    if (!S.gestartet) { S.gestartet = true; ladePT(); zeigeDaten(card); installNachOben(); renderInstall(); renderPush(); renderLock(); gebuehrRueckkehr(); }
+    if (!S.gestartet) { S.gestartet = true; ladePT(!!S.pt); zeigeDaten(card); installNachOben(); renderInstall(); if (!card.pt_only) renderPush(); renderLock(); gebuehrRueckkehr(); }
     if (S.daten) { plan(); return; }
     fetch(API_BASE + '/api/kurse?p=' + encodeURIComponent(P)).then(function (r) { return r.json(); }).then(function (d) {
       S.daten = d; plan();
@@ -329,6 +329,15 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   }
   function zeigeKarte(c) {
     S.card = c; if (c.absage_gebuehr_cents) GEB = c.absage_gebuehr_cents;
+    if (c.pt_only) {
+      /* Nur Personal Training, keine Kurskarte: Startseite ohne Kartenzeile */
+      el('mKarte').hidden = true; el('mHinweis').hidden = true;
+      el('mListe').innerHTML = ''; el('mListe').hidden = true; el('mAbsNote').hidden = true; el('mAlt').innerHTML = ''; el('mAltBox').hidden = true;
+      el('mGeb').hidden = !(S.pt && (S.pt.termine || []).length);
+      var v0 = vorname(c); el('mGruss').textContent = 'Hi' + (v0 ? ' ' + v0 : '') + ','; el('mSub').textContent = 'Such dir deine n\u00e4chste Session aus.';
+      angebot(); return;
+    }
+    el('mKarte').hidden = false;
     var punkte = '';
     for (var i = 0; i < c.anzahl; i++) punkte += '<i class="' + (i < c.genutzt ? 'voll' : '') + '"></i>';
     el('mKarte').innerHTML = '<div class="mg-k-l"><div class="mg-k-zahl"><b>' + c.frei + '</b> von ' + c.anzahl + ' Einheiten frei</div>'
@@ -426,6 +435,10 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     e.textContent = t; e.hidden = false;
   }
   /* ---------- Personal Training (Karten und Termine h&auml;ngen an der E-Mail-Adresse) ---------- */
+  function ptKarteLeer(d) {
+    var pf = d.profil || {};
+    return { code: d.code, art: 'pt', label: 'Personal Training', anzahl: 0, genutzt: 0, frei: 0, bis: '2000-01-01', name: d.name || pf.name || '', profil: pf, abgelaufen: true, pt_only: true, buchungen: [] };
+  }
   var PT_DEF = { probe: 3900, training: 11900, karte4: { u: 10900, t: 43600 }, karte8: { u: 9900, t: 79200 } };
   function ptPreis() {
     var s = S.ptSlots || {}, pr = s.prices || {}, ca = s.cards || {};
@@ -472,17 +485,18 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     if (termine.length) {
       var n = termine[0];
       h += '<div class="mg-sek"><h2>Dein n&auml;chster Termin</h2></div><div class="mg-pt-next"><div class="mg-pt-d">' + ptZeit(n) + '</div><div class="mg-pt-o">' + esc(n.label || 'Personal Training') + (ptOrt(n) ? ' &middot; ' + ptOrt(n) : '') + '</div>'
-        + (n.verschiebbar ? '<a class="btn btn-ghost" href="termin-verschieben.html?id=' + encodeURIComponent(n.id) + '">Verschieben</a>' : '<p class="small mg-note">Verschieben ist nicht mehr m&ouml;glich, weil weniger als 12 Stunden bis zum Termin bleiben.</p>') + '</div>';
+        + (n.verschiebbar ? '<div class="mg-pt-btns"><a class="btn btn-ghost" href="termin-verschieben.html?id=' + encodeURIComponent(n.id) + '">Verschieben</a>' + (n.karte ? '<button type="button" class="btn btn-ghost" data-ptabs="' + esc(n.id) + '">Absagen</button>' : '') + '</div>' : '<p class="small mg-note">Verschieben und Absagen sind nicht mehr m&ouml;glich, weil weniger als 12 Stunden bis zum Termin bleiben. Bei Fragen schreib mir kurz per WhatsApp.</p>') + '</div>';
       if (termine.length > 1) h += '<ul class="ku-termine mg-pt-mehr">' + termine.slice(1).map(function (t) {
-        return '<li><div><div class="d">' + esc(t.label || 'Personal Training') + '</div><div class="z">' + ptZeit(t) + (t.verschiebbar ? ' <a class="ku-glink" href="termin-verschieben.html?id=' + encodeURIComponent(t.id) + '">Verschieben</a>' : '') + '</div></div></li>';
+        return '<li><div><div class="d">' + esc(t.label || 'Personal Training') + '</div><div class="z">' + ptZeit(t) + (t.verschiebbar ? ' <a class="ku-glink" href="termin-verschieben.html?id=' + encodeURIComponent(t.id) + '">Verschieben</a>' + (t.karte ? ' <button type="button" class="ku-glink mg-pt-lnk" data-ptabs="' + esc(t.id) + '">Absagen</button>' : '') : '') + '</div></div></li>';
       }).join('') + '</ul>';
-      h += '<p class="small mg-note">Verschieben ist kostenlos bis 12&nbsp;Stunden vor dem Termin. Zum Absagen schreib mir bitte kurz per WhatsApp: <a href="https://wa.me/491776311404">0177&nbsp;6311404</a>.</p>';
+      h += '<p class="small mg-note">Verschieben und Absagen sind kostenlos bis 12&nbsp;Stunden vor dem Termin. Bei einer Absage kommt die Einheit zur&uuml;ck auf deine Karte und der Platz wird frei. Einen direkt bezahlten Einzeltermin sagst du bitte per WhatsApp ab: <a href="https://wa.me/491776311404">0177&nbsp;6311404</a>.</p>';
     } else if (zeig) h += '<p class="gs-sub mg-pt-intro">Du hast gerade keinen Personal-Training-Termin gebucht.</p>';
     if (nutz) h += '<button type="button" class="btn btn-blitz mg-pt-cta" data-ptbuch="1">Neuen Termin buchen</button>';
     h += '<details class="mg-alt mg-pt-neu"' + (nutz ? '' : ' open') + '><summary>Neue Karte kaufen</summary>' + ptAngebote(pt.probe_moeglich !== false && !zeig) + '</details>'
       + '<a class="mg-konto-zeile" href="termin-buchen.html">PT-Karte mit anderer E-Mail? Code eingeben<span aria-hidden="true">&rsaquo;</span></a>';
     box.innerHTML = h;
     var cta = box.querySelector('[data-ptbuch]'); if (cta) cta.onclick = function () { ptBuchen(); };
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ptabs]'), function (b) { b.onclick = function () { ptAbsagen(b.getAttribute('data-ptabs')); }; });
   }
   /* Personal-Training-Termine auch unter &bdquo;Meine Termine&ldquo; auf der Startseite */
   function ptStartListe() {
@@ -494,8 +508,8 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     box.hidden = !t.length;
     if (t.length) el('mGeb').hidden = false;
   }
-  function ladePT() {
-    var a = api('/karte-pt', { p: P, code: S.code, email: S.email }).then(function (r) { if (r.s === 200 && r.d && r.d.ok) S.pt = r.d; }).catch(function () {});
+  function ladePT(vorhanden) {
+    var a = vorhanden ? Promise.resolve() : api('/karte-pt', { p: P, code: S.code, email: S.email }).then(function (r) { if (r.s === 200 && r.d && r.d.ok) S.pt = r.d; }).catch(function () {});
     var b = S.ptSlots ? Promise.resolve() : fetch(API_BASE + '/api/slots').then(function (r) { return r.json(); }).then(function (d) { S.ptSlots = d; }).catch(function () {});
     return Promise.all([a, b]).then(function () { renderPT(); ptStartListe(); });
   }
@@ -547,6 +561,22 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       }
       zeichne();
     }).catch(function () { box.innerHTML = '<h3 id="kTitel">Termin buchen</h3><p>Die Termine lassen sich gerade nicht laden.</p><div class="ku-act"><button type="button" class="btn btn-ghost" id="ptZu">Schlie&szlig;en</button></div>'; el('ptZu').onclick = ptZu; });
+  }
+  function ptAbsagen(id) {
+    clear();
+    var t = ((S.pt && S.pt.termine) || []).filter(function (x) { return x.id === id; })[0], box = el('mKauf'); if (!t) return;
+    el('mSheet').hidden = false; document.body.classList.add('mg-sheet-offen');
+    box.innerHTML = '<h3 id="kTitel">Termin absagen?</h3><p>' + ptZeit(t) + (ptOrt(t) ? '<br>' + ptOrt(t) : '') + '</p>'
+      + '<p class="small mg-note">Die Einheit kommt zur&uuml;ck auf deine Karte, der Platz wird frei und du kannst neu buchen.</p>'
+      + '<div class="ku-act"><button type="button" class="btn btn-blitz" id="paGo">Ja, Termin absagen</button><button type="button" class="btn btn-ghost" id="ptZu">Termin behalten</button></div>';
+    el('ptZu').onclick = ptZu;
+    el('paGo').onclick = function () {
+      var g = el('paGo'); g.disabled = true; g.textContent = 'Moment \u2026';
+      api('/karte-pt-absagen', { p: P, code: S.code, email: S.email, id: id }).then(function (r) {
+        if (r.s === 200) { ptZu(); note('<b>Abgesagt.</b> ' + ptZeit(t) + '. Deine Einheit ist wieder auf der Karte.'); ladePT(); return; }
+        g.disabled = false; g.textContent = 'Ja, Termin absagen'; ptFehler(r.d.error || 'Das hat nicht geklappt. Bitte versuch es noch einmal.');
+      }).catch(function () { g.disabled = false; g.textContent = 'Ja, Termin absagen'; ptFehler('Keine Verbindung.'); });
+    };
   }
   function ptFehler(t) {
     var e = el('kFehler');
@@ -724,6 +754,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   /* ---------- Meine Daten ---------- */
   function zeigeDaten(c) {
     var p = c.profil || {};
+    el('datenForm').classList.toggle('mg-pt-only', !!c.pt_only);
     el('dName').value = p.name || c.name || ''; el('dMail').value = p.email || S.email || '';
     el('dTel').value = p.phone || ''; el('dStr').value = p.strasse || ''; el('dPlz').value = p.plz || ''; el('dOrt').value = p.ort || '';
   }
@@ -909,6 +940,14 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   function autoLogin() {
     var g = gespeichert; if (!g) return;
     S.email = g.email;
+    if (String(g.code || '').indexOf('PT-') === 0) {
+      api('/karte-pt', { p: P, code: g.code, email: g.email }).then(function (r) {
+        if (r.s !== 200 || !r.d || !r.d.ok) { ls(function (l) { l.removeItem('fd_mitglied'); l.removeItem('fd_mitglied_lock'); }); el('loginForm').hidden = false; el('lockBox').hidden = true; zeigeStart(); return; }
+        S.code = g.code; S.pt = r.d; var pe = r.d.person || {};
+        start(ptKarteLeer({ code: g.code, name: pe.name, profil: { name: pe.name || '', email: g.email, phone: pe.phone || '' } }));
+      }).catch(function () { el('loginForm').hidden = false; el('lockBox').hidden = true; zeigeStart(); fail('Keine Verbindung.'); });
+      return;
+    }
     api('/karte', { p: P, code: g.code, email: g.email }).then(function (r) {
       if (r.s !== 200) { ls(function (l) { l.removeItem('fd_mitglied'); l.removeItem('fd_mitglied_lock'); }); el('loginForm').hidden = false; el('lockBox').hidden = true; zeigeStart(); return; }
       S.code = r.d.code; start(r.d);
