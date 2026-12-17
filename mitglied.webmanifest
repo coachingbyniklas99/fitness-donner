@@ -1,8 +1,8 @@
 {
   "id": "/mitglied.html",
-  "name": "Fitness Donner Kurse",
-  "short_name": "FD Kurse",
-  "description": "Kurse buchen und absagen mit deiner Kurskarte",
+  "name": "FD Member Area",
+  "short_name": "FD Member Area",
+  "description": "Mitgliederbereich von Fitness Donner: Kurse, Termine und Karten",
   "lang": "de",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
