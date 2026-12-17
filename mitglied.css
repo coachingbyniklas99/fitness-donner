@@ -106,3 +106,64 @@ html.mg-wel body:not(.mg-in) .mg-welcome{display:block;position:fixed;inset:0;z-
 .mg-wel-unten{position:absolute;left:0;right:0;bottom:0;padding:0 24px calc(30px + env(safe-area-inset-bottom))}
 .mg-wel-unten .btn{display:block;width:100%;min-height:58px;padding:0 20px;font-size:15px;letter-spacing:.16em}
 html.mg-app .mg-form-logo{display:block;margin:2px 0 18px}
+
+/* ---------- Eingeloggt: untere Leiste, Startseite mit Kursangebot ---------- */
+.mg-tab{display:none}
+body.mg-in .mg-tab{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(21,23,28,.97);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.mg-tab[hidden]{display:none!important}
+.mg-tab button{flex:1 1 0;min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;font:inherit;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--muted);background:none;border:0;border-radius:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mg-tab button.on{color:var(--blitz)}
+.mg-tab svg{display:block}
+body.mg-in .tk-section{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body.mg-in .mb{justify-content:center}
+.mg-gruss{margin:2px 0 18px}
+.mg-gruss h1{margin:0;text-transform:none;font-family:var(--display);font-size:38px;line-height:1.1;letter-spacing:.01em}
+.mg-gruss p{margin:6px 0 0;color:#c9cbd0;font-size:15px;line-height:1.45}
+.mg-hint{margin-top:12px}
+.mg-sek{display:flex;align-items:baseline;justify-content:space-between;margin:30px 0 12px}
+.mg-sek h2,.mg-sek-h{margin:0;font-family:var(--display);font-size:26px;line-height:1.1}
+.mg-sek-h{margin:30px 0 12px}
+.mg-alle{min-height:44px;padding:0 2px;font:inherit;font-size:14px;font-weight:600;color:var(--blitz);background:none;border:0;cursor:pointer}
+.mg-seg{display:flex;gap:4px;padding:4px;margin:0 0 14px;background:rgba(236,233,226,.06);border:1px solid var(--line)}
+.mg-seg button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);background:none;border:0;border-radius:0;cursor:pointer}
+.mg-seg button.on{background:var(--bone);color:#15171C}
+.mg-seg-n{min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;line-height:1;background:var(--blitz);color:#15171C;border-radius:10px}
+.mg-seg-n[hidden]{display:none}
+.mg-kc{display:block;width:100%;margin:0 0 10px;padding:16px 18px;text-align:left;font:inherit;color:var(--bone);background:rgba(236,233,226,.04);border:1px solid var(--line);border-radius:0;cursor:pointer}
+.mg-kc:active{background:rgba(236,233,226,.08)}
+.mg-kc-d{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blitz)}
+.mg-kc-t{margin-top:6px;font-family:var(--display);font-size:22px;line-height:1.2}
+.mg-kc-m{margin-top:4px;font-size:14px;color:#c9cbd0}
+.mg-kc-f{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px;font-weight:600;color:#c9cbd0}
+.mg-kc-f .knapp{color:var(--blitz)}.mg-kc-f .voll{color:var(--muted)}
+.mg-bar{flex:1;height:5px;background:rgba(236,233,226,.14);overflow:hidden}
+.mg-bar b{display:block;height:100%;background:var(--blitz)}
+.mg-pt{display:flex;align-items:center;gap:14px;width:100%;margin:0;padding:12px 16px 12px 12px;text-align:left;font:inherit;color:var(--bone);background:#0c0d10;border:1px solid var(--line);border-radius:0;cursor:pointer}
+.mg-pt img{flex:none;width:72px;height:72px;object-fit:cover;object-position:50% 20%;display:block}
+.mg-pt-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mg-pt-t b{font-family:var(--display);font-size:21px;font-weight:400;line-height:1.15}
+.mg-pt-t small{font-size:13px;color:var(--muted)}
+.mg-pt-go{flex:none;font-size:34px;line-height:1;color:var(--blitz)}
+.mg-trn{display:flex;gap:14px;align-items:flex-start;margin:0 0 18px}
+.mg-trn img{flex:none;width:96px;height:96px;object-fit:cover;object-position:50% 20%}
+.mg-trn p{margin:0}
+.mg-konto{margin-top:34px;border-top:1px solid var(--line)}
+.mg-konto a,.mg-konto button{display:flex;align-items:center;width:100%;min-height:56px;padding:0 4px;font:inherit;font-size:17px;color:var(--bone);background:none;border:0;border-bottom:1px solid var(--line);text-align:left;text-decoration:none;cursor:pointer;border-radius:0}
+.mg-konto #logout{color:var(--muted)}
+.mg-konto .mb-legal{margin:20px 0 0;font-size:13px;color:var(--muted)}
+.mg-konto .mb-legal a{display:inline;min-height:0;padding:0;font-size:13px;color:var(--muted);border:0;text-decoration:underline}
+/* Karte kaufen: Fenster von unten */
+.mg-sheet{position:fixed;inset:0;z-index:90}
+.mg-sheet[hidden]{display:none}
+.mg-sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.62)}
+.mg-sheet-box{position:absolute;left:0;right:0;bottom:0;max-height:92dvh;overflow:auto;padding:22px 18px calc(22px + env(safe-area-inset-bottom));background:#15171C;border-top:2px solid var(--blitz)}
+.mg-sheet-box h3{margin:0 0 14px;font-family:var(--display);font-size:26px;font-weight:400}
+body.mg-sheet-offen{overflow:hidden}
+.mg-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.mg-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:96px;padding:14px;text-align:left;font:inherit;color:var(--bone);background:none;border:1px solid var(--line);border-radius:0;cursor:pointer}
+.mg-opt b{font-size:16px}.mg-opt span{font-family:var(--display);font-size:26px;line-height:1.2}.mg-opt small{font-size:12px;color:var(--muted)}
+.mg-opt.on{border-color:var(--blitz);background:rgba(239,185,46,.1)}
+.mg-sheet-box .ku-act{margin-top:14px}
+.mg-sheet-box .ku-act .btn{width:100%;text-align:center}
+.mg-confirm .ku-act .btn{width:100%;text-align:center;display:flex;justify-content:center;align-items:center}
+@media (min-width:700px){body.mg-in .mg-tab{max-width:640px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}}
