@@ -20,10 +20,24 @@
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="mitglied.css?v=8">
-<script src="consent.js?v=2" defer></script>
+<link rel="stylesheet" href="mitglied.css?v=10">
+<script>
+/* Als installierte App (Startbildschirm): Startseite mit Anmelden, kein Cookie-Banner, kein Fußbereich */
+(function () {
+  var h = document.documentElement, app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (app) {
+    h.classList.add('mg-app');
+    try { if (!localStorage.getItem('fd_mitglied')) h.classList.add('mg-wel'); } catch (e) { h.classList.add('mg-wel'); }
+  } else { var c = document.createElement('script'); c.src = 'consent.js?v=2'; c.defer = true; document.head.appendChild(c); }
+})();
+</script>
 </head>
 <body>
+<div class="mg-bg" aria-hidden="true"><img src="mitglied-start.webp" alt="" width="1080" height="2336" decoding="async"></div>
+<div class="mg-welcome" id="welcome">
+  <div class="mg-wel-mitte"><div class="mg-wel-logo" id="welLogo"></div><div class="mg-wel-eb">Mitgliederbereich</div></div>
+  <div class="mg-wel-unten"><button type="button" class="btn btn-blitz" id="welBtn">Anmelden</button></div>
+</div>
 <header class="mb" id="mbBar">
   <a class="mb-logo" id="mbLogo" href="index.html" aria-label="Fitness Donner"><svg width="104" style="display:block" aria-hidden="true" viewBox="0 0 300 110" xmlns="http://www.w3.org/2000/svg">
   <g class="lg-f">
@@ -69,6 +83,8 @@
     <div id="error" class="gs-error" hidden></div>
 
     <form class="gs-form" id="loginForm" autocomplete="on">
+      <div class="mg-form-logo" id="formLogo"></div>
+      <button type="button" class="mg-back" id="welBack">&lsaquo; Zur&uuml;ck</button>
       <h2>Anmelden</h2>
       <p class="gs-sub" id="loginSub">Gib die E-Mail-Adresse an, mit der du deine Karte gekauft hast. Du bekommst einen Code per Mail.</p>
       <div id="stepMail">
@@ -81,7 +97,7 @@
       <label class="mg-merk"><input type="checkbox" id="merken"> Auf diesem Ger&auml;t angemeldet bleiben</label>
       <button type="submit" class="btn btn-blitz" id="loginBtn">Code senden</button>
       <p class="small" id="codeLinks" hidden style="margin-top:14px"><button type="button" class="mg-link" id="codeNeu">Neuen Code senden</button> &middot; <button type="button" class="mg-link" id="codeAndere">Andere E-Mail-Adresse</button></p>
-      <p class="small" style="color:var(--muted);margin-top:16px">Noch keine Karte? Du findest die 5er- und 10er-Karte bei den <a href="preise.html" style="color:var(--blitz)">Kursen</a>.</p>
+      <p class="small mg-keine" style="color:var(--muted);margin-top:16px">Noch keine Karte? Du findest die 5er- und 10er-Karte bei den <a href="preise.html" style="color:var(--blitz)">Kursen</a>.</p>
     </form>
 
     <div class="mg-lock" id="lockBox" hidden>
@@ -202,6 +218,12 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   };
   el('codeNeu').onclick = function () { codeSenden(true); };
   el('codeAndere').onclick = function () { clear(); schrittWahl(1); el('email').focus(); };
+  /* Startbildschirm der installierten App */
+  var HTML = document.documentElement, APP = HTML.classList.contains('mg-app');
+  function zeigeStart() { if (APP) { HTML.classList.add('mg-wel'); window.scrollTo(0, 0); } }
+  (function () { var lg = el('mbLogo').querySelector('svg'); if (lg) { var k = lg.cloneNode(true); k.setAttribute('width', '250'); el('welLogo').appendChild(k); var k2 = lg.cloneNode(true); k2.setAttribute('width', '120'); el('formLogo').appendChild(k2); } })();
+  el('welBtn').onclick = function () { HTML.classList.remove('mg-wel'); window.scrollTo(0, 0); };
+  el('welBack').onclick = function () { clear(); zeigeStart(); };
   el('logout').onclick = function () {
     ls(function (l) { l.removeItem('fd_mitglied'); l.removeItem('fd_mitglied_lock'); });
     location.href = 'mitglied.html?p=' + encodeURIComponent(P);
@@ -234,7 +256,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   el('mbLogo').onclick = function (e) { if (document.body.classList.contains('mg-in')) { e.preventDefault(); try { history.replaceState(null, '', '#start'); } catch (x) {} ansicht('start'); } };
 
   function start(card) {
-    el('loginForm').hidden = true;
+    el('loginForm').hidden = true; HTML.classList.remove('mg-wel');
     el('portal').hidden = false; innen(true);
     ansicht((location.hash || '').slice(1));
     zeigeKarte(card);
@@ -561,9 +583,9 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var g = gespeichert; if (!g) return;
     S.email = g.email;
     api('/karte', { p: P, code: g.code, email: g.email }).then(function (r) {
-      if (r.s !== 200) { ls(function (l) { l.removeItem('fd_mitglied'); l.removeItem('fd_mitglied_lock'); }); el('loginForm').hidden = false; el('lockBox').hidden = true; return; }
+      if (r.s !== 200) { ls(function (l) { l.removeItem('fd_mitglied'); l.removeItem('fd_mitglied_lock'); }); el('loginForm').hidden = false; el('lockBox').hidden = true; zeigeStart(); return; }
       S.code = r.d.code; start(r.d);
-    }).catch(function () { el('loginForm').hidden = false; el('lockBox').hidden = true; fail('Keine Verbindung.'); });
+    }).catch(function () { el('loginForm').hidden = false; el('lockBox').hidden = true; zeigeStart(); fail('Keine Verbindung.'); });
   }
 
   // Direkt anmelden, wenn die Anmeldung auf diesem Gerät gemerkt wurde (mit Sperre erst nach Face ID)
