@@ -72,8 +72,8 @@ a,button,summary,label{touch-action:manipulation}
 
 /* Browser-Auswahl der Installationsanleitung */
 .mg-tabs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.mg-tab{min-height:44px;padding:0 14px;border:1px solid var(--line);background:none;color:var(--bone);font:inherit;font-size:14px;cursor:pointer;border-radius:0}
-.mg-tab.on{background:var(--blitz);border-color:var(--blitz);color:#15171C;font-weight:700}
+.mg-btab{min-height:44px;padding:0 10px;border:1px solid var(--line);background:none;color:var(--bone);font:inherit;font-size:13px;cursor:pointer;border-radius:0}
+.mg-btab.on{background:var(--blitz);border-color:var(--blitz);color:#15171C;font-weight:700}
 
 .mg-hilfe{display:flex;gap:10px;align-items:center;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px;line-height:1.4;color:var(--muted)}
 .mg-hilfe svg{flex:none}
@@ -314,3 +314,8 @@ body.mg-sheet-offen{overflow:hidden}
 .mg-pt-btns .btn{flex:1 1 140px;display:inline-flex;justify-content:center;align-items:center}
 .mg-pt-lnk{background:none;border:0;padding:0;font:inherit;color:var(--blitz);text-decoration:underline;cursor:pointer}
 .mg-pt-only .gs-field:nth-child(n+3),.mg-pt-only .mg-zwei,.mg-pt-only #dBtn,.mg-pt-only #dOk,.mg-pt-only details{display:none}
+
+/* Im Browser am Handy: nur die Anleitung "App zum Startbildschirm", sonst nichts */
+html.mg-gate .page-hero,html.mg-gate #loginForm,html.mg-gate #lockBox,html.mg-gate #portal,html.mg-gate #error,html.mg-gate #mgTab{display:none!important}
+html.mg-gate .tk-section .wrap{padding-top:28px;padding-bottom:36px}
+html.mg-gate .mg-gate-box h2{margin:0 0 8px}

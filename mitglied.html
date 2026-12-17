@@ -20,7 +20,7 @@
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="mitglied.css?v=24">
+<link rel="stylesheet" href="mitglied.css?v=27">
 <script>
 /* Als installierte App (Startbildschirm): Startseite mit Anmelden, kein Cookie-Banner, kein Fußbereich */
 (function () {
@@ -28,7 +28,13 @@
   if (app) {
     h.classList.add('mg-app');
     try { if (!localStorage.getItem('fd_mitglied')) h.classList.add('mg-wel'); } catch (e) { h.classList.add('mg-wel'); }
-  } else { var c = document.createElement('script'); c.src = 'consent.js?v=2'; c.defer = true; document.head.appendChild(c); }
+  } else {
+    var c = document.createElement('script'); c.src = 'consent.js?v=2'; c.defer = true; document.head.appendChild(c);
+    /* Im Browser am Handy: erst die App zum Startbildschirm hinzufuegen, dann geht es weiter (Testweg: ?ohne-app=1) */
+    var mob = /iPad|iPhone|iPod|Android/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), frei = false;
+    try { if (/[?&]ohne-app=1/.test(location.search)) sessionStorage.setItem('fd_ohne_app', '1'); frei = !!sessionStorage.getItem('fd_ohne_app'); } catch (e) {}
+    if (mob && !frei) h.classList.add('mg-gate');
+  }
 })();
 </script>
 </head>
@@ -71,6 +77,8 @@
 <section class="tk-section">
   <div class="wrap">
     <div id="error" class="gs-error" hidden></div>
+
+    <div class="gs-form mg-gate-box" id="gateBox" hidden></div>
 
     <form class="gs-form" id="loginForm" autocomplete="on">
       <div class="mg-form-logo" id="formLogo"></div>
@@ -245,7 +253,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   el('codeNeu').onclick = function () { codeSenden(true); };
   el('codeAndere').onclick = function () { clear(); schrittWahl(1); el('email').focus(); };
   /* Startbildschirm der installierten App */
-  var HTML = document.documentElement, APP = HTML.classList.contains('mg-app');
+  var HTML = document.documentElement, APP = HTML.classList.contains('mg-app'), GATE = HTML.classList.contains('mg-gate');
   function zeigeStart() { if (APP) { HTML.classList.add('mg-wel'); window.scrollTo(0, 0); } }
   (function () { var lg = el('mbLogo').querySelector('svg'); if (lg) { var k = lg.cloneNode(true); k.setAttribute('width', '250'); el('welLogo').appendChild(k); var k2 = lg.cloneNode(true); k2.setAttribute('width', '120'); el('formLogo').appendChild(k2); } })();
   el('welBtn').onclick = function () { HTML.classList.remove('mg-wel'); window.scrollTo(0, 0); };
@@ -775,7 +783,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var ANDROID = /Android/.test(UA);
   var STANDALONE = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var installEvt = null;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; if (S.gestartet) renderInstall(); });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; if (S.gestartet || GATE) renderInstall(); });
   /* Direkt nach der Anmeldung zuerst die Anleitung zeigen, bis die App installiert oder „Später“ getippt wurde. */
   function installNachOben() {
     if (STANDALONE || !(IOS || ANDROID || installEvt)) return;
@@ -799,8 +807,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   function standardTab() { if (IOS) return BR === 'Safari' ? 'safari' : 'chrome'; if (ANDROID) return 'android'; return 'safari'; }
   function kopierKnopf() { return '<button type="button" class="btn btn-blitz" id="aLinkKopie" style="margin:0">Link kopieren</button>'; }
   function tabSafari() {
-    return '<span class="small" style="color:var(--muted);display:block;margin-top:12px">Kurzes Video, 22 Sekunden. Du siehst, wo du tippen musst.</span>'
-      + '<video id="aVideo" controls playsinline preload="metadata" poster="video/startbildschirm-iphone.jpg" style="display:block;width:100%;max-width:300px;margin:10px auto 0;border-radius:14px;background:#000"><source src="video/startbildschirm-iphone.mp4" type="video/mp4"></video>'
+    return '<video id="aVideo" controls playsinline preload="metadata" poster="video/startbildschirm-iphone.jpg" style="display:block;width:100%;max-width:300px;margin:14px auto 0;border-radius:14px;background:#000"><source src="video/startbildschirm-iphone.mp4" type="video/mp4"></video>'
       + '<span class="small" style="color:var(--muted);display:block;margin-top:12px">Sieht es bei dir anders aus, zum Beispiel auf einem &auml;lteren iPhone? Tippe unten in der Leiste auf <b>Teilen</b> ' + ICON_TEILEN + ' und dann auf <b>&bdquo;Zum Home-Bildschirm&ldquo;</b>.</span>';
   }
   function tabChrome() {
@@ -814,22 +821,25 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     return schritte(['Tippe oben rechts auf die drei Punkte <b>&#8942;</b>.', 'Tippe auf <b>&bdquo;App installieren&ldquo;</b>. Hei&szlig;t der Punkt bei dir anders, ist es <b>&bdquo;Zum Startbildschirm hinzuf&uuml;gen&ldquo;</b>.', 'Best&auml;tige mit <b>&bdquo;Installieren&ldquo;</b> bzw. <b>&bdquo;Hinzuf&uuml;gen&ldquo;</b>.', NACH]);
   }
   function renderInstall() {
-    var b = el('aInstall');
+    var b = el(GATE ? 'gateBox' : 'aInstall');
+    if (GATE) b.hidden = false;
     if (STANDALONE) { b.hidden = false; b.innerHTML = '<b>Als App ge&ouml;ffnet</b><span class="small" style="color:var(--muted)">Du nutzt den Mitgliederbereich schon als App auf deinem Startbildschirm.</span>'; return; }
-    var h = '<b>Als App auf den Startbildschirm</b><span class="small" style="color:var(--muted)">Dann ist dein Mitgliederbereich mit einem Tipp offen. Die Anmeldung l&auml;uft dort wie hier per E-Mail-Code.</span>';
+    var h = GATE ? '<h2>App zum Startbildschirm hinzuf&uuml;gen</h2><p class="gs-sub" style="margin:0">Schau dir kurz das Video an. Danach sind Kurs- und Terminbuchung freigeschaltet.</p>'
+      : '<b>Als App auf den Startbildschirm</b><span class="small" style="color:var(--muted)">Dann ist dein Mitgliederbereich mit einem Tipp offen. Die Anmeldung l&auml;uft dort wie hier per E-Mail-Code.</span>';
     if (IOS || ANDROID) {
       if (!TAB) TAB = standardTab();
       var tabs = [['safari', 'iPhone &middot; Safari'], ['chrome', 'iPhone &middot; Chrome'], ['android', 'Android']];
-      h += '<span class="small" style="color:var(--muted);display:block;margin-top:12px">Welchen Browser nutzt du?</span><div class="mg-tabs" role="tablist">'
-        + tabs.map(function (t) { return '<button type="button" role="tab" class="mg-tab' + (TAB === t[0] ? ' on' : '') + '" data-t="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+      h += '<div class="mg-tabs" role="tablist" style="margin-top:14px">'
+        + tabs.map(function (t) { return '<button type="button" role="tab" class="mg-btab' + (TAB === t[0] ? ' on' : '') + '" data-t="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
       h += TAB === 'safari' ? tabSafari() : TAB === 'chrome' ? tabChrome() : tabAndroid();
     } else {
       h += '<span class="small" style="color:var(--muted);display:block;margin-top:6px">Am Handy: &Ouml;ffne diese Seite in Safari (iPhone) oder Chrome (Android) und f&uuml;ge sie zum Startbildschirm hinzu.</span>';
     }
     h += '<p class="mg-hilfe"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>Klappt etwas nicht? Schreib mir per <a href="https://wa.me/491776311404" target="_blank" rel="noopener">WhatsApp</a> oder ruf an: <a href="tel:+491776311404">0177 6311404</a></span></p>';
+    if (GATE) h += '<p style="color:var(--muted);font-size:14px;line-height:1.5;margin:14px 0 0">Danach &ouml;ffnest du den Mitgliederbereich &uuml;ber das neue Symbol auf deinem Startbildschirm und meldest dich dort an.</p>';
     if (b.getAttribute('data-oben')) h += '<button type="button" class="mg-link" id="aSpaeter" style="margin-top:12px">Sp&auml;ter</button>';
     b.hidden = false; b.innerHTML = h;
-    Array.prototype.forEach.call(b.querySelectorAll('.mg-tab'), function (t) { t.onclick = function () { TAB = t.getAttribute('data-t'); renderInstall(); }; });
+    Array.prototype.forEach.call(b.querySelectorAll('.mg-btab'), function (t) { t.onclick = function () { TAB = t.getAttribute('data-t'); renderInstall(); }; });
     if (el('aSpaeter')) el('aSpaeter').onclick = function () {
       ls(function (l) { l.setItem('fd_install_spaeter', '1'); });
       b.removeAttribute('data-oben'); document.querySelector('.mg-sec').insertBefore(b, document.querySelector('.mg-sec').children[1]); renderInstall();
@@ -955,7 +965,8 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   }
 
   // Direkt anmelden, wenn die Anmeldung auf diesem Gerät gemerkt wurde (mit Sperre erst nach Face ID)
-  if (gespeichert) {
+  if (GATE) renderInstall();
+  else if (gespeichert) {
     if (SPERRE) { sperrbild(); versuchEntsperren(); }
     else autoLogin();
   }
