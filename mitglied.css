@@ -259,3 +259,18 @@ body.mg-sheet-offen{overflow:hidden}
 .mg-ku-more{appearance:none;background:none;border:0;color:var(--blitz);font:600 14px var(--body);padding:0 4px;min-height:48px;cursor:pointer}
 .mg-ku-act{margin-top:18px}
 .mg-ku-act .btn{width:100%}
+
+/* Kursübersicht als Slider: Kurse nebeneinander, seitlich wischen */
+.mg-ku-sl{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin:0 -20px;padding:0 20px 4px;scroll-padding:0 20px;scrollbar-width:none;align-items:stretch}
+.mg-ku-sl::-webkit-scrollbar{display:none}
+.mg-ku-sl .mg-ku{flex:0 0 86%;scroll-snap-align:start;margin:0;display:flex;flex-direction:column;min-width:0}
+.mg-ku-sl .mg-ku-bild{margin:0;aspect-ratio:1/1}
+.mg-ku-sl .mg-ku-bild img{object-position:50% 20%}
+.mg-ku-sl .mg-ku-body{display:flex;flex-direction:column;flex:1;padding:0 2px}
+.mg-ku-sl .mg-ku-body h3{font-size:30px}
+.mg-ku-sl .mg-ku-act{margin-top:auto;padding-top:18px}
+.mg-ku-dots{display:flex;justify-content:center;gap:8px;margin:14px 0 6px}
+.mg-ku-dots i{width:8px;height:8px;border-radius:50%;background:rgba(236,233,226,.25);display:block}
+.mg-ku-dots i.on{background:var(--blitz)}
+.mg-ku-sl{margin-top:16px}
+.mg-ku-sl .mg-ku-body h3{min-height:2.04em}

@@ -20,7 +20,7 @@
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="mitglied.css?v=21">
+<link rel="stylesheet" href="mitglied.css?v=22">
 <script>
 /* Als installierte App (Startbildschirm): Startseite mit Anmelden, kein Cookie-Banner, kein Fußbereich */
 (function () {
@@ -489,14 +489,9 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   function datD(s) { var q = String(s).split('-'); return new Date(+q[0], +q[1] - 1, +q[2]); }
   function kuBild(k) {
     var txt = (k.ort || '') + ' ' + (k.titel || '') + ' ' + (k.kategorie || '');
-    if (/pride|hyrox/i.test(txt)) return 'kurse-hyrox-640.webp';
-    if (/pulse|power|forged/i.test(txt)) return 'kurse-pulse-700.webp';
+    if (/pride|hyrox/i.test(txt)) return 'kurse-hyrox-1000.webp';
+    if (/pulse|power|forged/i.test(txt)) return 'kurse-pulse-1100.webp';
     return k.bild || '';
-  }
-  function kuPille(t) {
-    if (t.frei < 1) return '<span class="mg-ku-p voll">Ausgebucht</span>';
-    if (t.frei <= 3) return '<span class="mg-ku-p knapp">Noch ' + t.frei + (t.frei === 1 ? ' Platz' : ' Pl&auml;tze') + '</span>';
-    return '<span class="mg-ku-p gut">' + t.frei + ' frei</span>';
   }
   /* Kursübersicht: pro Kurs eine Karte wie auf der Webseite, gebucht wird direkt darin */
   function plan() {
@@ -505,8 +500,8 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var h = heute(), c = S.card, box = el('mPlan');
     var ks = (S.daten.kurse || []).filter(function (k) { return (k.termine || []).some(function (t) { return t.datum >= h && !t.abgesagt; }); });
     if (!ks.length) { box.innerHTML = '<div class="kp-leer">Gerade sind keine Termine online.</div>'; return; }
-    var kaufen = !!(c && (c.abgelaufen || c.frei < 1));
-    box.innerHTML = ks.map(function (k, ki) {
+    var kaufen = !!(c && (c.abgelaufen || c.frei < 1)), alt = el('kuSl'), pos = alt ? alt.scrollLeft : 0;
+    box.innerHTML = '<div class="mg-ku-sl" id="kuSl">' + ks.map(function (k, ki) {
       var ts = (k.termine || []).filter(function (t) { return t.datum >= h && !t.abgesagt; }).sort(function (a, b) { return (a.datum + a.start) < (b.datum + b.start) ? -1 : 1; });
       var erst = ts[0], d0 = datD(erst.datum);
       var gleich = ts.every(function (t) { return datD(t.datum).getDay() === d0.getDay() && t.start === erst.start; });
@@ -516,19 +511,20 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       if (k.minuten) meta.push('<b>' + esc(k.minuten) + ' Min.</b><small>Dauer</small>');
       if (k.raum) meta.push('<b>' + esc(k.raum) + '</b><small>Bereich</small>');
       if (k.kapazitaet) meta.push('<b>max. ' + esc(k.kapazitaet) + '</b><small>Pl&auml;tze</small>');
-      var rows = ts.map(function (t, i) {
-        return '<button type="button" class="mg-ku-r' + (i > 2 ? ' late' : '') + '" data-k="' + esc(k.id) + '" data-d="' + esc(t.datum) + '" data-s="' + esc(t.start) + '">'
-          + '<span class="mg-ku-dt">' + esc(tagKurz(t.datum)) + '<small>' + esc(t.start) + (t.ende ? ' &ndash; ' + esc(t.ende) : '') + ' Uhr</small></span>' + kuPille(t) + '<span class="mg-ku-go" aria-hidden="true">&rarr;</span></button>';
-      }).join('');
-      var cta = kaufen ? '<button type="button" class="btn btn-blitz" data-kauf="1">Neue Karte kaufen</button>' : '<button type="button" class="btn btn-blitz" data-k="' + esc(k.id) + '" data-d="' + esc(erst.datum) + '" data-s="' + esc(erst.start) + '">N&auml;chsten Termin buchen</button>';
+      var ziel = ts.filter(function (t) { return t.frei > 0; })[0] || erst;
+      var cta = kaufen ? '<button type="button" class="btn btn-blitz" data-kauf="1">Neue Karte kaufen</button>' : '<button type="button" class="btn btn-blitz" data-k="' + esc(k.id) + '" data-d="' + esc(ziel.datum) + '" data-s="' + esc(ziel.start) + '">N&auml;chsten Termin buchen</button>';
       return '<article class="mg-ku"><figure class="mg-ku-bild">' + kdBildSrc + '<span class="mg-ku-when">' + wann + '</span></figure>'
         + '<div class="mg-ku-body">' + (k.ort ? '<div class="mg-ku-loc">' + esc(k.ort) + '</div>' : '') + '<h3>' + esc(k.titel) + '</h3>'
         + (meta.length ? '<div class="mg-ku-meta">' + meta.map(function (m) { return '<div>' + m + '</div>'; }).join('') + '</div>' : '')
         + (k.beschreibung ? '<details class="mg-ku-mehr"><summary>Mehr zum Kurs</summary><p>' + esc(k.beschreibung) + '</p></details>' : '')
-        + '<div class="mg-ku-lh">Die n&auml;chsten Termine</div><div class="mg-ku-rows" data-open="' + (ts.length <= 3 ? 1 : 0) + '">' + rows + '</div>'
-        + (ts.length > 3 ? '<button type="button" class="mg-ku-more" data-n="' + ts.length + '">Alle ' + ts.length + ' Termine zeigen &darr;</button>' : '')
         + '<div class="mg-ku-act">' + cta + '</div></div></article>';
-    }).join('');
+    }).join('') + '</div>' + (ks.length > 1 ? '<div class="mg-ku-dots" id="kuDots">' + ks.map(function (k, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '');
+    var sl = el('kuSl'); sl.scrollLeft = pos;
+    sl.addEventListener('scroll', function () {
+      var kids = sl.children, mitte = sl.scrollLeft + sl.clientWidth / 2, idx = 0;
+      Array.prototype.forEach.call(kids, function (c, i) { if (c.offsetLeft - 20 <= mitte) idx = i; });
+      Array.prototype.forEach.call(document.querySelectorAll('#kuDots i'), function (d, i) { d.className = i === idx ? 'on' : ''; });
+    }, { passive: true });
   }
   /* Kurs-Seite: Foto mit Titel, kurze Beschreibung und Buchen-Knopf, alles ohne Scrollen */
   function kdKurz(k) {
@@ -587,8 +583,6 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   /* Tipp auf einen Termin oder den Knopf in einer Kurskarte öffnet die Kurs-Seite */
   el('mPlan').addEventListener('click', function (e) {
     var t0 = e.target.closest ? e.target : null; if (!t0) return;
-    var m = t0.closest('.mg-ku-more');
-    if (m) { var r = m.previousElementSibling, auf = r.getAttribute('data-open') === '1'; r.setAttribute('data-open', auf ? '0' : '1'); m.innerHTML = auf ? 'Alle ' + m.getAttribute('data-n') + ' Termine zeigen &darr;' : 'Weniger zeigen &uarr;'; return; }
     if (t0.closest('[data-kauf]')) { kaufOeffnen(); return; }
     var z = t0.closest('[data-k][data-d]'); if (!z || !S.daten) return;
     var k = (S.daten.kurse || []).filter(function (x) { return x.id === z.getAttribute('data-k'); })[0];
