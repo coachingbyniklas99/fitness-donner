@@ -20,7 +20,7 @@
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="mitglied.css?v=13">
+<link rel="stylesheet" href="mitglied.css?v=14">
 <script>
 /* Als installierte App (Startbildschirm): Startseite mit Anmelden, kein Cookie-Banner, kein Fußbereich */
 (function () {
@@ -101,7 +101,7 @@
       <div class="ku-ok" id="mOk" hidden></div>
 
       <div class="mg-view" id="v-start">
-        <div class="mg-gruss"><h1 id="mGruss">Hi!</h1><p id="mSub"></p></div>
+        <div class="mg-hero"><img src="mitglied-hero.webp" alt="" width="1000" height="750" decoding="async"><div class="mg-gruss"><h1 id="mGruss">Hi!</h1><p id="mSub"></p></div></div>
         <div class="mg-karte" id="mKarte"></div>
         <div class="ku-box mg-hint" id="mHinweis" hidden></div>
 
@@ -334,10 +334,9 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     S.card = c; if (c.absage_gebuehr_cents) GEB = c.absage_gebuehr_cents;
     var punkte = '';
     for (var i = 0; i < c.anzahl; i++) punkte += '<i class="' + (i < c.genutzt ? 'voll' : '') + '"></i>';
-    el('mKarte').innerHTML = '<div class="mg-k-eb">' + esc(c.label) + ' &middot; ' + esc(c.code) + '</div>'
-      + '<div class="mg-k-zahl"><b>' + c.frei + '</b> von ' + c.anzahl + ' Einheiten frei</div>'
-      + '<div class="mg-punkte" aria-hidden="true">' + punkte + '</div>'
-      + '<div class="mg-k-info">G&uuml;ltig bis ' + esc(dl(c.bis)) + ' &middot; ' + esc(c.name) + '</div>';
+    el('mKarte').innerHTML = '<div class="mg-k-l"><div class="mg-k-zahl"><b>' + c.frei + '</b> von ' + c.anzahl + ' Einheiten frei</div>'
+      + '<div class="mg-k-info">' + esc(c.label) + ' &middot; g&uuml;ltig bis ' + esc(String(c.bis).slice(8, 10) + '.' + String(c.bis).slice(5, 7) + '.' + String(c.bis).slice(0, 4)) + '</div></div>'
+      + '<div class="mg-punkte" aria-hidden="true">' + punkte + '</div>';
     /* Hinweis: abgelaufen, alles gebucht, läuft bald ab, letzte Einheit. Immer mit Weg zur neuen Karte. */
     var h = el('mHinweis'), t = tageBis(c), txt = '';
     if (c.abgelaufen) txt = '<b>Deine Karte ist abgelaufen.</b> Du kannst deine Termine weiter ansehen. F&uuml;r neue Buchungen brauchst du eine neue Karte oder ein Einzelticket.';
@@ -354,8 +353,8 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var sn = el('segN'); sn.textContent = kommend.length; sn.hidden = !kommend.length;
     Array.prototype.forEach.call(el('mListe').querySelectorAll('[data-abs]'), function (b) { b.onclick = function () { absagen(b); }; });
     var nx = kommend.slice().sort(function (a, b) { return (a.datum + a.start) < (b.datum + b.start) ? -1 : 1; })[0], vn = vorname(c);
-    el('mGruss').textContent = 'Hi' + (vn ? ' ' + vn : '') + '!';
-    el('mSub').textContent = nx ? 'Dein n\u00e4chster Kurs: ' + nx.kurs_titel + ', ' + tagText(nx.datum) + ', ' + nx.start + ' Uhr' : 'Such dir deinen n\u00e4chsten Kurs aus.';
+    el('mGruss').textContent = 'Hi' + (vn ? ' ' + vn : '') + ',';
+    el('mSub').textContent = 'Such dir deine n\u00e4chste Session aus.';
     angebot();
   }
   /* Kursangebot auf der Startseite: die nächsten freien Termine, die noch nicht gebucht sind */

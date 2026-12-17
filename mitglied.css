@@ -167,3 +167,19 @@ body.mg-sheet-offen{overflow:hidden}
 .mg-sheet-box .ku-act .btn{width:100%;text-align:center}
 .mg-confirm .ku-act .btn{width:100%;text-align:center;display:flex;justify-content:center;align-items:center}
 @media (min-width:700px){body.mg-in .mg-tab{max-width:640px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+
+/* Schlichter Start: Foto mit Begrüßung, Karte als dünne Zeile */
+.mg-hero{position:relative;margin:0 0 14px;overflow:hidden;background:#0c0d10}
+.mg-hero img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.mg-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,13,16,.82) 0%,rgba(12,13,16,.35) 55%,rgba(12,13,16,0) 80%),linear-gradient(0deg,rgba(12,13,16,.85) 0%,rgba(12,13,16,0) 55%);pointer-events:none}
+.mg-hero .mg-gruss{position:absolute;left:0;bottom:0;z-index:1;max-width:72%;margin:0;padding:0 18px 18px}
+.mg-hero .mg-gruss h1{font-size:32px;line-height:1.05;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.mg-hero .mg-gruss p{margin:8px 0 0;font-size:15px;color:#e6e3dc;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+.mg-karte{display:flex;align-items:center;justify-content:space-between;gap:14px;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:none;padding:14px 2px;margin:0 0 6px}
+.mg-karte .mg-k-zahl{margin:0;font-size:15px;color:var(--bone)}
+.mg-karte .mg-k-zahl b{font-size:24px;margin-right:4px;vertical-align:-2px}
+.mg-karte .mg-k-info{margin-top:3px;font-size:13px}
+.mg-karte .mg-punkte{flex:none;margin:0;gap:4px;justify-content:flex-end;max-width:46%}
+.mg-karte .mg-punkte i{width:11px;height:11px;border-width:1.5px}
+@media (max-width:700px){.mg-karte{padding:14px 2px}.mg-karte .mg-k-zahl b{font-size:24px}}
+@media (min-width:700px){.mg-hero img{aspect-ratio:16/7}}
