@@ -205,3 +205,11 @@ body.mg-sheet-offen{overflow:hidden}
 .mg-kd-act{display:flex;flex-direction:column;gap:10px}
 .mg-kd-act .btn{width:100%;display:flex;justify-content:center;align-items:center;text-align:center;min-height:54px}
 .mg-kd .gs-error{margin:0 0 12px}
+
+/* Kurs-Seite v2: Text im Bild, darunter nur der Buchen-Knopf */
+.mg-kd-bild::after{background:linear-gradient(180deg,rgba(21,23,28,.6) 0%,rgba(21,23,28,0) 18%,rgba(21,23,28,0) 30%,rgba(21,23,28,.78) 58%,#15171C 100%)}
+.mg-kd-kopf{padding:0 18px 12px}
+.mg-kd-text{margin:12px 0 0;font-size:17px;line-height:1.45;color:#f0ede6;-webkit-line-clamp:5;text-shadow:0 1px 10px rgba(0,0,0,.75)}
+.mg-kd-hint{margin:12px 0 0;font-size:13px;line-height:1.45;color:#b4b6bc;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.mg-kd-hint b{color:var(--bone)}
+.mg-kd-unten{padding:2px 18px calc(16px + env(safe-area-inset-bottom))}

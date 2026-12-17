@@ -20,7 +20,7 @@
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="mitglied.css?v=16">
+<link rel="stylesheet" href="mitglied.css?v=17">
 <script>
 /* Als installierte App (Startbildschirm): Startseite mit Anmelden, kein Cookie-Banner, kein Fußbereich */
 (function () {
@@ -536,10 +536,9 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     }
     box.innerHTML = '<div class="mg-kd-bg" data-kz="1"></div><div class="mg-kd-box" role="dialog" aria-modal="true" aria-labelledby="kdT">'
       + '<div class="mg-kd-bild">' + bild + '<button type="button" class="mg-kd-x" data-kz="1" aria-label="Schlie\u00dfen">&times;</button>'
-      + '<div class="mg-kd-kopf"><div class="mg-kd-eb">' + info + '</div><h2 id="kdT">' + esc(k.titel) + '</h2><div class="mg-kd-ort">' + esc(k.ort || '') + '</div></div></div>'
-      + '<div class="mg-kd-unten">' + (kdKurz(k) ? '<p class="mg-kd-text">' + esc(kdKurz(k)) + '</p>' : '')
-      + '<p class="mg-kd-hint">' + hinweis + '</p><div class="gs-error" id="kdFehler" hidden></div>'
-      + '<div class="mg-kd-act">' + aktion + '</div></div></div>';
+      + '<div class="mg-kd-kopf"><div class="mg-kd-eb">' + info + '</div><h2 id="kdT">' + esc(k.titel) + '</h2><div class="mg-kd-ort">' + esc(k.ort || '') + '</div>'
+      + (kdKurz(k) ? '<p class="mg-kd-text">' + esc(kdKurz(k)) + '</p>' : '') + '<p class="mg-kd-hint">' + hinweis + '</p></div></div>'
+      + '<div class="mg-kd-unten"><div class="gs-error" id="kdFehler" hidden></div><div class="mg-kd-act">' + aktion + '</div></div></div>';
     box.hidden = false; document.body.classList.add('mg-sheet-offen');
     if (el('cKauf')) el('cKauf').onclick = function () { kaufOeffnen(); };
     if (el('cYes')) el('cYes').onclick = function () {
