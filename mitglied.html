@@ -20,7 +20,7 @@
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="mitglied.css?v=14">
+<link rel="stylesheet" href="mitglied.css?v=16">
 <script>
 /* Als installierte App (Startbildschirm): Startseite mit Anmelden, kein Cookie-Banner, kein Fußbereich */
 (function () {
@@ -128,7 +128,6 @@
       <div class="mg-view" id="v-kurse" hidden>
         <h2 class="mg-h">Kurs buchen</h2>
         <p class="gs-sub">W&auml;hl einen Tag und tipp beim Kurs auf &bdquo;Mit Karte buchen&ldquo;. Karten haben Vorrang vor Einzeltickets.</p>
-        <div class="mg-confirm" id="mConfirm" hidden></div>
         <div id="mPlan"></div>
       </div>
 
@@ -173,6 +172,7 @@
         </div>
       </div>
 
+      <div class="mg-kd" id="mKurs" hidden></div>
       <div class="mg-sheet" id="mSheet" hidden>
         <div class="mg-sheet-bg" data-zu="1"></div>
         <div class="mg-sheet-box" role="dialog" aria-modal="true" aria-labelledby="kTitel" id="mKauf"></div>
@@ -380,7 +380,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
         + (kap ? '<i class="mg-bar" aria-hidden="true"><b style="width:' + proz + '%"></b></i>' : '') + '</div></button>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('[data-i]'), function (b) {
-      b.onclick = function () { var x = liste[+b.getAttribute('data-i')]; try { history.replaceState(null, '', '#kurse'); } catch (e) {} ansicht('kurse'); plan(x.t.datum); bestaetigen(x.k, x.t); };
+      b.onclick = function () { var x = liste[+b.getAttribute('data-i')]; bestaetigen(x.k, x.t); };
     });
   }
 
@@ -390,7 +390,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     ((S.daten && S.daten.kurse) || []).forEach(function (k) { if (!out && k.produkte && (k.produkte.karte10 || k.produkte.karte5)) out = k.produkte; });
     return out;
   }
-  function kaufZu() { el('mSheet').hidden = true; document.body.classList.remove('mg-sheet-offen'); }
+  function kaufZu() { el('mSheet').hidden = true; if (el('mKurs').hidden) document.body.classList.remove('mg-sheet-offen'); }
   el('mSheet').addEventListener('click', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-zu')) kaufZu(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !el('mSheet').hidden) kaufZu(); });
   function kaufOeffnen() {
@@ -498,36 +498,69 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     angebot();
     window.FDKursplan.start(el('mPlan'), { daten: S.daten, karte: true, tag: tag || '', onBuchen: function (k, t) { bestaetigen(k, t); } });
   }
+  /* Kurs-Seite: Foto mit Titel, kurze Beschreibung und Buchen-Knopf, alles ohne Scrollen */
+  function kdKurz(k) {
+    if (k.kurz) return String(k.kurz);
+    var b = String(k.beschreibung || '').replace(/\s+/g, ' ').trim(); if (!b) return '';
+    var m = b.match(/^(.+?[.!?])(\s+.+?[.!?])?(\s|$)/), t = m ? (m[1] + (m[2] || '')).trim() : b;
+    if (t.length > 210) t = t.slice(0, 207).replace(/\s+\S*$/, '') + ' \u2026';
+    return t;
+  }
+  /* Eigene Fotos für die Kurs-Seite; ohne Treffer gilt das Kursbild aus der Verwaltung */
+  var KD_BILDER = [[/pulse/i, 'kurs-pulse-power.webp?v=1'], [/hyrox/i, 'kurs-hyrox.webp?v=1']];
+  function kdBild(k) {
+    for (var i = 0; i < KD_BILDER.length; i++) if (KD_BILDER[i][0].test(k.titel || '')) return KD_BILDER[i][1];
+    return k.bild || '';
+  }
+  function kursZu() { el('mKurs').hidden = true; document.body.classList.remove('mg-sheet-offen'); }
+  el('mKurs').addEventListener('click', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-kz')) kursZu(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !el('mKurs').hidden && el('mSheet').hidden) kursZu(); });
   function bestaetigen(k, t) {
     clear();
-    var c = S.card, box = el('mConfirm');
+    var c = S.card, box = el('mKurs'), tk = k.produkte && k.produkte.tageskarte;
+    var bsrc = kdBild(k);
+    var bild = bsrc ? '<img src="' + esc(bsrc) + '" alt="" decoding="async">' : '<div class="mg-kd-pl" style="--kp-farbe:' + (/^#[0-9a-f]{6}$/i.test(k.farbe || '') ? k.farbe : '#7a5c12') + '"></div>';
+    var info = [tagText(t.datum) + ', ' + t.start + '\u2013' + t.ende + ' Uhr', k.minuten ? k.minuten + ' Min.' : '', t.frei < 1 ? 'ausgebucht' : t.frei + (t.frei === 1 ? ' Platz frei' : ' Pl\u00e4tze frei')].filter(Boolean).map(esc).join(' &middot; ');
+    var aktion, hinweis = '';
+    var wl = 'kurs-buchen.html?p=' + encodeURIComponent(P) + '&k=' + encodeURIComponent(k.id) + '&d=' + encodeURIComponent(t.datum);
     if (c.abgelaufen || c.frei < 1) {
-      var tk = k.produkte && k.produkte.tageskarte, einzel = tk && tk.aktiv && t.frei > 0 && t.tageskarte_offen;
-      box.hidden = false;
-      box.innerHTML = '<b>' + (c.abgelaufen ? 'Deine Karte ist abgelaufen.' : 'Alle Einheiten deiner Karte sind gebucht.') + '</b>'
-        + '<p class="small" style="color:var(--muted);margin:8px 0 14px">' + (c.abgelaufen ? 'Mit einer neuen Karte oder einem Einzelticket kannst du trotzdem buchen.' : 'Sag einen Kurs ab, um eine Einheit zur&uuml;ckzubekommen, oder kauf eine neue Karte oder ein Einzelticket.') + '</p>'
-        + '<div class="ku-act"><button type="button" class="btn btn-blitz" id="cKauf">Neue Karte kaufen</button>'
-        + (einzel ? '<a class="btn btn-ghost" href="kurs-buchen.html?p=' + encodeURIComponent(P) + '&k=' + encodeURIComponent(k.id) + '&d=' + encodeURIComponent(t.datum) + '">Einzelticket ' + euro(tk.cents) + '</a>' : '') + '</div>';
-      el('cKauf').onclick = function () { kaufOeffnen(); };
-      box.scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
+      var einzel = tk && tk.aktiv && t.frei > 0 && t.tageskarte_offen;
+      hinweis = '<b>' + (c.abgelaufen ? 'Deine Karte ist abgelaufen.' : 'Alle Einheiten deiner Karte sind gebucht.') + '</b> ' + (c.abgelaufen ? 'Mit einer neuen Karte oder einem Einzelticket kannst du trotzdem buchen.' : 'Sag einen Kurs ab oder kauf eine neue Karte.');
+      aktion = '<button type="button" class="btn btn-blitz" id="cKauf">Neue Karte kaufen</button>' + (einzel ? '<a class="btn btn-ghost" href="' + wl + '">Einzelticket ' + euro(tk.cents) + '</a>' : '');
+    } else if (t.frei < 1) {
+      hinweis = 'Dieser Termin ist ausgebucht. Auf die Warteliste kommst du &uuml;ber die Kursbuchung.';
+      aktion = '<a class="btn btn-blitz" href="' + wl + '">Zur Warteliste</a>';
+    } else {
+      hinweis = 'Das kostet 1 deiner ' + c.frei + ' freien Einheiten. Absagen bis 24&nbsp;Stunden vorher, dann bekommst du sie zur&uuml;ck.';
+      aktion = '<button type="button" class="btn btn-blitz" id="cYes">Jetzt buchen</button>';
     }
-    if (t.frei < 1) { box.hidden = false; box.innerHTML = '<b>' + esc(k.titel) + '</b> am ' + esc(dl(t.datum)) + ' ist ausgebucht. Auf die <a href="kurs-buchen.html?p=' + encodeURIComponent(P) + '&k=' + encodeURIComponent(k.id) + '&d=' + encodeURIComponent(t.datum) + '" style="color:var(--blitz);text-decoration:underline">Warteliste</a> kommst du &uuml;ber die Kursbuchung.'; box.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    box.hidden = false;
-    box.innerHTML = '<div class="mg-c-t">' + esc(k.titel) + '</div><div class="mg-c-d">' + esc(dl(t.datum)) + ', ' + esc(t.start) + '–' + esc(t.ende) + ' Uhr &middot; ' + esc(k.ort) + '</div>'
-      + '<p class="small" style="color:var(--muted);margin:8px 0 14px">Das kostet 1 deiner ' + c.frei + ' freien Einheiten. Absagen kannst du bis 24&nbsp;Stunden vorher, dann bekommst du die Einheit zur&uuml;ck.</p>'
-      + '<div class="ku-act"><button type="button" class="btn btn-blitz" id="cYes">Jetzt buchen</button><button type="button" class="btn btn-ghost" id="cNo">Abbrechen</button></div>';
-    box.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    el('cNo').onclick = function () { box.hidden = true; };
-    el('cYes').onclick = function () {
-      var y = el('cYes'); y.disabled = true; y.textContent = 'Moment …';
+    box.innerHTML = '<div class="mg-kd-bg" data-kz="1"></div><div class="mg-kd-box" role="dialog" aria-modal="true" aria-labelledby="kdT">'
+      + '<div class="mg-kd-bild">' + bild + '<button type="button" class="mg-kd-x" data-kz="1" aria-label="Schlie\u00dfen">&times;</button>'
+      + '<div class="mg-kd-kopf"><div class="mg-kd-eb">' + info + '</div><h2 id="kdT">' + esc(k.titel) + '</h2><div class="mg-kd-ort">' + esc(k.ort || '') + '</div></div></div>'
+      + '<div class="mg-kd-unten">' + (kdKurz(k) ? '<p class="mg-kd-text">' + esc(kdKurz(k)) + '</p>' : '')
+      + '<p class="mg-kd-hint">' + hinweis + '</p><div class="gs-error" id="kdFehler" hidden></div>'
+      + '<div class="mg-kd-act">' + aktion + '</div></div></div>';
+    box.hidden = false; document.body.classList.add('mg-sheet-offen');
+    if (el('cKauf')) el('cKauf').onclick = function () { kaufOeffnen(); };
+    if (el('cYes')) el('cYes').onclick = function () {
+      var y = el('cYes'); y.disabled = true; y.textContent = 'Moment \u2026'; el('kdFehler').hidden = true;
+      function err(m) { y.disabled = false; y.textContent = 'Jetzt buchen'; var f = el('kdFehler'); f.textContent = m; f.hidden = false; }
       api('/karte-buchen', { p: P, code: S.code, email: S.email, kurs: k.id, datum: t.datum }).then(function (r) {
-        if (r.s !== 200) { y.disabled = false; y.textContent = 'Jetzt buchen'; fail(r.d.error || 'Das hat nicht geklappt.'); return; }
-        box.hidden = true; zeigeKarte(r.d);
-        if (S.daten) { /* Plätze neu holen */ fetch(API_BASE + '/api/kurse?p=' + encodeURIComponent(P)).then(function (x) { return x.json(); }).then(function (d) { S.daten = d; plan(t.datum); }).catch(function () {}); }
+        if (r.s !== 200) { err(r.d.error || 'Das hat nicht geklappt.'); return; }
+        kursZu(); zeigeKarte(r.d);
+        fetch(API_BASE + '/api/kurse?p=' + encodeURIComponent(P)).then(function (x) { return x.json(); }).then(function (d) { S.daten = d; plan(t.datum); }).catch(function () {});
         note('<b>Gebucht.</b> ' + esc(k.titel) + ', ' + esc(dl(t.datum)) + ', ' + esc(t.start) + ' Uhr. Die Best&auml;tigung mit Kalenderdatei ist per Mail unterwegs.');
-      }).catch(function () { y.disabled = false; y.textContent = 'Jetzt buchen'; fail('Keine Verbindung.'); });
+      }).catch(function () { err('Keine Verbindung.'); });
     };
   }
+  /* Tipp auf eine Kurszeile im Plan öffnet die Kurs-Seite (Knöpfe und Links behalten ihre Aufgabe) */
+  el('mPlan').addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('button,a')) return;
+    var z = e.target.closest ? e.target.closest('.kp-zeile') : null, m = z && z.querySelector('[data-kp-mehr]'); if (!m || !S.daten) return;
+    var q = m.getAttribute('data-kp-mehr').split('|');
+    var k = (S.daten.kurse || []).filter(function (x) { return x.id === q[0]; })[0], t = k && (k.termine || []).filter(function (x) { return x.datum === q[1]; })[0];
+    if (k && t && !t.abgesagt) bestaetigen(k, t);
+  });
 
   /* ---------- Meine Daten ---------- */
   function zeigeDaten(c) {
