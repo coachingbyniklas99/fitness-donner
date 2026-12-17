@@ -20,7 +20,7 @@
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="mitglied.css?v=27">
+<link rel="stylesheet" href="mitglied.css?v=28">
 <script>
 /* Als installierte App (Startbildschirm): Startseite mit Anmelden, kein Cookie-Banner, kein Fußbereich */
 (function () {
@@ -126,7 +126,7 @@
 
         <h2 class="mg-sek-h">Pers&ouml;nliche Termine</h2>
         <button type="button" class="mg-pt" data-v="training">
-          <img src="hero-niklas-640.webp" alt="" width="72" height="72" loading="lazy" decoding="async">
+          <img src="pt-niklas-700.webp" srcset="pt-niklas-700.webp 700w, pt-niklas-1200.webp 1200w" sizes="(max-width:560px) 100vw, 520px" alt="" width="700" height="394" loading="lazy" decoding="async">
           <span class="mg-pt-t"><b>Personal Training</b><small>Einzeltermin mit Niklas buchen</small></span>
           <span class="mg-pt-go" aria-hidden="true">&rsaquo;</span>
         </button>
@@ -141,10 +141,8 @@
         <h2 class="mg-h">Personal Training</h2>
         <div id="ptBox" hidden></div>
         <div id="ptAlt">
-          <div class="mg-trn">
-            <img src="hero-niklas-640.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
-            <p class="gs-sub">Einzeltraining mit Niklas: Du buchst deinen Termin auf der Buchungsseite. Deinen Kartencode f&uuml;r das Personal Training gibst du dort im Formular an.</p>
-          </div>
+          <figure class="mg-trn-bild"><img src="pt-niklas-1200.webp" srcset="pt-niklas-700.webp 700w, pt-niklas-1200.webp 1200w" sizes="(max-width:560px) 100vw, 520px" alt="Niklas beim Personal Training" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Einzeltraining mit Niklas</figcaption></figure>
+          <p class="gs-sub mg-trn-txt">Du buchst deinen Termin auf der Buchungsseite. Deinen Kartencode f&uuml;r das Personal Training gibst du dort im Formular an.</p>
           <a class="btn btn-blitz" href="termin-buchen.html">Termin buchen</a>
         </div>
       </div>
@@ -476,7 +474,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   function renderPT() {
     var box = el('ptBox'), pt = S.pt; if (!box || !pt) return;
     el('ptAlt').hidden = true; box.hidden = false;
-    var h = '<div class="mg-trn"><img src="hero-niklas-640.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><p class="gs-sub">Einzeltraining mit Niklas. Deine Karten und Termine findest du hier.</p></div>';
+    var h = '<figure class="mg-trn-bild"><img src="pt-niklas-1200.webp" srcset="pt-niklas-700.webp 700w, pt-niklas-1200.webp 1200w" sizes="(max-width:560px) 100vw, 520px" alt="Niklas beim Personal Training" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Einzeltraining mit Niklas</figcaption></figure><p class="gs-sub mg-trn-txt">Deine Karten und Termine findest du hier.</p>';
     var nutz = ptNutzbar(), zeig = ptAnzeige(), termine = pt.termine || [];
     if (!zeig && !termine.length) {
       h += '<p class="gs-sub mg-pt-intro">Such dir ein Angebot aus. Ein Probetraining ist der leichteste Einstieg.</p>' + ptAngebote(pt.probe_moeglich !== false)
