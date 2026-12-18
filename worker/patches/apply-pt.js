@@ -6,6 +6,46 @@ const FUNKTIONEN = [
   ['sendMovedMail', false], ['sendVerfallenMail', false], ['karteMailHtml', true],
   ['sendTermineListeMail', true], ['probeBestaetigungMail', true]
 ];
+/* Weniger Text in den Termin-Mails: [Muster, Ersatz, erwartete Anzahl]. Zaehlung wird geprueft. */
+const SCHLANK = {
+  sendBookingMail: [
+    ["(b.card_code ? row('Karte', `${b.card_code} · eine Einheit eingelöst`) : '')", "''", 1],
+    ["row('Bezahlt', b.open_cents > 0 ? fmtEur(b.open_cents) : 'bereits beglichen')", "(b.open_cents > 0 ? row('Noch zu zahlen', fmtEur(b.open_cents)) : '')", 1],
+    [/<p style="margin:0 0 18px;font-size:14px;color:#9AA0AB">\s*Der Termin h&auml;ngt als Kalenderdatei[\s\S]*?<\/p>/, '', 1],
+    ['${whatsappBlockHtml(b, env)}', '', 1],
+    ['${moveHtml(b, env)}', '${moveHtmlSchlank(b, env)}', 1],
+    [/<p style="margin:0;font-size:12px;color:#9ca3af">\s*Am Tag vor dem Termin schicke[\s\S]*?<\/p>/, '', 1]
+  ],
+  sendCardBookingsMail: [
+    ["${row('Karte', `${card.label} · ${card.code}`)}", '', 1],
+    ["${row('Eingelöst', `${bookings.length} Einheiten`)}", '', 1],
+    ['${cardHowToHtml(card.code, card.expires, left, card.sessions_total, link)}', '', 1],
+    [/<p style="margin:0 0 18px;font-size:14px;color:#9AA0AB">\s*Jeder Termin h&auml;ngt als eigene Kalenderdatei[\s\S]*?<\/p>/, '', 1],
+    ['${whatsappBlockHtml(sorted[0], env)}', '', 1],
+    ['${moveHtml(null, env)}', '${moveHtmlSchlank(null, env)}', 1],
+    [/<p style="margin:0;font-size:12px;color:#9ca3af">\s*Am Tag vor jedem Termin schicke[\s\S]*?<\/p>/, '', 1]
+  ],
+  sendReminderMail: [
+    ['${moveHtml(b, env)}', '${moveHtmlSchlank(b, env)}', 1],
+    [/<p style="margin:0;font-size:12px;color:#9ca3af">\s*Diese Erinnerung geh&ouml;rt[\s\S]*?<\/p>/, '', 1]
+  ],
+  sendMovedMail: [
+    ['${moveHtml(nb, env)}', '${moveHtmlSchlank(nb, env)}', 1],
+    [/<p style="margin:0 0 18px;font-size:14px;color:#9AA0AB">\s*Die angeh&auml;ngte Kalenderdatei[\s\S]*?<\/p>/, '', 1]
+  ],
+  whatsappBlockHtml: [
+    [/<tr><td style="padding:14px 0 0;[^"]*">\s*Neue Kurse und Early-Bird-Angebote[\s\S]*?<\/td><\/tr>/, '', 1]
+  ]
+};
+function schlank(name, body, report) {
+  for (const [muster, ersatz, soll] of SCHLANK[name] || []) {
+    const n = typeof muster === 'string' ? body.split(muster).length - 1 : (body.match(new RegExp(muster.source, 'g')) || []).length;
+    if (n !== soll) throw new Error(name + ': Muster ' + String(muster).slice(0, 50) + ' kommt ' + n + 'x vor (erwartet ' + soll + ')');
+    body = typeof muster === 'string' ? body.split(muster).join(ersatz) : body.replace(muster, () => ersatz);
+  }
+  return body;
+}
+
 function transform(src, block) {
   if (src.includes('MAIL-PT-GUTSCHEIN-NEU')) throw new Error('schon eingespielt');
   const report = {};
@@ -22,8 +62,17 @@ function transform(src, block) {
     const body = src.slice(a, b);
     const n = (body.match(/(^|[^\w$.])mailShell\(/g) || []).length;
     if (n < 1) { if (optional) { report[name] = 'kein mailShell (optional)'; continue; } throw new Error(name + ': kein mailShell-Aufruf'); }
-    edits.push({ a, b, body: body.replace(/(^|[^\w$.])mailShell\(/g, '$1mailShellNeu('), name, n });
+    edits.push({ a, b, body: schlank(name, body.replace(/(^|[^\w$.])mailShell\(/g, '$1mailShellNeu('), report), name, n });
     report[name] = n;
+  }
+  // Helfer ohne mailShell-Aufruf
+  for (const name of ['whatsappBlockHtml']) {
+    const hits = starts.filter((x) => x.name === name);
+    if (hits.length !== 1) throw new Error(name + ': ' + hits.length + ' Treffer');
+    const k = starts.indexOf(hits[0]);
+    const a = hits[0].idx, b = k + 1 < starts.length ? starts[k + 1].idx : src.length;
+    edits.push({ a, b, body: schlank(name, src.slice(a, b), report), name, n: 0 });
+    report[name] = 'ok';
   }
   // ptAbsagenRoute: nur die Kundenmail
   const pa = src.match(/mailShell\('Termin abgesagt', inner, env\)/g);

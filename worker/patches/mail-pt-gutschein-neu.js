@@ -43,6 +43,15 @@ function mnHell2(html) {
   }
 }
 
+/** Schlanker Verschieben-Hinweis: gelber Knopf, eine Zeile darunter (b = null: Hinweis auf die Links neben den Terminen). */
+function moveHtmlSchlank(b, env) {
+  if (!b) return `<p style="margin:6px 0 0;font-size:13px;color:#9AA0AB">Verschieben: bis zu ${MOVE_HOURS} Stunden vor dem Termin &uuml;ber den Link neben dem Termin.</p>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:14px 0 6px"><tr><td align="center" bgcolor="#EFB92E" style="background-color:#EFB92E">
+      <a href="${esc(moveLink(b, env))}" style="display:block;background-color:#EFB92E;color:#15171C;font-weight:800;text-decoration:none;text-align:center;padding:16px 20px;letter-spacing:.06em;text-transform:uppercase;font-size:15px">Termin verschieben</a>
+    </td></tr></table>
+    <p style="margin:0 0 6px;font-size:13px;text-align:center;color:#9AA0AB">bis zu ${MOVE_HOURS} Stunden vor dem Termin</p>`;
+}
+
 /** Heller Rahmen mit derselben Signatur wie mailShell. */
 function mailShellNeu(headline, inner, env, vorschau, opt) {
   const cfg = config(env);
