@@ -1018,5 +1018,40 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
 if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&!a.classList.contains('sub-toggle')){n.classList.remove('open');b.textContent='☰';}});}})();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
+<script>
+/* Automatische Aktualisierung: prueft beim Oeffnen und beim Zurueckkehren in die App, ob mitglied.html auf dem Server neuer ist, und laedt dann einmal neu. */
+(function () {
+  if (document.documentElement.classList.contains('mg-gate')) return;
+  var KEY = 'fd_stand', ZEIT = 'fd_stand_zeit', laeuft = false;
+  function lies(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function schreib(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function hash(t) { var h = 5381, i = t.length; while (i) h = (h * 33) ^ t.charCodeAt(--i); return (h >>> 0).toString(36); }
+  function frei() {
+    var sh = document.getElementById('mSheet'); if (sh && !sh.hidden) return false;
+    var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
+    return true;
+  }
+  try { var u0 = new URL(location.href); if (u0.searchParams.has('_v')) { u0.searchParams.delete('_v'); history.replaceState(null, '', u0.pathname + u0.search + u0.hash); } } catch (e) {}
+  function pruefen() {
+    if (laeuft || !window.fetch) return;
+    if (Date.now() - (+lies(ZEIT) || 0) < 300000) return;
+    laeuft = true;
+    fetch(location.pathname + '?_pr=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+      .then(function (t) {
+        var h = hash(t), alt = lies(KEY);
+        schreib(ZEIT, String(Date.now()));
+        if (!alt) { schreib(KEY, h); return; }
+        if (alt === h || !frei()) return;
+        schreib(KEY, h);
+        var u = new URL(location.href); u.searchParams.set('_v', h); location.replace(u.toString());
+      })
+      .catch(function () {})
+      .then(function () { laeuft = false; });
+  }
+  setTimeout(pruefen, 1500);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(pruefen, 800); });
+})();
+</script>
 </body>
 </html>
