@@ -805,7 +805,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   function standardTab() { if (IOS) return BR === 'Safari' ? 'safari' : 'chrome'; if (ANDROID) return 'android'; return 'safari'; }
   function kopierKnopf() { return '<button type="button" class="btn btn-blitz" id="aLinkKopie" style="margin:0">Link kopieren</button>'; }
   function tabSafari() {
-    return '<video id="aVideo" controls playsinline preload="metadata" poster="video/startbildschirm-iphone.jpg" style="display:block;width:100%;max-width:300px;margin:14px auto 0;border-radius:14px;background:#000"><source src="video/startbildschirm-iphone.mp4" type="video/mp4"></video>'
+    return '<video id="aVideo" controls playsinline preload="metadata" poster="video/startbildschirm-iphone.jpg?v=2" style="display:block;width:100%;max-width:300px;margin:14px auto 0;border-radius:14px;background:#000"><source src="video/startbildschirm-iphone.mp4?v=2" type="video/mp4"></video>'
       + '<span class="small" style="color:var(--muted);display:block;margin-top:12px">Sieht es bei dir anders aus, zum Beispiel auf einem &auml;lteren iPhone? Tippe unten in der Leiste auf <b>Teilen</b> ' + ICON_TEILEN + ' und dann auf <b>&bdquo;Zum Home-Bildschirm&ldquo;</b>.</span>';
   }
   function tabChrome() {
