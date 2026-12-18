@@ -54,3 +54,9 @@ Personal Training im Mitgliederbereich erweitert (Block `worker/patches/mitglied
 Version 7f7d8608-1d96-4659-9c07-9678b59ab5d0.
 
 Kunden-Mails im neuen Design (18.12.2026): Erinnerung, Kurs fällt aus (mit Ersatztermin/Erstattung, Variante für Kartenbuchungen ohne Geld-Hinweis), Erstattung veranlasst, Warteliste, Platz frei (Nachrücken), Karten-Absage (gutgeschrieben/mit Gebühr/verfallen). Nur Anbieterin niklas, andere behalten *Alt. Block: worker/patches/mail-kunden-neu.js (MAIL-KUNDEN-HOOK, hinten angehängt, alte Funktionen als *Alt umbenannt). Version e76d9b9b-0af1-4ebe-9fb9-5a85559423c3, Live-Code nach dem Deploy identisch geprüft.
+
+## 2026-12-18 Erstattungs-Bestätigung (live)
+Neue Kundenmail `kursMailErstattungBestaetigung` (Datei `worker/patches/mail-erstattung-bestaetigung.js`), aufgerufen in `kursAktion` direkt nach `kursMailErstattungAngefordert`. Live-Version 4be87e63-af36-4a28-b8df-b80ba08c7a89.
+
+## 2026-12-18 PT-/Gutschein-Mails hell (NOCH NICHT live, wartet auf Freigabe)
+`worker/patches/mail-pt-gutschein-neu.js` (mailShellNeu + mnHell2) und `worker/patches/apply-pt.js` (tauscht mailShell( gegen mailShellNeu( in den Kundenmails). Immer auf dem Live-Code aufsetzen, Zaehlungen pruefen.
