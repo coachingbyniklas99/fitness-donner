@@ -46,7 +46,8 @@ function schlank(name, body, report) {
   return body;
 }
 
-function transform(src, block) {
+function transform(src, block, only) {
+  const wahl = (n) => !only || only.includes(n);
   if (src.includes('MAIL-PT-GUTSCHEIN-NEU')) throw new Error('schon eingespielt');
   const report = {};
   const starts = [];
@@ -54,7 +55,7 @@ function transform(src, block) {
   let m;
   while ((m = re.exec(src)) !== null) starts.push({ name: m[2], idx: m.index + m[0].indexOf(m[1]) });
   let edits = [];
-  for (const [name, optional] of FUNKTIONEN) {
+  for (const [name, optional] of FUNKTIONEN.filter(([n]) => wahl(n))) {
     const hits = starts.filter((s) => s.name === name);
     if (hits.length !== 1) { if (optional && hits.length === 0) { report[name] = 'fehlt (optional)'; continue; } throw new Error(name + ': ' + hits.length + ' Treffer'); }
     const k = starts.indexOf(hits[0]);
@@ -66,7 +67,7 @@ function transform(src, block) {
     report[name] = n;
   }
   // Helfer ohne mailShell-Aufruf
-  for (const name of ['whatsappBlockHtml']) {
+  for (const name of ['whatsappBlockHtml'].filter(wahl)) {
     const hits = starts.filter((x) => x.name === name);
     if (hits.length !== 1) throw new Error(name + ': ' + hits.length + ' Treffer');
     const k = starts.indexOf(hits[0]);
@@ -76,8 +77,8 @@ function transform(src, block) {
   }
   // ptAbsagenRoute: nur die Kundenmail
   const pa = src.match(/mailShell\('Termin abgesagt', inner, env\)/g);
-  const k2 = starts.findIndex((s) => s.name === 'ptAbsagenRoute');
-  if (k2 >= 0) {
+  const k2 = wahl('ptAbsagenRoute') ? starts.findIndex((s) => s.name === 'ptAbsagenRoute') : -1;
+  if (!wahl('ptAbsagenRoute')) { /* nicht gewaehlt */ } else if (k2 >= 0) {
     const a = starts[k2].idx, b = k2 + 1 < starts.length ? starts[k2 + 1].idx : src.length;
     const body = src.slice(a, b);
     const c = (body.match(/mailShell\('Termin abgesagt', inner, env\)/g) || []).length;

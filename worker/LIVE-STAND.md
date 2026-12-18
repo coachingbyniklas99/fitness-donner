@@ -60,3 +60,7 @@ Neue Kundenmail `kursMailErstattungBestaetigung` (Datei `worker/patches/mail-ers
 
 ## 2026-12-18 PT-/Gutschein-Mails hell (NOCH NICHT live, wartet auf Freigabe)
 `worker/patches/mail-pt-gutschein-neu.js` (mailShellNeu + mnHell2) und `worker/patches/apply-pt.js` (tauscht mailShell( gegen mailShellNeu( in den Kundenmails). Immer auf dem Live-Code aufsetzen, Zaehlungen pruefen.
+
+## 2026-12-18 vier schlanke Termin-Mails im hellen Design (LIVE)
+Version 840d69ea-e3dd-4f87-9f63-1d0cb04408cc. Per `apply-pt.js` mit only=[sendBookingMail, sendCardBookingsMail, sendReminderMail, sendMovedMail, whatsappBlockHtml] auf den Live-Code aufgesetzt. whatsappBlockHtml ohne Early-Bird-Zeile (gilt auch fuer die dunklen Mails, die ihn nutzen).
+Noch dunkel (kommen als naechstes): sendCancelMail, sendBuyerMail, sendGiftMail, sendCardMail, sendInvoiceMail, sendVerfallenMail, karteMailHtml, Terminliste, Probetraining, PT-Absage.
