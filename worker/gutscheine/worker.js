@@ -7165,6 +7165,17 @@ async function kursErinnern(env, p, kurse, heute) {
           await kursMailErinnerung(env, p, kurs, t, z, o);
         } catch (err) { console.error('Kurs-Erinnerung', err); }
       }
+      // Mitteilung aufs Handy (nur wenn PUSH_ERINNERUNG = "1"; ab Werk aus)
+      if (String(env.PUSH_ERINNERUNG || '') === '1') {
+        const codes = faellig.map((z) => z.karte_code).filter(Boolean);
+        if (codes.length) {
+          await mpushAnCodes(env, p, codes, {
+            title: 'Morgen ist Kurs',
+            body: `${kurs.titel} morgen um ${t.start} Uhr. Kannst du nicht? Bis ${KARTE_ABSAGE_H} Stunden vorher kostenlos absagen.`,
+            url: `/mitglied.html?p=${encodeURIComponent(p.id)}`,
+          });
+        }
+      }
     }
   }
 }
@@ -7456,6 +7467,48 @@ async function kursKarteStatusRoute(request, env) {
   const r = await kursKarteOeffnen(env, request, p, body);
   if (r.error) return kursFehler(r.error, r.status);
   return json(await kursKarteSicht(env, p, r.card));
+}
+
+/**
+ * Meine Käufe: Kartenkauf und bezahlte Absagegebühren mit Link zum Stripe-Beleg.
+ * Nur lesend. Der Beleg-Link kommt direkt von Stripe (receipt_url).
+ */
+async function kursKarteKaeufeRoute(request, env) {
+  const body = await request.json().catch(() => ({}));
+  const p = kursProviderAus(body.p);
+  if (!p) return kursFehler('Unbekannte Anbieterin.', 404);
+  const r = await kursKarteOeffnen(env, request, p, body);
+  if (r.error) return kursFehler(r.error, r.status);
+  const card = r.card;
+  const beleg = async (pi, session) => {
+    try {
+      if (!env.STRIPE_SECRET_KEY) return '';
+      let intent = pi;
+      if (!intent && session) {
+        const sr = await stripeCall(env, 'GET', `checkout/sessions/${encodeURIComponent(session)}`);
+        intent = sr.ok && sr.data ? sr.data.payment_intent : '';
+      }
+      if (!intent) return '';
+      const ir = await stripeCall(env, 'GET', `payment_intents/${encodeURIComponent(intent)}?expand[]=latest_charge`);
+      const ch = ir.ok && ir.data ? ir.data.latest_charge : null;
+      return ch && typeof ch === 'object' && /^https:\/\/pay\.stripe\.com\//.test(ch.receipt_url || '') ? ch.receipt_url : '';
+    } catch (e) { return ''; }
+  };
+  const liste = [];
+  const o = card.order ? await kursGetBestellung(env, p.id, card.order) : null;
+  if (o) {
+    liste.push({
+      art: 'karte', titel: card.label || o.label, datum: String(o.bezahlt_at || o.created || '').slice(0, 10),
+      cents: Math.max(0, Number(o.offen_cents) || 0), gutschein_cents: o.gutschein ? Number(o.gutschein.cents) || 0 : 0,
+      beleg: (o.offen_cents || 0) > 0 ? await beleg(o.payment_intent, o.stripe_session) : '',
+    });
+  }
+  for (const g of (card.genutzt || [])) {
+    if (!g.gebuehr_cents) continue;
+    liste.push({ art: 'gebuehr', titel: `Absagegebühr ${g.kurs_titel || ''}`.trim(), datum: String(g.ende_at || '').slice(0, 10), cents: g.gebuehr_cents, gutschein_cents: 0, beleg: await beleg('', g.gebuehr_session) });
+  }
+  liste.sort((a, b) => String(b.datum).localeCompare(String(a.datum)));
+  return json({ ok: true, kaeufe: liste });
 }
 
 async function kursKarteBuchen(request, env, ctx) {
@@ -8018,6 +8071,7 @@ async function kursRoute(url, request, env, ctx) {
     else if (pfad === 'karte-absagen' && m === 'POST') res = await kursKarteAbsagenRoute(request, env, ctx);
     else if (pfad === 'karte-absage-gebuehr' && m === 'POST') res = await kursKarteGebuehrRoute(request, env, ctx);
     else if (pfad === 'karte-profil' && m === 'POST') res = await kursKarteProfilRoute(request, env, ctx);
+    else if (pfad === 'karte-kaeufe' && m === 'POST') res = await kursKarteKaeufeRoute(request, env);
     else if (pfad === 'karte-pt' && m === 'POST') res = await ptMitgliedRoute(request, env);
     else if (pfad === 'karte-pt-absagen' && m === 'POST') res = await ptAbsagenRoute(request, env);
     else if (pfad === 'karte-code-senden' && m === 'POST') res = await ptCodeSenden(request, env);
