@@ -2885,35 +2885,22 @@ async function sendInvoiceMail(invoice, env) {
   const was = (invoice.lines && invoice.lines.data && invoice.lines.data[0]
                && invoice.lines.data[0].description) || 'Personal Training';
 
-  const inner = `
-    <p style="margin:0 0 18px;color:#c9cbd0">Danke f&uuml;r deine Buchung. Hier ist deine Rechnung zum Ablegen &ndash;
-    bezahlt ist bereits alles, du musst nichts weiter tun.</p>
-
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#22262F;margin:0 0 22px">
-      <tr><td style="padding:18px 20px">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:15px;color:#c9cbd0">
-          <tr>
-            <td style="padding:0 0 8px">Rechnungsnummer</td>
-            <td align="right" style="padding:0 0 8px;color:#ECE9E2;font-weight:700">${esc(nummer)}</td>
-          </tr>
-          <tr>
-            <td style="padding:0 0 8px">Leistung</td>
-            <td align="right" style="padding:0 0 8px;color:#ECE9E2">${esc(was)}</td>
-          </tr>
-          <tr>
-            <td style="padding:8px 0 0;border-top:1px solid #2E323B;font-weight:700;color:#ECE9E2">Bezahlt</td>
-            <td align="right" style="padding:8px 0 0;border-top:1px solid #2E323B;font-weight:800;color:#EFB92E;font-size:19px">${betrag}</td>
-          </tr>
-        </table>
-      </td></tr>
+  const kachel = (gross, klein, breit) => `<td align="center" style="background-color:#F7F5EF;padding:12px 8px"><div style="font-size:${breit ? 16 : 19}px;font-weight:800;color:#15171C;line-height:1.3">${gross}</div><div style="font-size:12px;color:#6B6F78">${klein}</div></td>`;
+  const box = `<table role="presentation" width="100%" cellpadding="0" cellspacing="6" border="0">
+      <tr>${kachel(esc(nummer), 'Rechnungsnummer', true)}${kachel(betrag, 'bezahlt', false)}</tr>
     </table>
-
-    ${invoice.hosted_invoice_url ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px"><tr>
-      <td align="center" style="background-color:#EFB92E">
-        <a href="${invoice.hosted_invoice_url}" style="display:inline-block;padding:14px 28px;color:#15171C;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-decoration:none">Rechnung ansehen</a>
-      </td></tr></table>` : ''}
-
-    <p style="margin:0;color:#9AA0AB;font-size:13.5px;line-height:1.7">${esc(invoice.footer || INVOICE_FOOTER_SERVICE)}</p>`;
+    <div style="font-size:14px;line-height:1.5;color:#3D4048;margin-top:6px">${esc(was)}</div>`;
+  const html = mnShell(env, {
+    kicker: 'RECHNUNG',
+    titel: 'Deine Rechnung.',
+    intro: 'Danke f&uuml;r deine Buchung. Hier ist deine Rechnung zum Ablegen. Bezahlt ist bereits alles, du musst nichts weiter tun.',
+    box,
+    button: invoice.hosted_invoice_url ? { text: 'Rechnung ansehen', href: invoice.hosted_invoice_url } : null,
+    zusatz: invoice.invoice_pdf ? 'Die Rechnung h&auml;ngt au&szlig;erdem als PDF an dieser Mail.' : '',
+    hinweise: esc(invoice.footer || INVOICE_FOOTER_SERVICE),
+    klein: '',
+    vorschau: `${betrag} \u00b7 bezahlt \u00b7 nichts weiter zu tun`,
+  });
 
   const anhang = [];
   if (invoice.invoice_pdf) {
@@ -2923,7 +2910,7 @@ async function sendInvoiceMail(invoice, env) {
   await sendMail(env, {
     to,
     subject: `Deine Rechnung ${nummer} \u2013 ${cfg.siteName}`,
-    html: mailShell('Deine Rechnung', inner, env, `${betrag} \u00b7 bezahlt \u00b7 nichts weiter zu tun`),
+    html,
     attachments: anhang,
   });
 }
@@ -7165,6 +7152,17 @@ async function kursErinnern(env, p, kurse, heute) {
           await kursMailErinnerung(env, p, kurs, t, z, o);
         } catch (err) { console.error('Kurs-Erinnerung', err); }
       }
+      // Mitteilung aufs Handy (nur wenn PUSH_ERINNERUNG = "1"; ab Werk aus)
+      if (String(env.PUSH_ERINNERUNG || '') === '1') {
+        const codes = faellig.map((z) => z.karte_code).filter(Boolean);
+        if (codes.length) {
+          await mpushAnCodes(env, p, codes, {
+            title: 'Morgen ist Kurs',
+            body: `${kurs.titel} morgen um ${t.start} Uhr. Kannst du nicht? Bis ${KARTE_ABSAGE_H} Stunden vorher kostenlos absagen.`,
+            url: `/mitglied.html?p=${encodeURIComponent(p.id)}`,
+          });
+        }
+      }
     }
   }
 }
@@ -7456,6 +7454,75 @@ async function kursKarteStatusRoute(request, env) {
   const r = await kursKarteOeffnen(env, request, p, body);
   if (r.error) return kursFehler(r.error, r.status);
   return json(await kursKarteSicht(env, p, r.card));
+}
+
+/**
+ * Meine Käufe: Kartenkauf und bezahlte Absagegebühren mit Link zum Stripe-Beleg.
+ * Nur lesend. Der Beleg-Link kommt direkt von Stripe (receipt_url).
+ */
+async function kursKarteKaeufeRoute(request, env) {
+  const body = await request.json().catch(() => ({}));
+  const p = kursProviderAus(body.p);
+  if (!p) return kursFehler('Unbekannte Anbieterin.', 404);
+  const r = await kursKarteOeffnen(env, request, p, body);
+  if (r.error) return kursFehler(r.error, r.status);
+  const card = r.card;
+  const beleg = async (pi, session) => {
+    try {
+      if (!env.STRIPE_SECRET_KEY) return '';
+      let intent = pi;
+      if (!intent && session) {
+        const sr = await stripeCall(env, 'GET', `checkout/sessions/${encodeURIComponent(session)}`);
+        intent = sr.ok && sr.data ? sr.data.payment_intent : '';
+      }
+      if (!intent) return '';
+      const ir = await stripeCall(env, 'GET', `payment_intents/${encodeURIComponent(intent)}?expand[]=latest_charge`);
+      const ch = ir.ok && ir.data ? ir.data.latest_charge : null;
+      return ch && typeof ch === 'object' && /^https:\/\/pay\.stripe\.com\//.test(ch.receipt_url || '') ? ch.receipt_url : '';
+    } catch (e) { return ''; }
+  };
+  const liste = [];
+  const o = card.order ? await kursGetBestellung(env, p.id, card.order) : null;
+  if (o) {
+    liste.push({
+      art: 'karte', titel: card.label || o.label, datum: String(o.bezahlt_at || o.created || '').slice(0, 10),
+      cents: Math.max(0, Number(o.offen_cents) || 0), gutschein_cents: o.gutschein ? Number(o.gutschein.cents) || 0 : 0,
+      beleg: (o.offen_cents || 0) > 0 ? await beleg(o.payment_intent, o.stripe_session) : '',
+    });
+  }
+  for (const g of (card.genutzt || [])) {
+    if (!g.gebuehr_cents) continue;
+    liste.push({ art: 'gebuehr', titel: `Absagegebühr ${g.kurs_titel || ''}`.trim(), datum: String(g.ende_at || '').slice(0, 10), cents: g.gebuehr_cents, gutschein_cents: 0, beleg: await beleg('', g.gebuehr_session) });
+  }
+  liste.sort((a, b) => String(b.datum).localeCompare(String(a.datum)));
+  return json({ ok: true, kaeufe: liste });
+}
+
+/**
+ * NUR TESTUMGEBUNG: legt drei Beispielkurse an, wenn es noch keine gibt (Aufruf: /api/kurse/testdaten).
+ * Im echten Worker (TESTMODUS nicht gesetzt) antwortet die Route mit "Not found". Keine Kundendaten.
+ */
+function p0Test(url) { return url.searchParams.get('p') || 'niklas'; }
+async function kursTestdaten(env, pid) {
+  if (!istTest(env)) return json({ error: 'Not found' }, 404);
+  const p = kursProvider(pid);
+  if (!p) return json({ error: 'Unbekannte Anbieterin.' }, 404);
+  const vorhanden = await kursLoadKurse(env, p.id);
+  if (vorhanden.length) return json({ ok: true, angelegt: 0, hinweis: 'Es gibt schon Kurse im Test.' });
+  const heute = kursHeute();
+  const jetzt = new Date().toISOString();
+  const basis = { provider: p.id, beschreibung: 'Beispielkurs für die Testumgebung.', kurz: 'Beispielkurs für die Testumgebung.', raum: '', kategorie: '', bild: '', farbe: '',
+    ort: 'Forged Studio Solingen', adresse: 'Prinzenstraße 2a, 42697 Solingen', minuten: 60, kapazitaet: 12, min_teilnehmer: null,
+    start_datum: heute, end_datum: '', freischalt_tage: null, usc_gemeinsam: null, puffer_min: 0, blockiert_pt: false, preise: {},
+    produkte: { karte5: { aktiv: true, widerruf_ausgeschlossen: true }, karte10: { aktiv: true, widerruf_ausgeschlossen: true }, tageskarte: { aktiv: true, widerruf_ausgeschlossen: true } },
+    aktiv: true, sichtbar: true, ausfall: [], extra: [], created: jetzt, updated: jetzt };
+  const kurse = [
+    { ...basis, id: 'ktest' + randomToken(5), titel: 'Pulse Power (Test)', wochentag: 1, start: '18:30' },
+    { ...basis, id: 'ktest' + randomToken(5), titel: 'Hyrox Training (Test)', wochentag: 3, start: '19:00' },
+    { ...basis, id: 'ktest' + randomToken(5), titel: 'Mobility (Test)', wochentag: 6, start: '10:00' },
+  ];
+  await kursSaveKurse(env, p.id, kurse);
+  return json({ ok: true, angelegt: kurse.length });
 }
 
 async function kursKarteBuchen(request, env, ctx) {
@@ -8018,6 +8085,8 @@ async function kursRoute(url, request, env, ctx) {
     else if (pfad === 'karte-absagen' && m === 'POST') res = await kursKarteAbsagenRoute(request, env, ctx);
     else if (pfad === 'karte-absage-gebuehr' && m === 'POST') res = await kursKarteGebuehrRoute(request, env, ctx);
     else if (pfad === 'karte-profil' && m === 'POST') res = await kursKarteProfilRoute(request, env, ctx);
+    else if (pfad === 'testdaten' && (m === 'GET' || m === 'POST')) res = await kursTestdaten(env, p0Test(url));
+    else if (pfad === 'karte-kaeufe' && m === 'POST') res = await kursKarteKaeufeRoute(request, env);
     else if (pfad === 'karte-pt' && m === 'POST') res = await ptMitgliedRoute(request, env);
     else if (pfad === 'karte-pt-absagen' && m === 'POST') res = await ptAbsagenRoute(request, env);
     else if (pfad === 'karte-code-senden' && m === 'POST') res = await ptCodeSenden(request, env);

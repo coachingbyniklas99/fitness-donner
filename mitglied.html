@@ -20,7 +20,7 @@
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="mitglied.css?v=28">
+<link rel="stylesheet" href="mitglied.css?v=29">
 <script>
 /* Als installierte App (Startbildschirm): Startseite mit Anmelden, kein Cookie-Banner, kein Fußbereich */
 (function () {
@@ -76,7 +76,7 @@
 
 <section class="tk-section">
   <div class="wrap">
-    <div id="error" class="gs-error" hidden></div>
+    <div id="error" class="gs-error" role="alert" hidden></div>
 
     <div class="gs-form mg-gate-box" id="gateBox" hidden></div>
 
@@ -106,19 +106,20 @@
     </div>
 
     <div id="portal" hidden>
-      <div class="ku-ok" id="mOk" hidden></div>
+      <div class="ku-ok" id="mOk" role="status" aria-live="polite" hidden></div>
 
       <div class="mg-view" id="v-start">
         <div class="mg-hero"><img src="mitglied-hero.webp" alt="" width="1000" height="750" decoding="async"><div class="mg-gruss"><h1 id="mGruss">Hi!</h1><p id="mSub"></p></div></div>
+        <div class="ku-box mg-lock-tipp" id="aLockTipp" hidden></div>
         <div class="mg-karte" id="mKarte"></div>
         <div class="ku-box mg-hint" id="mHinweis" hidden></div>
 
         <div id="mGeb" hidden>
           <div class="mg-sek"><h2>Meine Termine</h2></div>
+          <p class="small mg-note mg-abs-vor" id="mAbsNote"><b>Absagen:</b> Bis 24&nbsp;Stunden vor Kursbeginn sagst du kostenlos ab und bekommst die Einheit zur&uuml;ck. Sp&auml;ter verf&auml;llt sie, oder du sagst gegen eine kleine Geb&uuml;hr ab. Bei besonderen Gr&uuml;nden schreib mir einfach.</p>
           <ul class="ku-termine" id="mListe"></ul>
           <ul class="ku-termine" id="mPtListe" hidden></ul>
           <details class="mg-alt" id="mAltBox" hidden><summary>Vergangene und abgesagte Termine</summary><ul class="ku-termine" id="mAlt"></ul></details>
-          <div id="mAbsNote"><div class="ku-box" style="margin-top:20px"><b>Absagen:</b> Bis 24&nbsp;Stunden vor Kursbeginn wird die Einheit gutgeschrieben. Bei sp&auml;terer Absage verf&auml;llt sie. In begr&uuml;ndeten F&auml;llen sind Ausnahmen nach Absprache m&ouml;glich &ndash; schreib mir einfach.</div></div>
         </div>
 
         <div class="mg-sek"><h2>Direkt buchen</h2><button type="button" class="mg-alle" data-v="kurse">Alle Kurse &rsaquo;</button></div>
@@ -159,12 +160,29 @@
           <div class="gs-field"><label for="dOrt">Ort</label><input id="dOrt" type="text" autocomplete="address-level2"></div>
         </div>
         <button type="submit" class="btn btn-blitz" id="dBtn">Speichern</button>
-        <div class="ku-ok" id="dOk" hidden style="margin-top:14px"></div>
+        <div class="ku-ok" id="dOk" role="status" aria-live="polite" hidden style="margin-top:14px"></div>
         <p class="small mg-note">Name oder E-Mail-Adresse &auml;ndern? Schreib mir kurz an <a href="mailto:info@fitnessdonner.de" style="color:var(--blitz)">info@fitnessdonner.de</a>, denn die E-Mail-Adresse geh&ouml;rt zu deiner Karte.</p>
         <details class="mg-alt"><summary>Bankverbindung &auml;ndern</summary>
           <p class="small mg-note" style="margin-top:8px">Bei mir ist keine Bankverbindung f&uuml;r deine Kurskarte gespeichert: Du bezahlst jede Karte beim Kauf direkt &uuml;ber den Zahlungsdienst Stripe. Hast du mir f&uuml;r das Personal Training ein Lastschrift-Mandat erteilt und deine Bankverbindung hat sich ge&auml;ndert, schreib mir kurz. Ich schicke dir dann einen sicheren Link, &uuml;ber den du sie selbst eintr&auml;gst.</p>
         </details>
       </form>
+        <div class="mg-sec" style="margin-top:34px">
+          <h2 class="mg-h">Meine K&auml;ufe</h2>
+          <div id="kaeufeBox"><p class="small mg-note">Wird geladen &hellip;</p></div>
+        </div>
+        <div class="mg-sec" style="margin-top:34px">
+          <h2 class="mg-h">Meine Daten &amp; Datenschutz</h2>
+          <div class="ku-box">
+            <b>Daten herunterladen</b>
+            <span class="small" style="color:var(--muted)">Du bekommst eine Datei mit deinen Angaben, deiner Karte und deinen Terminen.</span>
+            <button type="button" class="btn btn-ghost" id="datenExport">Meine Daten herunterladen</button>
+          </div>
+          <div class="ku-box">
+            <b>Konto und Daten l&ouml;schen lassen</b>
+            <span class="small" style="color:var(--muted)">Du kannst jederzeit verlangen, dass ich deine Daten l&ouml;sche. Offene Karten und gesetzliche Aufbewahrungsfristen (zum Beispiel f&uuml;r Rechnungen) muss ich vorher kl&auml;ren. Der Knopf &ouml;ffnet eine fertige Mail an mich.</span>
+            <a class="btn btn-ghost" id="datenLoeschen" href="mailto:info@fitnessdonner.de">L&ouml;schung per Mail beantragen</a>
+          </div>
+        </div>
         <div class="mg-sec" style="margin-top:34px">
           <h2 class="mg-h">App &amp; Sicherheit</h2>
           <div class="ku-box" id="aInstall" hidden></div>
@@ -181,7 +199,7 @@
       <div class="mg-kd" id="mKurs" hidden></div>
       <div class="mg-sheet" id="mSheet" hidden>
         <div class="mg-sheet-bg" data-zu="1"></div>
-        <div class="mg-sheet-box" role="dialog" aria-modal="true" aria-labelledby="kTitel" id="mKauf"></div>
+        <div class="mg-sheet-box" role="dialog" aria-modal="true" aria-labelledby="kTitel" id="mKauf" tabindex="-1"></div>
       </div>
     </div>
   </div>
@@ -201,6 +219,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   var el = function (id) { return document.getElementById(id); };
   var WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
   var S = { code: '', email: '', card: null, daten: null };
+  var NETZ = 'Keine Verbindung. Bitte pr\u00fcf dein Internet und versuch es gleich noch einmal.';
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function dl(iso) { var d = new Date(iso + 'T12:00:00Z'); return WD[d.getUTCDay()] + ', ' + ('0' + d.getUTCDate()).slice(-2) + '.' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '.' + iso.slice(0, 4); }
   function fail(t) { var e = el('error'); e.textContent = t; e.hidden = false; e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
@@ -234,7 +253,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       if (r.s !== 200) { schrittWahl(1); fail(r.d.error || 'Das hat nicht geklappt.'); return; }
       schrittWahl(2);
       if (neu) note('Ein neuer Code ist unterwegs.');
-    }).catch(function () { btn.disabled = false; schrittWahl(schritt); fail('Keine Verbindung.'); });
+    }).catch(function () { btn.disabled = false; schrittWahl(schritt); fail(NETZ); });
   }
   el('loginForm').onsubmit = function (e) {
     e.preventDefault(); clear();
@@ -246,8 +265,9 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       ls(function (l) { if (el('merken').checked) l.setItem('fd_mitglied', JSON.stringify({ code: r.d.code, email: S.email })); else l.removeItem('fd_mitglied'); });
       S.code = r.d.code; S.neu = true;
       start(r.d.pt_only ? ptKarteLeer(r.d) : r.d);
-    }).catch(function () { btn.disabled = false; btn.textContent = 'Anmelden'; fail('Keine Verbindung.'); });
+    }).catch(function () { btn.disabled = false; btn.textContent = 'Anmelden'; fail(NETZ); });
   };
+  el('otp').addEventListener('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 6); if (v !== this.value) this.value = v; if (v.length === 6 && schritt === 2 && !el('loginBtn').disabled) { if (el('loginForm').requestSubmit) el('loginForm').requestSubmit(); else el('loginBtn').click(); } });
   el('codeNeu').onclick = function () { codeSenden(true); };
   el('codeAndere').onclick = function () { clear(); schrittWahl(1); el('email').focus(); };
   /* Startbildschirm der installierten App */
@@ -289,7 +309,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     el('portal').hidden = false; innen(true);
     ansicht((location.hash || '').slice(1));
     zeigeKarte(card);
-    if (!S.gestartet) { S.gestartet = true; ladePT(!!S.pt); zeigeDaten(card); installNachOben(); renderInstall(); if (!card.pt_only) renderPush(); renderLock(); gebuehrRueckkehr(); }
+    if (!S.gestartet) { S.gestartet = true; ladeKaeufe(); lockTipp(); ladePT(!!S.pt); zeigeDaten(card); installNachOben(); renderInstall(); if (!card.pt_only) renderPush(); renderLock(); gebuehrRueckkehr(); }
     if (S.daten) { plan(); return; }
     fetch(API_BASE + '/api/kurse?p=' + encodeURIComponent(P)).then(function (r) { return r.json(); }).then(function (d) {
       S.daten = d; plan();
@@ -400,6 +420,21 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     ((S.daten && S.daten.kurse) || []).forEach(function (k) { if (!out && k.produkte && (k.produkte.karte10 || k.produkte.karte5)) out = k.produkte; });
     return out;
   }
+  /* Tastatur und Bildschirmleser: beim Oeffnen eines Fensters hinein springen, beim Schliessen zurueck */
+  (function () {
+    var vorher = null;
+    function beobachte(id, ziel) {
+      var n = el(id), war = !n.hidden;
+      new MutationObserver(function () {
+        var jetzt = !n.hidden;
+        if (jetzt && !war) { vorher = document.activeElement; var z = ziel(n); if (z) { z.setAttribute('tabindex', '-1'); setTimeout(function () { z.focus({ preventScroll: true }); }, 30); } }
+        if (!jetzt && war && vorher && vorher.focus && document.contains(vorher)) { try { vorher.focus({ preventScroll: true }); } catch (e) {} }
+        war = jetzt;
+      }).observe(n, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    beobachte('mSheet', function () { return el('mKauf'); });
+    beobachte('mKurs', function (n) { return n.querySelector('.mg-kd-box'); });
+  })();
   function kaufZu() { el('mSheet').hidden = true; if (el('mKurs').hidden) document.body.classList.remove('mg-sheet-offen'); }
   el('mSheet').addEventListener('click', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-zu')) kaufZu(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !el('mSheet').hidden) kaufZu(); });
@@ -412,7 +447,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var gm = S.daten.gueltig_monate;
     box.innerHTML = '<h3 id="kTitel">Neue Karte kaufen</h3>'
       + '<div class="mg-opts">' + arten.map(function (a, i) {
-        var x = pr[a]; return '<button type="button" class="mg-opt' + (i ? '' : ' on') + '" data-art="' + a + '"><b>' + esc(x.label) + '</b><span>' + euro(x.cents) + '</span><small>' + euro(Math.round(x.cents / x.termine)) + ' pro Kurs</small></button>';
+        var x = pr[a]; return '<button type="button" aria-pressed="' + (i ? 'false' : 'true') + '" class="mg-opt' + (i ? '' : ' on') + '" data-art="' + a + '"><b>' + esc(x.label) + '</b><span>' + euro(x.cents) + '</span><small>' + euro(Math.round(x.cents / x.termine)) + ' pro Kurs</small></button>';
       }).join('') + '</div>'
       + '<p class="small mg-note">Die Karte gilt f&uuml;r alle Kurse' + (gm ? ' und ist ' + esc(gm) + ' Monate g&uuml;ltig' : '') + '. Deine bisherige Karte bleibt unber&uuml;hrt. Bezahlt wird sicher &uuml;ber Stripe mit Karte, PayPal oder SEPA.</p>'
       + (pf.phone ? '' : '<div class="gs-field"><label for="kTel">Telefon</label><input id="kTel" type="tel" autocomplete="tel"></div>')
@@ -420,7 +455,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       + '<div class="ku-act"><button type="button" class="btn btn-blitz" id="kGo">Zahlungspflichtig kaufen</button><button type="button" class="btn btn-ghost" id="kZu">Abbrechen</button></div>';
     el('kOkL').textContent = S.daten.texte.widerruf_an_check || '';
     Array.prototype.forEach.call(box.querySelectorAll('[data-art]'), function (b) {
-      b.onclick = function () { art = b.getAttribute('data-art'); Array.prototype.forEach.call(box.querySelectorAll('[data-art]'), function (x) { x.classList.toggle('on', x === b); }); };
+      b.onclick = function () { art = b.getAttribute('data-art'); Array.prototype.forEach.call(box.querySelectorAll('[data-art]'), function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); };
     });
     el('kZu').onclick = kaufZu;
     el('kGo').onclick = function () {
@@ -432,12 +467,12 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
         if (r.s === 200 && r.d.status === 'payment' && r.d.url) { location.href = r.d.url; return; }
         g.disabled = false; g.textContent = 'Zahlungspflichtig kaufen';
         kaufFehler(r.d.error || 'Das hat nicht geklappt. Bitte versuch es noch einmal.');
-      }).catch(function () { g.disabled = false; g.textContent = 'Zahlungspflichtig kaufen'; kaufFehler('Keine Verbindung.'); });
+      }).catch(function () { g.disabled = false; g.textContent = 'Zahlungspflichtig kaufen'; kaufFehler(NETZ); });
     };
   }
   function kaufFehler(t) {
     var e = el('kFehler');
-    if (!e) { e = document.createElement('div'); e.id = 'kFehler'; e.className = 'gs-error'; el('mKauf').insertBefore(e, el('mKauf').querySelector('.ku-act')); }
+    if (!e) { e = document.createElement('div'); e.id = 'kFehler'; e.className = 'gs-error'; e.setAttribute('role', 'alert'); el('mKauf').insertBefore(e, el('mKauf').querySelector('.ku-act')); }
     e.textContent = t; e.hidden = false;
   }
   /* ---------- Personal Training (Karten und Termine h&auml;ngen an der E-Mail-Adresse) ---------- */
@@ -541,9 +576,9 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
         var zeiten = tage[tag] || [];
         box.innerHTML = '<h3 id="kTitel">Termin buchen</h3>'
           + '<p class="small mg-note">Mit deiner ' + esc(karte.label) + ': ' + karte.frei + (karte.frei === 1 ? ' Einheit' : ' Einheiten') + ' frei. Eine wird beim Buchen abgezogen.</p>'
-          + '<div class="mg-tage">' + order.slice(0, 21).map(function (t) { return '<button type="button" class="mg-tag' + (t === tag ? ' on' : '') + '" data-tag="' + t + '"><small>' + esc(WD[new Date(t + 'T12:00:00Z').getUTCDay()].slice(0, 2)) + '</small><b>' + t.slice(8, 10) + '</b><small>' + t.slice(5, 7) + '.</small></button>'; }).join('') + '</div>'
+          + '<div class="mg-tage">' + order.slice(0, 21).map(function (t) { return '<button type="button" aria-pressed="' + (t === tag) + '" class="mg-tag' + (t === tag ? ' on' : '') + '" data-tag="' + t + '"><small>' + esc(WD[new Date(t + 'T12:00:00Z').getUTCDay()].slice(0, 2)) + '</small><b>' + t.slice(8, 10) + '</b><small>' + t.slice(5, 7) + '.</small></button>'; }).join('') + '</div>'
           + '<div class="mg-zeiten">' + zeiten.map(function (s) {
-            return '<button type="button" class="mg-zeit' + (wahl && wahl.slotId === s.slotId ? ' on' : '') + '" data-slot="' + esc(s.slotId) + '"><b>' + esc(s.start) + '</b><small>' + (mehrOrte ? esc(s.place || s.city || '') : esc(s.minutes || '') + ' Min.') + '</small></button>';
+            return '<button type="button" aria-pressed="' + !!(wahl && wahl.slotId === s.slotId) + '" class="mg-zeit' + (wahl && wahl.slotId === s.slotId ? ' on' : '') + '" data-slot="' + esc(s.slotId) + '"><b>' + esc(s.start) + '</b><small>' + (mehrOrte ? esc(s.place || s.city || '') : esc(s.minutes || '') + ' Min.') + '</small></button>';
           }).join('') + '</div>'
           + (wahl ? '<div class="mg-pt-sum"><b>' + esc(dl(wahl.date)) + ', ' + esc(wahl.start) + '&ndash;' + esc(wahl.end) + ' Uhr</b><span>' + esc([wahl.place, wahl.city].filter(function (x) { return x; }).join(', ')) + '</span></div>' : '')
           + (pf.phone ? '' : '<div class="gs-field"><label for="ptTel">Telefon</label><input id="ptTel" type="tel" autocomplete="tel"></div>')
@@ -564,7 +599,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
               g.disabled = false; g.textContent = 'Mit Karte buchen';
               if (r.s === 409) { S.ptMeld = r.d.error || 'Dieser Termin ist leider schon vergeben.'; ptBuchen(); return; }
               ptFehler(r.d.error || 'Das hat nicht geklappt. Bitte versuch es noch einmal.');
-            }).catch(function () { g.disabled = false; g.textContent = 'Mit Karte buchen'; ptFehler('Keine Verbindung.'); });
+            }).catch(function () { g.disabled = false; g.textContent = 'Mit Karte buchen'; ptFehler(NETZ); });
         };
       }
       zeichne();
@@ -583,12 +618,12 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       api('/karte-pt-absagen', { p: P, code: S.code, email: S.email, id: id }).then(function (r) {
         if (r.s === 200) { ptZu(); note('<b>Abgesagt.</b> ' + ptZeit(t) + '. Deine Einheit ist wieder auf der Karte.'); ladePT(); return; }
         g.disabled = false; g.textContent = 'Ja, Termin absagen'; ptFehler(r.d.error || 'Das hat nicht geklappt. Bitte versuch es noch einmal.');
-      }).catch(function () { g.disabled = false; g.textContent = 'Ja, Termin absagen'; ptFehler('Keine Verbindung.'); });
+      }).catch(function () { g.disabled = false; g.textContent = 'Ja, Termin absagen'; ptFehler(NETZ); });
     };
   }
   function ptFehler(t) {
     var e = el('kFehler');
-    if (!e) { e = document.createElement('div'); e.id = 'kFehler'; e.className = 'gs-error'; el('mKauf').insertBefore(e, el('mKauf').querySelector('.ku-act')); }
+    if (!e) { e = document.createElement('div'); e.id = 'kFehler'; e.className = 'gs-error'; e.setAttribute('role', 'alert'); el('mKauf').insertBefore(e, el('mKauf').querySelector('.ku-act')); }
     e.textContent = t; e.hidden = false;
   }
   var STATUS = { gebucht: ['gebucht', 'ok'], freigegeben: ['abgesagt · Einheit zurück', ''], verfallen: ['abgesagt · Einheit verfallen', 'aus'], gutgeschrieben: ['verfallen · gutgeschrieben', ''] };
@@ -596,8 +631,9 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var st = STATUS[b.status] || [b.status, ''];
     var badge = b.status === 'gebucht' && b.vorbei ? '<span class="ku-badge">vorbei</span>' : '<span class="ku-badge ' + st[1] + '">' + esc(st[0]) + '</span>';
     var act = b.absagen ? '<div class="ku-act" style="flex-basis:100%"><button type="button" class="btn btn-ghost" data-abs="' + esc(b.bestellung) + '" data-gut="' + (b.mit_gutschrift ? '1' : '0') + '" data-geb="' + (b.gebuehr_moeglich ? '1' : '0') + '">Absagen</button></div>' : '';
+    var kal = b.token && b.status === 'gebucht' && !b.vorbei ? ' <a class="ku-glink mg-kal" href="' + esc(API_BASE + '/api/kurse/bestellung.ics?p=' + encodeURIComponent(P) + '&o=' + encodeURIComponent(b.bestellung) + '&t=' + encodeURIComponent(b.token)) + '">Zum Kalender</a>' : '';
     var link = b.token ? ' <a class="ku-glink" href="kurs-buchung.html?p=' + encodeURIComponent(P) + '&o=' + encodeURIComponent(b.bestellung) + '&t=' + encodeURIComponent(b.token) + '">Details</a>' : '';
-    return '<li><div><div class="d">' + esc(b.kurs_titel) + '</div><div class="z">' + esc(dl(b.datum)) + ', ' + esc(b.start) + '–' + esc(b.ende) + ' Uhr' + link + '</div></div><div>' + badge + '</div>' + act + '</li>';
+    return '<li><div><div class="d">' + esc(b.kurs_titel) + '</div><div class="z">' + esc(dl(b.datum)) + ', ' + esc(b.start) + '–' + esc(b.ende) + ' Uhr' + link + kal + '</div></div><div>' + badge + '</div>' + act + '</li>';
   }
   var GEB = 500;
   function euro(c) { return (c / 100).toFixed(c % 100 ? 2 : 0).replace('.', ',') + ' &euro;'; }
@@ -625,7 +661,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       api('/karte-absage-gebuehr', { p: P, code: S.code, email: S.email, bestellung: id }).then(function (r) {
         if (r.s === 200 && r.d.url) { location.href = r.d.url; return; }
         z.disabled = false; v.disabled = false; z.innerHTML = 'F&uuml;r ' + euro(GEB) + ' absagen, Einheit zur&uuml;ck'; fail(r.d.error || 'Das hat nicht geklappt.');
-      }).catch(function () { z.disabled = false; v.disabled = false; fail('Keine Verbindung.'); });
+      }).catch(function () { z.disabled = false; v.disabled = false; fail(NETZ); });
     };
     v.onclick = function () {
       if (v.getAttribute('data-armed') !== '1') { v.setAttribute('data-armed', '1'); v.textContent = 'Wirklich? Die Einheit verf\u00e4llt'; setTimeout(function () { v.removeAttribute('data-armed'); v.innerHTML = 'Ohne Geb&uuml;hr absagen, Einheit verf&auml;llt'; }, 6000); return; }
@@ -633,7 +669,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       api('/karte-absagen', { p: P, code: S.code, email: S.email, bestellung: id, verfallen: true }).then(function (r) {
         if (r.s !== 200) { v.disabled = false; if (z) z.disabled = false; fail(r.d.error || 'Das hat nicht geklappt.'); return; }
         fertigAbgesagt(r);
-      }).catch(function () { v.disabled = false; if (z) z.disabled = false; fail('Keine Verbindung.'); });
+      }).catch(function () { v.disabled = false; if (z) z.disabled = false; fail(NETZ); });
     };
   }
   function absagen(b) {
@@ -649,7 +685,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       if (r.s !== 200) { b.disabled = false; fail(r.d.error || 'Das hat nicht geklappt.'); return; }
       if (r.d.kurzfristig) { b.disabled = false; b.removeAttribute('data-armed'); b.textContent = 'Absagen'; b.setAttribute('data-gut', '0'); b.setAttribute('data-geb', '1'); kurzfristig(b); return; }
       fertigAbgesagt(r);
-    }).catch(function () { b.disabled = false; fail('Keine Verbindung.'); });
+    }).catch(function () { b.disabled = false; fail(NETZ); });
   }
   function note(html) { var o = el('mOk'); o.innerHTML = html; o.hidden = false; o.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 
@@ -735,7 +771,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       + '<div class="mg-kd-bild">' + bild + '<button type="button" class="mg-kd-x" data-kz="1" aria-label="Schlie\u00dfen">&times;</button>'
       + '<div class="mg-kd-kopf"><div class="mg-kd-eb">' + info + '</div><h2 id="kdT">' + esc(k.titel) + '</h2><div class="mg-kd-ort">' + esc(k.ort || '') + '</div>'
       + (kdKurz(k) ? '<p class="mg-kd-text">' + esc(kdKurz(k)) + '</p>' : '') + (hinweis ? '<p class="mg-kd-hint">' + hinweis + '</p>' : '') + '</div></div>'
-      + '<div class="mg-kd-unten"><div class="gs-error" id="kdFehler" hidden></div><div class="mg-kd-act">' + aktion + '</div></div></div>';
+      + '<div class="mg-kd-unten"><div class="gs-error" id="kdFehler" role="alert" hidden></div><div class="mg-kd-act">' + aktion + '</div></div></div>';
     box.hidden = false; document.body.classList.add('mg-sheet-offen');
     if (el('cKauf')) el('cKauf').onclick = function () { kaufOeffnen(); };
     if (el('cYes')) el('cYes').onclick = function () {
@@ -746,7 +782,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
         kursZu(); zeigeKarte(r.d);
         fetch(API_BASE + '/api/kurse?p=' + encodeURIComponent(P)).then(function (x) { return x.json(); }).then(function (d) { S.daten = d; plan(t.datum); }).catch(function () {});
         note('<b>Gebucht.</b> ' + esc(k.titel) + ', ' + esc(dl(t.datum)) + ', ' + esc(t.start) + ' Uhr. Die Best&auml;tigung mit Kalenderdatei ist per Mail unterwegs.');
-      }).catch(function () { err('Keine Verbindung.'); });
+      }).catch(function () { err(NETZ); });
     };
   }
   /* Tipp auf einen Termin oder den Knopf in einer Kurskarte öffnet die Kurs-Seite */
@@ -774,7 +810,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       if (r.s !== 200) { fail(r.d.error || 'Das hat nicht geklappt.'); return; }
       S.card.profil = r.d.profil; zeigeDaten(S.card);
       var o = el('dOk'); o.innerHTML = r.d.geaendert.length ? '<b>Gespeichert.</b> Deine Daten sind aktualisiert, ich habe Bescheid bekommen.' : 'Es hat sich nichts ge&auml;ndert.'; o.hidden = false;
-    }).catch(function () { b.disabled = false; b.textContent = 'Speichern'; fail('Keine Verbindung.'); });
+    }).catch(function () { b.disabled = false; b.textContent = 'Speichern'; fail(NETZ); });
   };
 
   /* ---------- App installieren ---------- */
@@ -896,6 +932,66 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     }).catch(function () { b.disabled = false; fail('Mitteilungen konnten nicht eingeschaltet werden. Auf dem iPhone geht das nur, wenn der Mitgliederbereich vom Home-Bildschirm ge&ouml;ffnet wurde.'); });
   }
 
+  /* ---------- Meine Kaeufe, Datenauskunft, Loeschwunsch ---------- */
+  function ladeKaeufe() {
+    var box = el('kaeufeBox');
+    if (S.card && S.card.pt_only) { box.innerHTML = '<p class="small mg-note">Belege f&uuml;r Personal Training bekommst du direkt nach der Zahlung per Mail.</p>'; return; }
+    api('/karte-kaeufe', { p: P, code: S.code, email: S.email }).then(function (r) {
+      var l = (r.s === 200 && r.d.kaeufe) || [];
+      if (r.s !== 200) { box.innerHTML = '<p class="small mg-note">Die K&auml;ufe lassen sich gerade nicht laden.</p>'; return; }
+      if (!l.length) { box.innerHTML = '<p class="small mg-note">Noch keine K&auml;ufe.</p>'; return; }
+      box.innerHTML = '<ul class="mg-kauf-liste">' + l.map(function (k) {
+        var dat = k.datum ? esc(k.datum.slice(8, 10) + '.' + k.datum.slice(5, 7) + '.' + k.datum.slice(0, 4)) : '';
+        return '<li><div><div class="d">' + esc(k.titel) + '</div><div class="z">' + dat + ' &middot; ' + (k.cents ? euro(k.cents) : 'mit Gutschein bezahlt') + '</div></div><div>'
+          + (k.beleg ? '<a class="ku-glink" href="' + esc(k.beleg) + '" target="_blank" rel="noopener">Beleg</a>' : '<span class="small" style="color:var(--muted)">' + (k.cents ? 'Beleg kam per Mail' : '') + '</span>') + '</div></li>';
+      }).join('') + '</ul><p class="small mg-note">Die Rechnung zu jedem Kauf hast du au&szlig;erdem per Mail bekommen. Fehlt dir ein Beleg, schreib mir kurz.</p>';
+    }).catch(function () { box.innerHTML = '<p class="small mg-note">Die K&auml;ufe lassen sich gerade nicht laden.</p>'; });
+  }
+  el('datenExport').onclick = function () {
+    var c = S.card || {}, pf = c.profil || {};
+    var out = { stand: new Date().toISOString(), profil: { name: pf.name || c.name || '', email: S.email, telefon: pf.phone || '', strasse: pf.strasse || '', plz: pf.plz || '', ort: pf.ort || '' },
+      kurskarte: c.pt_only ? null : { code: c.code, art: c.label, einheiten: c.anzahl, genutzt: c.genutzt, frei: c.frei, gueltig_bis: c.bis },
+      kurs_buchungen: (c.buchungen || []).map(function (b) { return { kurs: b.kurs_titel, datum: b.datum, start: b.start, ende: b.ende, status: b.status }; }),
+      personal_training: S.pt ? { karten: S.pt.karten || [], termine: (S.pt.termine || []).map(function (t) { return { datum: t.datum, start: t.start, ende: t.ende, ort: t.ort, label: t.label }; }) } : null };
+    var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'meine-daten-fitness-donner.json'; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 1000);
+    note('<b>Fertig.</b> Die Datei &bdquo;meine-daten-fitness-donner.json&ldquo; liegt jetzt in deinen Downloads.');
+  };
+  (function () {
+    var a = el('datenLoeschen');
+    a.addEventListener('click', function () {
+      a.href = 'mailto:info@fitnessdonner.de?subject=' + encodeURIComponent('Bitte meine Daten l\u00f6schen') + '&body=' + encodeURIComponent('Hallo Niklas,\n\nbitte l\u00f6sche meine bei dir gespeicherten Daten (Art. 17 DSGVO).\nMeine E-Mail-Adresse: ' + (S.email || '') + '\n\nViele Gr\u00fc\u00dfe');
+    });
+  })();
+
+  /* ---------- Sperre beim ersten Anmelden anbieten ---------- */
+  function lockTipp() {
+    var b = el('aLockTipp');
+    if (!S.neu || !webauthn || lockId() || ls(function (l) { return l.getItem('fd_lock_tipp'); }) || !PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) return;
+    PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function (ok) {
+      if (!ok) return;
+      b.innerHTML = '<b>Mit Face&nbsp;ID oder Fingerabdruck sch&uuml;tzen?</b><span class="small" style="color:var(--muted)">Dann &ouml;ffnet sich dein Mitgliederbereich auf diesem Handy nur nach Entsperren. Das geht in einem Tipp.</span>'
+        + '<div class="ku-act"><button type="button" class="btn btn-blitz" id="ltJa">Jetzt einschalten</button><button type="button" class="btn btn-ghost" id="ltNein">Nein, danke</button></div>';
+      b.hidden = false;
+      el('ltNein').onclick = function () { ls(function (l) { l.setItem('fd_lock_tipp', '1'); }); b.hidden = true; };
+      el('ltJa').onclick = function () {
+        ls(function (l) { l.setItem('fd_lock_tipp', '1'); });
+        var x = el('ltJa'); x.disabled = true;
+        navigator.credentials.create({ publicKey: {
+          challenge: rnd(32), rp: { name: 'Fitness Donner', id: location.hostname },
+          user: { id: rnd(16), name: S.email, displayName: S.card ? S.card.name : S.email },
+          pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+          authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+          timeout: 60000, attestation: 'none'
+        } }).then(function (cred) {
+          ls(function (l) { l.setItem('fd_mitglied', JSON.stringify({ code: S.code, email: S.email })); l.setItem('fd_mitglied_lock', bytesB64u(cred.rawId)); });
+          b.hidden = true; renderLock(); note('<b>Sperre ist an.</b> Beim n&auml;chsten &Ouml;ffnen entsperrst du mit Face&nbsp;ID oder Fingerabdruck.');
+        }).catch(function () { x.disabled = false; b.hidden = true; fail('Die Sperre konnte nicht eingerichtet werden. Du kannst sie sp&auml;ter unter Profil einschalten.'); });
+      };
+    }).catch(function () {});
+  }
+
   /* ---------- Sperre mit Face ID / Fingerabdruck ---------- */
   function lockId() { return ls(function (l) { return l.getItem('fd_mitglied_lock'); }); }
   function rnd(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
@@ -955,13 +1051,13 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
         if (r.s !== 200 || !r.d || !r.d.ok) { ls(function (l) { l.removeItem('fd_mitglied'); l.removeItem('fd_mitglied_lock'); }); el('loginForm').hidden = false; el('lockBox').hidden = true; zeigeStart(); return; }
         S.code = g.code; S.pt = r.d; var pe = r.d.person || {};
         start(ptKarteLeer({ code: g.code, name: pe.name, profil: { name: pe.name || '', email: g.email, phone: pe.phone || '' } }));
-      }).catch(function () { el('loginForm').hidden = false; el('lockBox').hidden = true; zeigeStart(); fail('Keine Verbindung.'); });
+      }).catch(function () { el('loginForm').hidden = false; el('lockBox').hidden = true; zeigeStart(); fail(NETZ); });
       return;
     }
     api('/karte', { p: P, code: g.code, email: g.email }).then(function (r) {
       if (r.s !== 200) { ls(function (l) { l.removeItem('fd_mitglied'); l.removeItem('fd_mitglied_lock'); }); el('loginForm').hidden = false; el('lockBox').hidden = true; zeigeStart(); return; }
       S.code = r.d.code; start(r.d);
-    }).catch(function () { el('loginForm').hidden = false; el('lockBox').hidden = true; zeigeStart(); fail('Keine Verbindung.'); });
+    }).catch(function () { el('loginForm').hidden = false; el('lockBox').hidden = true; zeigeStart(); fail(NETZ); });
   }
 
   // Direkt anmelden, wenn die Anmeldung auf diesem Gerät gemerkt wurde (mit Sperre erst nach Face ID)
