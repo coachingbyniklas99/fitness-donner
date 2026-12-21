@@ -29,8 +29,8 @@ Von Hand: Actions → „Worker bereitstellen“ → Run workflow. Ohne Haken be
 
 ## Einmalige Einrichtung (erledigt, wenn die Secrets stehen)
 
-GitHub → Repo → Settings → Secrets and variables → Actions:
-- `CLOUDFLARE_API_TOKEN`: Token mit Vorlage „Edit Cloudflare Workers“, nur für das eigene Konto
-- `CLOUDFLARE_ACCOUNT_ID`: `20164541f763dd40484eaf620d77594c`
-
-GitHub → Settings → Environments → `live` → Required reviewers: Niklas.
+GitHub → Repo → Settings → Environments → `live` anlegen:
+- Required reviewers: Niklas (dann wartet jedes Deployment auf einen Klick)
+- Environment secrets (nur dort, nicht als Repo-Secrets, damit sie nur nach der Freigabe nutzbar sind):
+  - `CLOUDFLARE_API_TOKEN`: Token mit Vorlage „Edit Cloudflare Workers“, nur für das eigene Konto, Ablauf 1 Jahr (danach neu anlegen und hier ersetzen)
+  - `CLOUDFLARE_ACCOUNT_ID`: `20164541f763dd40484eaf620d77594c`
