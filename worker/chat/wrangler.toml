@@ -25,3 +25,24 @@ service = "fitnessdonner-gutscheine"
 
 [observability]
 enabled = false
+
+# ------------------------------------------------------------------
+# Testumgebung (Worker fitnessdonner-chat-test), siehe docs/TESTUMGEBUNG.md
+# Secret (eigenes, optional): ANTHROPIC_API_KEY. Ohne Schlüssel antwortet der Test-Chat „noch nicht eingerichtet“.
+# ------------------------------------------------------------------
+[env.test]
+name = "fitnessdonner-chat-test"
+workers_dev = true
+preview_urls = false
+
+[env.test.vars]
+ERLAUBTE_ORIGINS = "https://fitnessdonner-test.pages.dev,https://*.fitnessdonner-test.pages.dev,http://localhost:8788"
+
+# Die GitHub Action ersetzt TEST_KV_ID automatisch durch die ID des Namespace "fitnessdonner-test-chat"
+[[env.test.kv_namespaces]]
+binding = "CHAT_KV"
+id = "TEST_KV_ID"
+
+[[env.test.services]]
+binding = "BUCHUNG"
+service = "fitnessdonner-gutscheine-test"

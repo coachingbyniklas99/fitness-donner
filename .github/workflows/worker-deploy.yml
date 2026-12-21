@@ -1,7 +1,8 @@
 name: Worker bereitstellen
 
 # Ablauf
-#   Pull Request / anderer Branch : nur prüfen (Syntax, Trockenlauf). Nichts geht live.
+#   Pull Request / anderer Branch : prüfen (Syntax, Trockenlauf) und die TESTUMGEBUNG aktualisieren
+#                                   (fitnessdonner-…-test, Umgebung "test"). Nichts geht live.
 #   Push auf main                 : prüfen, dann auf Freigabe warten (Umgebung "live"), dann deployen.
 #   Von Hand                      : Actions -> "Worker bereitstellen" -> Run workflow.
 #
@@ -110,7 +111,51 @@ jobs:
           node --check /tmp/worker.mjs
       - name: Trockenlauf (lädt nichts hoch)
         working-directory: worker/${{ matrix.worker }}
-        run: npx --yes "$WRANGLER" deploy --dry-run --outdir /tmp/dry
+        run: |
+          npx --yes "$WRANGLER" deploy --env "" --dry-run --outdir /tmp/dry
+          npx --yes "$WRANGLER" deploy --env test --dry-run --outdir /tmp/dry-test
+
+  test:
+    name: Testumgebung aktualisieren (${{ matrix.worker }})
+    needs: [plan, pruefen]
+    # Nur bei Pull Requests aus diesem Repo. Live bleibt unberührt (eigene Worker *-test, eigener KV).
+    if: >-
+      needs.plan.outputs.anzahl != '0' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: test
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Zugangsdaten vorhanden?
+        id: z
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Testumgebung noch nicht eingerichtet (Secrets in Umgebung 'test' fehlen) – übersprungen."; fi
+      - uses: actions/checkout@v4
+        if: steps.z.outputs.ok == '1'
+      - uses: actions/setup-node@v4
+        if: steps.z.outputs.ok == '1'
+        with:
+          node-version: "22"
+      - name: Test-KV finden oder anlegen
+        if: steps.z.outputs.ok == '1'
+        run: |
+          case "${{ matrix.worker }}" in
+            gutscheine) titel=fitnessdonner-test-vouchers ;;
+            chat) titel=fitnessdonner-test-chat ;;
+          esac
+          python3 .github/scripts/test-kv.py "$titel" worker/${{ matrix.worker }}/wrangler.toml
+      - name: Test-Worker hochladen
+        if: steps.z.outputs.ok == '1'
+        working-directory: worker/${{ matrix.worker }}
+        run: npx --yes "$WRANGLER" deploy --env test
 
   deploy:
     name: Live schalten (${{ matrix.worker }})
@@ -155,6 +200,7 @@ jobs:
           python3 .github/scripts/live-pruefen.py vor "fitnessdonner-${{ matrix.worker }}" "$datei" $vorher
       - name: Deployen
         working-directory: worker/${{ matrix.worker }}
-        run: npx --yes "$WRANGLER" deploy
+        # --env "" = ausdrücklich der Live-Teil der wrangler.toml (nicht [env.test])
+        run: npx --yes "$WRANGLER" deploy --env ""
       - name: Nachprüfen (Live == Repo?)
         run: python3 .github/scripts/live-pruefen.py nach "fitnessdonner-${{ matrix.worker }}" worker/${{ matrix.worker }}/worker.js

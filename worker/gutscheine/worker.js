@@ -81,6 +81,39 @@ const CONFIG = {
 
 const ALLOWED_ORIGINS = ['https://fitnessdonner.de', 'https://www.fitnessdonner.de'];
 
+/* ------------------------------------------------------------------ */
+/* TEST-HOOK: Testumgebung                                             */
+/* ------------------------------------------------------------------ */
+/*
+ * Nur aktiv, wenn die Variable TESTMODUS = "1" gesetzt ist (Worker fitnessdonner-gutscheine-test,
+ * siehe wrangler.toml [env.test] und docs/TESTUMGEBUNG.md). Live ist TESTMODUS nicht gesetzt: dort ändert sich nichts.
+ *   - Jede Mail geht nur an TEST_MAIL_AN, mit „[TEST]“ im Betreff. Fehlt TEST_MAIL_AN oder RESEND_API_KEY,
+ *     wird gar nichts verschickt. Eine Kopie jeder Mail liegt 14 Tage im KV (test:mail:…).
+ *   - Ein Live-Schlüssel von Stripe (sk_live…/rk_live…) sperrt den Test-Worker komplett.
+ *   - Zusätzlich erlaubte Herkunft: Vorschau-Seiten *.fitnessdonner-test.pages.dev und localhost.
+ */
+let TEST_AKTIV = false;
+function istTest(env) { return String((env && env.TESTMODUS) || '') === '1'; }
+function testLiveSchluessel(env) { return istTest(env) && /^(sk|rk)_live/.test(String(env.STRIPE_SECRET_KEY || '')); }
+function testOriginErlaubt(origin) {
+  if (!TEST_AKTIV || !origin) return false;
+  return /^https:\/\/([a-z0-9-]+\.)?fitnessdonner-test\.pages\.dev$/.test(origin) ||
+    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+}
+/** Leitet eine Mail im Testmodus um. Rückgabe { skip } oder { to, subject }. Wirft nie. */
+async function testMailUmleiten(env, to, subject, html) {
+  try {
+    if (env.VOUCHERS) {
+      const at = new Date().toISOString();
+      const key = 'test:mail:' + at + ':' + Math.random().toString(36).slice(2, 8);
+      await env.VOUCHERS.put(key, JSON.stringify({ at, an: to, betreff: subject, html: String(html || '').slice(0, 200000) }), { expirationTtl: 14 * 86400 });
+    }
+  } catch (e) { console.error('Testmail speichern', e); }
+  const ziel = String(env.TEST_MAIL_AN || '').trim();
+  if (!ziel || !env.RESEND_API_KEY) return { skip: true };
+  return { to: ziel, subject: '[TEST] ' + subject };
+}
+
 /**
  * Verfügbarkeiten je Wochentag.
  *   weekday  0 = Sonntag, 1 = Montag ... 6 = Samstag
@@ -212,6 +245,8 @@ const BOOKING_TYPES = {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    TEST_AKTIV = istTest(env);   // TEST-HOOK
+    if (testLiveSchluessel(env)) return new Response('Testumgebung gesperrt: Live-Schlüssel von Stripe eingetragen.', { status: 503 });
 
     if (request.method === 'OPTIONS') {
       // KURSE-HOOK: Kurs-Endpunkte dürfen auch von eingebetteten Partnerseiten aufgerufen werden
@@ -282,6 +317,8 @@ export default {
 
   // Täglicher Cron: Gutscheine mit Wunsch-Versanddatum verschicken
   async scheduled(event, env, ctx) {
+    TEST_AKTIV = istTest(env);   // TEST-HOOK
+    if (testLiveSchluessel(env)) { console.error('Testumgebung gesperrt: Live-Schlüssel von Stripe'); return; }
     // GS-ZEIT: der Viertelstunden-Cron verschickt nur Gutscheine, deren Wunsch-Uhrzeit erreicht ist
     if (event && event.cron === GS_CRON) {
       ctx.waitUntil(sendScheduledVouchers(env, { takt: true }).catch((e) => console.error('Gutschein-Cron', e)));
@@ -2886,6 +2923,7 @@ async function sendMail(env, { to, subject, html, text, attachments, headers }) 
   to = await kundeMailZiel(env, to);   // KUNDE2-HOOK: Kunde ohne E-Mail: Mail an eigene/Zahler-Adresse oder gar nicht
   if (!to) return { id: null, uebersprungen: true };
   if (env.__testTo) { to = env.__testTo; subject = (env.__testPrefix || '') + subject; }   // WV-HOOK: Mailtest
+  if (istTest(env)) { const t = await testMailUmleiten(env, to, subject, html); if (t.skip) return { id: null, test: true }; to = t.to; subject = t.subject; }   // TEST-HOOK
   const payload = {
     from: cfg.fromEmail,
     to: [to],
@@ -3842,7 +3880,7 @@ function json(obj, status = 200) {
 
 function cors(res, request) {
   const origin = request.headers.get('Origin') || '';
-  const allow = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  const allow = ALLOWED_ORIGINS.includes(origin) || testOriginErlaubt(origin) ? origin : ALLOWED_ORIGINS[0];   // TEST-HOOK
   const h = new Headers(res.headers);
   h.set('Access-Control-Allow-Origin', allow);
   h.set('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
@@ -4490,6 +4528,7 @@ function kursShell(env, p, headline, inner, vorschau) {
 
 async function kursSendMail(env, p, { to, subject, html, attachments }) {
   if (env.__testTo) { to = env.__testTo; subject = (env.__testPrefix || '') + subject; }   // WV-HOOK: Mailtest
+  if (istTest(env)) { const t = await testMailUmleiten(env, to, subject, html); if (t.skip) return { id: null, test: true }; to = t.to; subject = t.subject; }   // TEST-HOOK
   const f = kursMailFrom(env, p);
   const payload = { from: f.from, to: [to], reply_to: f.reply_to, subject, html, text: mailText(html) };
   if (attachments && attachments.length) payload.attachments = attachments;
@@ -7134,7 +7173,7 @@ async function kursErinnern(env, p, kurse, heute) {
 function kursCors(res, request, env) {
   const origin = request.headers.get('Origin') || '';
   const erlaubt = kursOrigins(env || {});
-  const allow = erlaubt.indexOf(origin) !== -1 ? origin : erlaubt[0];
+  const allow = erlaubt.indexOf(origin) !== -1 || testOriginErlaubt(origin) ? origin : erlaubt[0];   // TEST-HOOK
   const h = new Headers(res.headers);
   h.set('Access-Control-Allow-Origin', allow);
   h.set('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');

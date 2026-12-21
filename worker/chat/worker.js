@@ -116,10 +116,20 @@ function erlaubteOrigins(env) {
   return extra.length ? extra : KONFIG.erlaubteOrigins;
 }
 
+/** Herkunft erlaubt? Einträge wie https://*.fitnessdonner-test.pages.dev gelten für alle Unterdomains (nur Testumgebung). */
+function originErlaubt(env, origin) {
+  if (!origin) return false;
+  return erlaubteOrigins(env).some((e) => {
+    if (e === origin) return true;
+    const m = /^https:\/\/\*\.(.+)$/.exec(e);
+    return Boolean(m) && origin.startsWith('https://') && (origin.slice(8) === m[1] || origin.endsWith('.' + m[1]));
+  });
+}
+
 function cors(res, request, env) {
   const origin = request.headers.get('origin') || '';
   const h = new Headers(res.headers);
-  if (erlaubteOrigins(env).includes(origin)) h.set('Access-Control-Allow-Origin', origin);
+  if (originErlaubt(env, origin)) h.set('Access-Control-Allow-Origin', origin);
   h.set('Vary', 'Origin');
   h.set('Access-Control-Allow-Methods', 'POST,OPTIONS');
   h.set('Access-Control-Allow-Headers', 'Content-Type');
@@ -512,7 +522,7 @@ function listenAbsetzen(text) {
 
 async function chat(request, env) {
   const origin = request.headers.get('origin') || '';
-  if (!erlaubteOrigins(env).includes(origin)) return json({ fehler: 'Nicht erlaubt.' }, 403);
+  if (!originErlaubt(env, origin)) return json({ fehler: 'Nicht erlaubt.' }, 403);
   if (!env.ANTHROPIC_API_KEY) return json({ fehler: 'Der Chat ist noch nicht eingerichtet.' }, 503);
   if (String(env.CHAT_AUS || '') === '1') return json({ aus: true });
   if (!env.CHAT_KV) return json({ fehler: 'Der Chat ist noch nicht eingerichtet (KV-Binding CHAT_KV fehlt).' }, 503);
