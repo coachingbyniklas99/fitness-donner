@@ -486,6 +486,8 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       h += '<div class="mg-karte"><div class="mg-k-l"><div class="mg-k-zahl"><b>' + zeig.frei + '</b> von ' + zeig.anzahl + ' Einheiten frei</div>'
         + '<div class="mg-k-info">' + esc(zeig.label) + ' &middot; g&uuml;ltig bis ' + esc(String(zeig.bis).slice(8, 10) + '.' + String(zeig.bis).slice(5, 7) + '.' + String(zeig.bis).slice(0, 4)) + '</div></div>'
         + '<div class="mg-punkte" aria-hidden="true">' + pu + '</div></div>';
+      /* Letzte freie Einheit: rechtzeitig auf die nächste Karte hinweisen (gleiche Kartengröße) */
+      if (nutz && nutz.frei === 1) h += '<div class="ku-box mg-hint"><b>Nur noch 1 Einheit frei.</b> Damit dein Training ohne Pause weiterl&auml;uft, kannst du dir schon jetzt die n&auml;chste Karte holen. <a class="ku-glink" href="termin-buchen.html?art=' + (nutz.anzahl >= 8 ? 'karte8' : 'karte4') + '">Gleiche Karte nochmal</a></div>';
       if (!nutz) h += '<div class="ku-box mg-hint">' + (zeig.abgelaufen ? '<b>Deine Karte ist abgelaufen.</b> F&uuml;r neue Termine brauchst du eine neue Karte.' : '<b>Alle Einheiten sind gebucht.</b> Wenn du einen Termin verschiebst, bleibt die Einheit erhalten. Eine neue Karte kannst du schon jetzt kaufen.') + '</div>';
     }
     if (termine.length) {

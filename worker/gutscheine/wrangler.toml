@@ -42,3 +42,31 @@ enabled = true
 head_sampling_rate = 1
 persist = true
 invocation_logs = true
+
+# ------------------------------------------------------------------
+# Testumgebung (Worker fitnessdonner-gutscheine-test), siehe docs/TESTUMGEBUNG.md
+# Wird bei jedem Pull Request automatisch aktualisiert. Live bleibt davon unberührt.
+# Variablen und KV werden NICHT vom Live-Teil oben geerbt, darum stehen sie hier noch einmal.
+# Bewusst ohne GOOGLE_CALENDAR_ID: Ohne eigenen Testkalender schreibt der Test-Worker nie in den echten Kalender.
+# Secrets des Test-Workers (eigene, nie die Live-Werte): ADMIN_PASSWORT, STRIPE_SECRET_KEY (sk_test…),
+#   STRIPE_WEBHOOK_SECRET (vom Test-Webhook), RESEND_API_KEY, TEST_MAIL_AN. Optional: ANTHROPIC_API_KEY.
+# ------------------------------------------------------------------
+[env.test]
+name = "fitnessdonner-gutscheine-test"
+workers_dev = true
+preview_urls = false
+
+# Keine Zeitpläne im Test (Erinnerungen usw. nur gezielt von Hand)
+[env.test.triggers]
+crons = []
+
+[env.test.vars]
+TESTMODUS = "1"
+SITE_ORIGIN = "https://fitnessdonner-test.pages.dev"
+GOOGLE_PLACE_ID = "ChIJe-0ifcymRi0RM0Q8wQsBkQQ"
+# Die Adresse für alle Test-Mails steht als Secret TEST_MAIL_AN im Test-Worker (fehlt sie, wird nichts verschickt).
+
+# Die GitHub Action ersetzt TEST_KV_ID automatisch durch die ID des Namespace "fitnessdonner-test-vouchers"
+[[env.test.kv_namespaces]]
+binding = "VOUCHERS"
+id = "TEST_KV_ID"

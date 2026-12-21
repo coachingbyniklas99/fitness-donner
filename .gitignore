@@ -1,0 +1,4 @@
+# Lokale Testdateien von wrangler (enthalten u. a. Test-Passwörter)
+.dev.vars
+.wrangler/
+node_modules/

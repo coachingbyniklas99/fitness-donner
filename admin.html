@@ -109,6 +109,8 @@
     <section class="ad-panel" data-panel="mehr" hidden>
       <div class="mh-group">
       <h3 class="mh-h">Geld</h3>
+        <button type="button" class="mh-row" data-go="zahlen"><span class="mh-ico">&#128200;</span><span class="mh-txt"><b>Zahlen auf einen Blick</b><small>Umsatz, Termine, Probetraining &rarr; Karte, Kurse, ablaufende Karten</small></span><span class="hd-chev">&rsaquo;</span></button>
+        <button type="button" class="mh-row" data-go="abbrueche"><span class="mh-ico">&#9888;</span><span class="mh-txt"><b>Abgebrochene Buchungen</b><small>Zahlung angefangen, nicht abgeschlossen. Kurz per WhatsApp nachfragen</small></span><span class="hd-chev">&rsaquo;</span></button>
         <button type="button" class="mh-row" data-go="rechnungen"><span class="mh-ico">&euro;</span><span class="mh-txt"><b>Rechnungen</b><small id="mhRechSub">Offen und bezahlt, als bezahlt markieren</small></span><span class="hd-chev">&rsaquo;</span></button>
         <button type="button" class="mh-row" data-go="reserviert"><span class="mh-ico">&#9203;</span><span class="mh-txt"><b>Offene Zahlungen</b><small id="mhResSub">Termine, bei denen gerade jemand bezahlt</small></span><span class="hd-chev">&rsaquo;</span></button>
         <button type="button" class="mh-row" data-go="karten"><span class="mh-ico">&#127915;</span><span class="mh-txt"><b>Karten &amp; Gutscheine</b><small>Alle Codes suchen, Einheiten korrigieren, Wertgutschein ausstellen</small></span><span class="hd-chev">&rsaquo;</span></button>
@@ -117,6 +119,7 @@
       <h3 class="mh-h">Einstellungen</h3>
         <button type="button" class="mh-row" data-go="preise"><span class="mh-ico">&euro;</span><span class="mh-txt"><b>Preise &amp; Buchungsregeln</b><small>Personal Training, Probetraining, Karten, Vorlauf. Kurspreise stehen bei den Kursen.</small></span><span class="hd-chev">&rsaquo;</span></button>
         <button type="button" class="mh-row" data-go="vorlage"><span class="mh-ico">&#128196;</span><span class="mh-txt"><b>Rechnungen &amp; E-Mails</b><small>Rechnungstext, Zahlungsfrist, Mail an neue Kartenkunden</small></span><span class="hd-chev">&rsaquo;</span></button>
+        <button type="button" class="mh-row" data-go="folgemails"><span class="mh-ico">&#9993;</span><span class="mh-txt"><b>Folge-Mails</b><small>Nach dem Probetraining, Bitte um Google-Bewertung, Karte fast leer</small></span><span class="hd-chev">&rsaquo;</span></button>
         <button type="button" class="mh-row" data-go="erinnerung"><span class="mh-ico">&#9993;</span><span class="mh-txt"><b>Erinnerungs-Mail</b><small>Meldet sich automatisch bei Kunden, die lange nicht da waren</small></span><span class="hd-chev">&rsaquo;</span></button>
         <button type="button" class="mh-row" data-go="mitteilungen"><span class="mh-ico">&#128276;</span><span class="mh-txt"><b>Mitteilungen aufs Handy</b><small id="mhPushSub">Meldung bei neuer Buchung</small></span><span class="hd-chev">&rsaquo;</span></button>
       </div>
@@ -253,6 +256,11 @@
       <div id="wvApp"><div class="ad-empty">L&auml;dt &hellip;</div></div>
     </section>
 
+    <!-- Unterseiten: Zahlen (admin-zahlen.js), Folge-Mails und abgebrochene Buchungen (admin-auto.js) -->
+    <section class="ad-panel" data-panel="zahlen" hidden><div id="zahlenApp"></div></section>
+    <section class="ad-panel" data-panel="folgemails" hidden><div id="autoApp"></div></section>
+    <section class="ad-panel" data-panel="abbrueche" hidden><div id="abbrApp"></div></section>
+
     <!-- Unterseite: Mitteilungen aufs Handy (admin-push.js) -->
     <section class="ad-panel" data-panel="mitteilungen" hidden>
       <p class="ad-hint">Dein Handy meldet sich bei neuer Buchung, Verschiebung, Verkauf und Widerruf &ndash; auch wenn die Verwaltung nicht offen ist. Das geht nur in der App auf dem Home-Bildschirm (Safari: Teilen &rarr; &bdquo;Zum Home-Bildschirm&ldquo;).</p>
@@ -364,8 +372,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   /* ---------- Bereiche und Unterseiten ---------- */
   var TITLES = { heute: 'Heute', termine: 'Termine', kunden: 'Kunden', kurse: 'Kurse', mehr: 'Mehr',
     blockieren: 'Zeit blockieren', reserviert: 'Offene Zahlungen', karten: 'Karten & Gutscheine', preise: 'Preise & Buchungsregeln', vorlage: 'Rechnungen & E-Mails', rechnungen: 'Rechnungen',
-    erinnerung: 'Erinnerungs-Mail', mitteilungen: 'Mitteilungen' };
-  var PARENT = { blockieren: 'termine', reserviert: 'termine', karten: 'mehr', vorlage: 'mehr', rechnungen: 'mehr', preise: 'mehr', erinnerung: 'mehr', mitteilungen: 'mehr' };
+    erinnerung: 'Erinnerungs-Mail', mitteilungen: 'Mitteilungen', zahlen: 'Zahlen', folgemails: 'Folge-Mails', abbrueche: 'Abgebrochene Buchungen' };
+  var PARENT = { blockieren: 'termine', reserviert: 'termine', karten: 'mehr', vorlage: 'mehr', rechnungen: 'mehr', preise: 'mehr', erinnerung: 'mehr', mitteilungen: 'mehr', zahlen: 'mehr', folgemails: 'mehr', abbrueche: 'mehr' };
   var current = 'heute', backTo = '';
 
   function go(name, from) {
@@ -388,6 +396,9 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     if (name === 'kunden' && window.FDKunden) window.FDKunden.open();
     if (name === 'kurse' && window.FDKurse) window.FDKurse.open(true);
     if (name === 'erinnerung' && window.FDWiedervorlage) window.FDWiedervorlage.open();
+    if (name === 'zahlen' && window.FDZahlen) window.FDZahlen.open(el('zahlenApp'));
+    if (name === 'folgemails' && window.FDAuto) window.FDAuto.open(el('autoApp'));
+    if (name === 'abbrueche' && window.FDAuto) window.FDAuto.abbrueche(el('abbrApp'));
     if (name === 'rechnungen' && window.FDKarte) window.FDKarte.rechnungen(el('rechApp'));
     if (name === 'vorlage' && window.FDKarte) window.FDKarte.vorlage(el('vorlageApp'));
     window.scrollTo(0, 0);
@@ -956,5 +967,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
 <script src="admin-infobox.js?v=3"></script>
 <script src="admin-push.js?v=3"></script>
 <script src="admin-hilfe.js?v=1"></script>
+<script src="admin-auto.js?v=1"></script>
+<script src="admin-zahlen.js?v=1"></script>
 </body>
 </html>

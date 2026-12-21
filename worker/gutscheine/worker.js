@@ -81,6 +81,39 @@ const CONFIG = {
 
 const ALLOWED_ORIGINS = ['https://fitnessdonner.de', 'https://www.fitnessdonner.de'];
 
+/* ------------------------------------------------------------------ */
+/* TEST-HOOK: Testumgebung                                             */
+/* ------------------------------------------------------------------ */
+/*
+ * Nur aktiv, wenn die Variable TESTMODUS = "1" gesetzt ist (Worker fitnessdonner-gutscheine-test,
+ * siehe wrangler.toml [env.test] und docs/TESTUMGEBUNG.md). Live ist TESTMODUS nicht gesetzt: dort ändert sich nichts.
+ *   - Jede Mail geht nur an TEST_MAIL_AN, mit „[TEST]“ im Betreff. Fehlt TEST_MAIL_AN oder RESEND_API_KEY,
+ *     wird gar nichts verschickt. Eine Kopie jeder Mail liegt 14 Tage im KV (test:mail:…).
+ *   - Ein Live-Schlüssel von Stripe (sk_live…/rk_live…) sperrt den Test-Worker komplett.
+ *   - Zusätzlich erlaubte Herkunft: Vorschau-Seiten *.fitnessdonner-test.pages.dev und localhost.
+ */
+let TEST_AKTIV = false;
+function istTest(env) { return String((env && env.TESTMODUS) || '') === '1'; }
+function testLiveSchluessel(env) { return istTest(env) && /^(sk|rk)_live/.test(String(env.STRIPE_SECRET_KEY || '')); }
+function testOriginErlaubt(origin) {
+  if (!TEST_AKTIV || !origin) return false;
+  return /^https:\/\/([a-z0-9-]+\.)?fitnessdonner-test\.pages\.dev$/.test(origin) ||
+    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+}
+/** Leitet eine Mail im Testmodus um. Rückgabe { skip } oder { to, subject }. Wirft nie. */
+async function testMailUmleiten(env, to, subject, html) {
+  try {
+    if (env.VOUCHERS) {
+      const at = new Date().toISOString();
+      const key = 'test:mail:' + at + ':' + Math.random().toString(36).slice(2, 8);
+      await env.VOUCHERS.put(key, JSON.stringify({ at, an: to, betreff: subject, html: String(html || '').slice(0, 200000) }), { expirationTtl: 14 * 86400 });
+    }
+  } catch (e) { console.error('Testmail speichern', e); }
+  const ziel = String(env.TEST_MAIL_AN || '').trim();
+  if (!ziel || !env.RESEND_API_KEY) return { skip: true };
+  return { to: ziel, subject: '[TEST] ' + subject };
+}
+
 /**
  * Verfügbarkeiten je Wochentag.
  *   weekday  0 = Sonntag, 1 = Montag ... 6 = Samstag
@@ -212,6 +245,8 @@ const BOOKING_TYPES = {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    TEST_AKTIV = istTest(env);   // TEST-HOOK
+    if (testLiveSchluessel(env)) return new Response('Testumgebung gesperrt: Live-Schlüssel von Stripe eingetragen.', { status: 503 });
 
     if (request.method === 'OPTIONS') {
       // KURSE-HOOK: Kurs-Endpunkte dürfen auch von eingebetteten Partnerseiten aufgerufen werden
@@ -282,6 +317,8 @@ export default {
 
   // Täglicher Cron: Gutscheine mit Wunsch-Versanddatum verschicken
   async scheduled(event, env, ctx) {
+    TEST_AKTIV = istTest(env);   // TEST-HOOK
+    if (testLiveSchluessel(env)) { console.error('Testumgebung gesperrt: Live-Schlüssel von Stripe'); return; }
     // GS-ZEIT: der Viertelstunden-Cron verschickt nur Gutscheine, deren Wunsch-Uhrzeit erreicht ist
     if (event && event.cron === GS_CRON) {
       ctx.waitUntil(sendScheduledVouchers(env, { takt: true }).catch((e) => console.error('Gutschein-Cron', e)));
@@ -296,6 +333,8 @@ export default {
     ctx.waitUntil(sendScheduledVouchers(env));
     ctx.waitUntil(sendTomorrowReminders(env));
     ctx.waitUntil(wvDaily(env).catch((e) => console.error('Wiedervorlage', e)));   // WV-HOOK
+    ctx.waitUntil(autoDaily(env).catch((e) => console.error('Folge-Mails', e)));   // AUTO-HOOK
+    ctx.waitUntil(zahlenWochenmail(env).catch((e) => console.error('Wochenmail', e)));   // ZAHLEN-HOOK
     ctx.waitUntil(cleanupOldData(env));
     ctx.waitUntil(refreshRating(env).catch((e) => console.error('Bewertungen', e)));
   },
@@ -679,11 +718,13 @@ async function handleKarteCheckout(request, env) {
     return json({ error: 'Die Zahlung konnte nicht gestartet werden. Bitte später erneut versuchen.' }, 502);
   }
   await rememberReservation(hold, bookings, session.id, pending, env);
+  await abbruchMerken(env, 'k' + pending, { art: `${card.label} Personal Training`, name, email, phone: clean(body.phone, 40), termin: bookings.length ? `${fmtDate(bookings[0].date)}, ${bookings[0].start} Uhr` + (bookings.length > 1 ? ` (+${bookings.length - 1})` : '') : '', cents: card.totalCents });   // ABBRUCH-HOOK
   return json({ url: session.url });
 }
 
 async function createCardFromSession(session, env) {
   const m = session.metadata || {};
+  if (m.pending) await abbruchErledigt(env, 'k' + m.pending);   // ABBRUCH-HOOK
   const card = (await liveCards(env))[m.card];
   if (!card) return;
 
@@ -905,6 +946,10 @@ async function handleAdmin(url, request, env) {
   if (path.startsWith('kurse/')) return kursAdmin(path.slice('kurse/'.length), url, request, env, body);
   // WV-HOOK: Wiedervorlage-Verwaltung
   if (path.startsWith('wv/')) return wvAdmin(path.slice('wv/'.length), url, request, env, body);
+  // AUTO-HOOK: Folge-Mails und abgebrochene Buchungen
+  if (path.startsWith('auto/')) return autoAdmin(path.slice('auto/'.length), url, request, env, body);
+  // ZAHLEN-HOOK: Kennzahlen
+  if (path.startsWith('zahlen/')) return zahlenAdmin(path.slice('zahlen/'.length), url, request, env, body);
   // INFOBOX-HOOK: Infobox im Kundenprofil (Notizen + KI-Auswertung)
   if (path.startsWith('infobox/')) return infoboxAdmin(path.slice('infobox/'.length), url, request, env, body);
   // KUNDE2-HOOK: Kunden ohne E-Mail, Stammdaten, Zahler, Kartenverkauf per Zahlungslink
@@ -1745,6 +1790,7 @@ async function handleBook(request, env) {
     return json({ error: 'Die Zahlung konnte nicht gestartet werden. Bitte später erneut versuchen.' }, 502);
   }
   await rememberReservation(hold, [booking], session.id, '', env);
+  await abbruchMerken(env, 'b' + booking.id, { art: booking.label, name, email, phone, termin: `${fmtDate(date)}, ${slot.start} Uhr, ${slot.city}`, cents: booking.open_cents });   // ABBRUCH-HOOK
   return json({ status: 'payment', url: session.url });
 }
 
@@ -1886,6 +1932,7 @@ async function applyVoucherRedemption(booking, env) {
 }
 
 async function afterBookingConfirmed(booking, env) {
+  await abbruchErledigt(env, 'b' + booking.id);   // ABBRUCH-HOOK
   const type = BOOKING_TYPES[booking.type] || {};
   let credit = null;
   if (type.oncePerEmail) await env.VOUCHERS.put(`once:${booking.type}:${booking.email}`, booking.date);
@@ -2886,6 +2933,7 @@ async function sendMail(env, { to, subject, html, text, attachments, headers }) 
   to = await kundeMailZiel(env, to);   // KUNDE2-HOOK: Kunde ohne E-Mail: Mail an eigene/Zahler-Adresse oder gar nicht
   if (!to) return { id: null, uebersprungen: true };
   if (env.__testTo) { to = env.__testTo; subject = (env.__testPrefix || '') + subject; }   // WV-HOOK: Mailtest
+  if (istTest(env)) { const t = await testMailUmleiten(env, to, subject, html); if (t.skip) return { id: null, test: true }; to = t.to; subject = t.subject; }   // TEST-HOOK
   const payload = {
     from: cfg.fromEmail,
     to: [to],
@@ -3842,7 +3890,7 @@ function json(obj, status = 200) {
 
 function cors(res, request) {
   const origin = request.headers.get('Origin') || '';
-  const allow = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  const allow = ALLOWED_ORIGINS.includes(origin) || testOriginErlaubt(origin) ? origin : ALLOWED_ORIGINS[0];   // TEST-HOOK
   const h = new Headers(res.headers);
   h.set('Access-Control-Allow-Origin', allow);
   h.set('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
@@ -4490,6 +4538,7 @@ function kursShell(env, p, headline, inner, vorschau) {
 
 async function kursSendMail(env, p, { to, subject, html, attachments }) {
   if (env.__testTo) { to = env.__testTo; subject = (env.__testPrefix || '') + subject; }   // WV-HOOK: Mailtest
+  if (istTest(env)) { const t = await testMailUmleiten(env, to, subject, html); if (t.skip) return { id: null, test: true }; to = t.to; subject = t.subject; }   // TEST-HOOK
   const f = kursMailFrom(env, p);
   const payload = { from: f.from, to: [to], reply_to: f.reply_to, subject, html, text: mailText(html) };
   if (attachments && attachments.length) payload.attachments = attachments;
@@ -7134,7 +7183,7 @@ async function kursErinnern(env, p, kurse, heute) {
 function kursCors(res, request, env) {
   const origin = request.headers.get('Origin') || '';
   const erlaubt = kursOrigins(env || {});
-  const allow = erlaubt.indexOf(origin) !== -1 ? origin : erlaubt[0];
+  const allow = erlaubt.indexOf(origin) !== -1 || testOriginErlaubt(origin) ? origin : erlaubt[0];   // TEST-HOOK
   const h = new Headers(res.headers);
   h.set('Access-Control-Allow-Origin', allow);
   h.set('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
@@ -13041,3 +13090,553 @@ function mailShellNeu(headline, inner, env, vorschau, opt) {
 }
 /* ===== /MAIL-PT-GUTSCHEIN-NEU ===== */
 
+
+/* ================================================================== */
+/* AUTO-HOOK: Automatische Folge-Mails (Probetraining, Bewertung, Karte fast leer) */
+/* ================================================================== */
+/*
+ * Drei Mails, jede einzeln schaltbar: aus | trocken (nur auflisten) | live. Ab Werk alles "aus".
+ *   probe      2 Tage nach dem Probetraining (und optional nach 14 Tagen noch einmal), wenn noch keine Karte gekauft
+ *              und kein weiterer Termin gebucht ist. Hinweis: das Probetraining wird beim Kartenkauf angerechnet.
+ *   bewertung  Am Tag nach dem 3. Termin (Zahl einstellbar) einmalig die Bitte um eine Google-Bewertung.
+ *   karte      Wenn auf einer Personal-Training-Karte nur noch 1 Einheit frei ist: einmalig Hinweis mit Link zur gleichen Karte.
+ *
+ * Rechtliches: Diese Mails zählen als Werbung. Es gelten dieselben Regeln wie bei der Wiedervorlage:
+ * nur an Kunden, die ab dem Tag „Werbehinweis live seit“ (wv:settings.hinweisAb) online gebucht haben oder für die
+ * eine Einwilligung eingetragen ist; nie nach Abmeldung (wv:optout:<mail>). Jede Mail hat den Abmeldelink.
+ *
+ * KV-Schlüssel (Namespace VOUCHERS)
+ *   auto:settings            Einstellungen
+ *   auto:sent:<art>:<id>     schon gesendet (id = Buchung, Mailadresse oder Kartencode), 400 Tage
+ *   auto:last                Ergebnis des letzten Laufs
+ *   auto:lock                Sperre gegen doppelte Läufe
+ *   abbruch:<id>             angefangene, nicht bezahlte Buchung (14 Tage), siehe ABBRUCH-HOOK
+ */
+
+const AUTO_DEFAULTS = {
+  probe: { modus: 'aus', tage: 2, zweite: true, zweiteTage: 14 },
+  bewertung: { modus: 'aus', abTermin: 3 },
+  karte: { modus: 'aus' },
+  maxProTag: 20,
+  catchupTage: 4,
+};
+const AUTO_ARTEN = ['probe', 'bewertung', 'karte'];
+const AUTO_SENT_TTL = 400 * 86400;
+
+function autoModus(m) { return m === 'trocken' || m === 'live' ? m : 'aus'; }
+
+async function autoSettings(env) {
+  const s = (await wvReadJson(env, 'auto:settings')) || {};
+  return autoNormalize(s);
+}
+
+function autoNormalize(s) {
+  const d = AUTO_DEFAULTS;
+  const p = s.probe || {}, b = s.bewertung || {}, k = s.karte || {};
+  return {
+    probe: {
+      modus: autoModus(p.modus),
+      tage: wvClamp(p.tage, 1, 14, d.probe.tage),
+      zweite: p.zweite === undefined ? d.probe.zweite : !!p.zweite,
+      zweiteTage: wvClamp(p.zweiteTage, 5, 60, d.probe.zweiteTage),
+    },
+    bewertung: { modus: autoModus(b.modus), abTermin: wvClamp(b.abTermin, 1, 10, d.bewertung.abTermin) },
+    karte: { modus: autoModus(k.modus) },
+    maxProTag: wvClamp(s.maxProTag, 1, 100, d.maxProTag),
+    catchupTage: wvClamp(s.catchupTage, 1, 14, d.catchupTage),
+  };
+}
+
+/** Darf diese Adresse Werbung bekommen? Gleiche Regel wie Wiedervorlage. */
+async function autoDarf(env, WV, email, createdIso) {
+  if (!isEmail(email)) return { ok: false, grund: 'ungültige E-Mail-Adresse' };
+  if (await env.VOUCHERS.get(`wv:optout:${email}`)) return { ok: false, grund: 'abgemeldet' };
+  if (WV.hinweisAb && String(createdIso || '').slice(0, 10) >= WV.hinweisAb) return { ok: true, grund: 'Hinweis beim Buchen' };
+  if (await wvReadJson(env, `wv:consent:${email}`)) return { ok: true, grund: 'Einwilligung eingetragen' };
+  return { ok: false, grund: WV.hinweisAb ? 'vor dem Werbehinweis gebucht, keine Einwilligung' : '„Werbehinweis live seit“ ist nicht eingetragen' };
+}
+
+function autoGoogleLink(env) {
+  const id = String(env.GOOGLE_PLACE_ID || '').trim();
+  return id ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(id)}` : 'https://www.google.com/maps?cid=329045397772977203';
+}
+
+function autoKarteArt(v) { return Number(v.sessions_total) >= 8 ? 'karte8' : 'karte4'; }
+
+/** Alle Personal-Training-Karten (voucher kind=karte). */
+async function autoKarten(env) {
+  const out = [];
+  const keys = await wvListAll(env, 'voucher:');
+  for (let i = 0; i < keys.length; i += 25) {
+    const part = await Promise.all(keys.slice(i, i + 25).map((k) => wvReadJson(env, k.name)));
+    for (const v of part) if (v && v.kind === 'karte') out.push(v);
+  }
+  return out;
+}
+
+/** Wer bekäme heute welche Mail? Schreibt nichts. */
+async function autoKandidaten(env, S) {
+  const WV = await wvSettings(env);
+  const heute = wvBerlinDate(Date.now());
+  const gestern = wvAddDays(heute, -1);
+  const { bookings, abgeschnitten } = await wvLoadBookings(env);
+  const karten = await autoKarten(env);
+  const kandidaten = [], uebersprungen = [];
+
+  const byEmail = new Map();
+  for (const b of bookings) {
+    if (!b || b.status !== 'confirmed' || !b.date || !isEmail(String(b.email || '').toLowerCase())) continue;
+    if (b.pay_status === 'failed') continue;
+    const e = wvEmailKey(b.email);
+    if (!byEmail.has(e)) byEmail.set(e, []);
+    byEmail.get(e).push(b);
+  }
+  for (const list of byEmail.values()) list.sort((a, b) => `${a.date}${a.start}`.localeCompare(`${b.date}${b.start}`));
+  const kartenVon = new Map();
+  for (const v of karten) {
+    if (v.status === 'cancelled' || v.status === 'void') continue;
+    const e = wvEmailKey(v.buyer_email || '');
+    if (!e) continue;
+    if (!kartenVon.has(e)) kartenVon.set(e, []);
+    kartenVon.get(e).push(v);
+  }
+
+  const pruefen = async (art, id, email, name, created, extra) => {
+    const sentKey = `auto:sent:${art}:${id}`;
+    if (await env.VOUCHERS.get(sentKey)) return;
+    const d = await autoDarf(env, WV, email, created);
+    const c = Object.assign({ art, id, sentKey, email, name, vorname: firstName(name), grundVersand: d.grund }, extra);
+    if (!d.ok) uebersprungen.push({ art, email, name, grund: d.grund, info: extra.info || '' });
+    else kandidaten.push(c);
+  };
+
+  // 1. Probetraining
+  if (S.probe.modus !== 'aus') {
+    const stufen = [{ nr: 1, tage: S.probe.tage }];
+    if (S.probe.zweite) stufen.push({ nr: 2, tage: S.probe.zweiteTage });
+    for (const [email, list] of byEmail) {
+      const probe = list.find((b) => b.type === 'probe');
+      if (!probe) continue;
+      const spaeter = list.some((b) => b !== probe && `${b.date}${b.start}` > `${probe.date}${probe.start}`);
+      const karte = (kartenVon.get(email) || []).some((v) => String(v.created || '').slice(0, 10) >= probe.date);
+      for (const st of stufen) {
+        const tag = wvAddDays(probe.date, st.tage);
+        if (tag > heute || tag < wvAddDays(heute, -S.catchupTage)) continue;
+        const info = `Probetraining am ${fmtDate(probe.date)}`;
+        if (spaeter || karte) { uebersprungen.push({ art: 'probe', email, name: probe.name, grund: karte ? 'hat schon eine Karte gekauft' : 'hat schon einen weiteren Termin', info }); continue; }
+        await pruefen('probe', `${probe.id}-${st.nr}`, email, probe.name, probe.created, { stufe: st.nr, datum: probe.date, info, cents: probe.price_cents || 0 });
+      }
+    }
+  }
+
+  // 2. Bitte um Bewertung
+  if (S.bewertung.modus !== 'aus') {
+    const n = S.bewertung.abTermin;
+    for (const [email, list] of byEmail) {
+      const vorbei = list.filter((b) => b.date <= gestern);
+      if (vorbei.length < n) continue;
+      const nter = vorbei[n - 1];
+      if (nter.date < wvAddDays(gestern, -S.catchupTage)) continue;   // zu lange her: keine Welle an Altkunden
+      const letzte = list[list.length - 1];
+      await pruefen('bewertung', email, email, letzte.name, letzte.created, { datum: nter.date, info: `${n}. Termin am ${fmtDate(nter.date)}` });
+    }
+  }
+
+  // 3. Karte fast leer
+  if (S.karte.modus !== 'aus') {
+    for (const v of karten) {
+      if (v.status !== 'active' || (v.expires && v.expires < heute)) continue;
+      const frei = (v.sessions_total || 0) - (v.sessions_used || 0);
+      if (frei !== 1) continue;
+      const email = wvEmailKey(v.buyer_email || '');
+      if (!email) continue;
+      await pruefen('karte', v.code, email, v.buyer_name, v.created, { label: v.label || 'Karte', karteArt: autoKarteArt(v), bis: v.expires, info: `${v.label || 'Karte'} ${v.code}, 1 von ${v.sessions_total} frei` });
+    }
+  }
+
+  return { kandidaten, uebersprungen, abgeschnitten, hinweisAb: WV.hinweisAb };
+}
+
+function autoKnopf(href, text) {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px"><tr>
+      <td align="center" bgcolor="#EFB92E" style="background-color:#EFB92E;border-radius:4px;mso-padding-alt:14px 26px">
+        <a href="${esc(href)}" target="_blank" style="display:inline-block;padding:14px 26px;color:#15171C;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.2;text-decoration:none">${text}</a>
+      </td></tr></table>`;
+}
+
+async function autoMailBauen(env, c) {
+  const cfg = await liveConfig(env).catch(() => config(env));
+  const links = await wvUnsubLinks(env, c.email);
+  const hallo = c.vorname ? `Hey ${esc(c.vorname)},` : 'Hey,';
+  const fuss = `<p style="margin:0;font-size:12px;line-height:1.7;color:#767C87">Du bekommst diese Mail, weil du bei mir gebucht hast.
+      Ich melde mich gelegentlich per Mail zu &auml;hnlichen Angeboten. Dem kannst du jederzeit widersprechen, es entstehen dir dabei
+      keine anderen Kosten als f&uuml;r die &Uuml;bermittlung. Keine solchen Mails mehr?
+      <a href="${esc(links.seite)}" style="color:#9AA0AB">Hier abmelden</a> &ndash; oder antworte kurz auf diese Mail.</p>`;
+  const site = cfg.siteOrigin || config(env).siteOrigin;
+  let subject, titel, vorschau, inner;
+  if (c.art === 'probe') {
+    const cards = await liveCards(env).catch(() => CARDS);
+    const k4 = (cards.karte4 && cards.karte4.unitCents) || 0;
+    const k8 = (cards.karte8 && cards.karte8.unitCents) || 0;
+    const preisZeile = k4 && k8 ? ` (4er-Karte ${esc(fmtEur(k4))}, 8er-Karte ${esc(fmtEur(k8))} pro Einheit)` : '';
+    const anrechnung = c.cents ? `Die <b>${esc(fmtEur(c.cents))}</b> vom Probetraining werden dabei automatisch angerechnet, wenn du mit derselben E-Mail-Adresse buchst.` : 'Das Probetraining wird dabei automatisch angerechnet, wenn du mit derselben E-Mail-Adresse buchst.';
+    if (c.stufe === 1) {
+      subject = c.vorname ? `${c.vorname}, wie geht es dir nach dem Probetraining?` : 'Wie geht es dir nach dem Probetraining?';
+      titel = 'Wie war dein Probetraining?';
+      vorschau = 'Dein Probetraining wird bei einer Karte angerechnet';
+      inner = `<p style="margin:0 0 18px">${hallo}</p>
+        <p style="margin:0 0 18px">danke, dass du beim Probetraining dabei warst. Ich hoffe, der Muskelkater h&auml;lt sich in Grenzen.</p>
+        <p style="margin:0 0 18px">Wenn du dranbleiben willst, ist eine Karte der g&uuml;nstigste Weg${preisZeile}. ${anrechnung}</p>
+        ${autoKnopf(`${site}/termin-buchen.html?art=karte4`, 'Karte w&auml;hlen und Termine buchen')}
+        <p style="margin:0 0 22px;font-size:14px;color:#9AA0AB">Noch Fragen zum Ablauf oder zum Plan? Antworte einfach auf diese Mail oder schreib mir per WhatsApp.</p>`;
+    } else {
+      subject = 'Dein Probetraining wird noch angerechnet';
+      titel = 'Kurze Erinnerung';
+      vorschau = 'Das Probetraining wird bei deiner ersten Karte angerechnet';
+      inner = `<p style="margin:0 0 18px">${hallo}</p>
+        <p style="margin:0 0 18px">nur eine kurze Erinnerung: ${anrechnung}</p>
+        <p style="margin:0 0 18px">Wenn dir gerade etwas dazwischenkommt, ist das v&ouml;llig okay. Sag mir gern, was f&uuml;r dich passen w&uuml;rde, dann finden wir eine L&ouml;sung.</p>
+        ${autoKnopf(`${site}/termin-buchen.html?art=karte4`, 'Karte w&auml;hlen')}`;
+    }
+  } else if (c.art === 'bewertung') {
+    subject = c.vorname ? `${c.vorname}, hast du 1 Minute für mich?` : 'Hast du 1 Minute für mich?';
+    titel = 'Kurze Bitte';
+    vorschau = 'Eine kurze Google-Bewertung hilft mir sehr';
+    inner = `<p style="margin:0 0 18px">${hallo}</p>
+      <p style="margin:0 0 18px">danke f&uuml;r die letzten Trainings mit dir. Wenn es dir bei mir gef&auml;llt, w&uuml;rde mir eine kurze Bewertung bei Google sehr helfen.
+        So finden mich Menschen aus der Gegend, die genau so ein Training suchen. Zwei, drei S&auml;tze reichen v&ouml;llig.</p>
+      ${autoKnopf(autoGoogleLink(env), 'Bewertung schreiben')}
+      <p style="margin:0 0 22px;font-size:14px;color:#9AA0AB">Und falls dir etwas nicht gefallen hat: Antworte mir lieber direkt, dann kann ich es besser machen.</p>`;
+  } else {
+    const zeile = c.karteArt === 'karte8' ? '8er-Karte' : '4er-Karte';
+    subject = 'Auf deiner Karte ist noch 1 Einheit frei';
+    titel = 'Fast geschafft';
+    vorschau = `Noch 1 Einheit auf deiner ${zeile}`;
+    inner = `<p style="margin:0 0 18px">${hallo}</p>
+      <p style="margin:0 0 18px">auf deiner <b>${esc(c.label)}</b> ist nur noch <b>1 Einheit</b> frei${c.bis ? ` (g&uuml;ltig bis ${esc(fmtDate(c.bis))})` : ''}.
+        Damit dein Training ohne Pause weiterl&auml;uft, kannst du dir schon jetzt die n&auml;chste Karte holen und Termine sichern.</p>
+      ${autoKnopf(`${site}/termin-buchen.html?art=${c.karteArt}`, `Neue ${zeile} holen`)}
+      <p style="margin:0 0 22px;font-size:14px;color:#9AA0AB">Deine Karten und Termine siehst du jederzeit im <a href="${esc(site)}/mitglied.html" style="color:#9AA0AB">Mitgliederbereich</a>.</p>`;
+  }
+  return {
+    subject,
+    html: mailShell(titel, inner + fuss, env, vorschau),
+    headers: { 'List-Unsubscribe': `<${links.api}>, <${links.seite}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+  };
+}
+
+async function autoRun(env, S, { senden, nurArt }) {
+  if (await env.VOUCHERS.get('auto:lock')) return { fehler: 'Ein anderer Lauf ist gerade aktiv.' };
+  await env.VOUCHERS.put('auto:lock', '1', { expirationTtl: 120 });
+  const report = { at: new Date().toISOString(), senden: !!senden, gesendet: [], fehler: [], kandidaten: [], uebersprungen: [] };
+  try {
+    if (!wvSecret(env)) { report.fehler.push({ grund: 'Kein Schlüssel für Abmeldelinks (WV_SECRET/ADMIN_PASSWORT) – nichts gesendet.' }); return report; }
+    const k = await autoKandidaten(env, S);
+    report.hinweisAb = k.hinweisAb;
+    report.abgeschnitten = k.abgeschnitten;
+    report.uebersprungen = k.uebersprungen;
+    report.kandidaten = k.kandidaten.map((c) => ({ art: c.art, email: c.email, name: c.name, info: c.info, grundVersand: c.grundVersand, modus: S[c.art].modus }));
+    let n = 0;
+    for (const c of k.kandidaten) {
+      if (!senden || S[c.art].modus !== 'live' || (nurArt && c.art !== nurArt)) continue;
+      if (n >= S.maxProTag) { report.fehler.push({ email: c.email, art: c.art, grund: 'Tageslimit erreicht, morgen dran' }); continue; }
+      try {
+        const m = await autoMailBauen(env, c);
+        await sendMail(env, { to: c.email, subject: m.subject, html: m.html, headers: m.headers });
+        await env.VOUCHERS.put(c.sentKey, JSON.stringify({ at: new Date().toISOString(), email: c.email }), { expirationTtl: AUTO_SENT_TTL });
+        report.gesendet.push({ art: c.art, email: c.email, name: c.name, info: c.info });
+        n++;
+      } catch (e) {
+        report.fehler.push({ email: c.email, art: c.art, grund: String((e && e.message) || e).slice(0, 200) });
+      }
+    }
+  } finally {
+    await env.VOUCHERS.put('auto:last', JSON.stringify(report));
+    await env.VOUCHERS.delete('auto:lock');
+  }
+  return report;
+}
+
+async function autoDaily(env) {
+  const S = await autoSettings(env);
+  if (AUTO_ARTEN.every((a) => S[a].modus === 'aus')) return;
+  await autoRun(env, S, { senden: true });
+}
+
+/** Admin: auto/state | auto/settings | auto/trockenlauf | auto/testmail | auto/abbrueche | auto/abbruch-erledigt */
+async function autoAdmin(path, url, request, env, body) {
+  switch (path) {
+    case 'state': {
+      const [S, last, WV] = await Promise.all([autoSettings(env), wvReadJson(env, 'auto:last'), wvSettings(env)]);
+      return json({ settings: S, last, hinweisAb: WV.hinweisAb, secret: !!wvSecret(env), googleLink: autoGoogleLink(env) });
+    }
+    case 'settings': {
+      const S = autoNormalize((body && body.settings) || {});
+      await env.VOUCHERS.put('auto:settings', JSON.stringify(S));
+      return json({ ok: true, settings: S });
+    }
+    case 'trockenlauf': {
+      const S = await autoSettings(env);
+      // Für den Trockenlauf alle Arten prüfen, die nicht aus sind; ist alles aus, trotzdem alle zeigen
+      const T = JSON.parse(JSON.stringify(S));
+      if (AUTO_ARTEN.every((a) => T[a].modus === 'aus')) AUTO_ARTEN.forEach((a) => { T[a].modus = 'trocken'; });
+      return json(await autoRun(env, T, { senden: false }));
+    }
+    case 'testmail': {
+      const art = AUTO_ARTEN.indexOf(body && body.art) !== -1 ? body.art : 'probe';
+      const owner = config(env).ownerEmail;
+      const c = { art, email: owner, name: 'Max Muster', vorname: 'Max', stufe: Number(body && body.stufe) === 2 ? 2 : 1, cents: 3900, label: '4er-Karte', karteArt: 'karte4', bis: wvAddDays(wvBerlinDate(Date.now()), 200) };
+      const m = await autoMailBauen(env, c);
+      const tenv = Object.assign(Object.create(env), { __testTo: owner, __testPrefix: '[TEST] ' });
+      await sendMail(tenv, { to: owner, subject: m.subject, html: m.html });
+      return json({ ok: true, an: owner });
+    }
+    case 'vorschau': {
+      const art = AUTO_ARTEN.indexOf(url.searchParams.get('art')) !== -1 ? url.searchParams.get('art') : 'probe';
+      const c = { art, email: config(env).ownerEmail, name: 'Max Muster', vorname: 'Max', stufe: url.searchParams.get('stufe') === '2' ? 2 : 1, cents: 3900, label: '4er-Karte', karteArt: 'karte4', bis: wvAddDays(wvBerlinDate(Date.now()), 200) };
+      const m = await autoMailBauen(env, c);
+      return json({ subject: m.subject, html: m.html });
+    }
+    case 'abbrueche': return json(await abbruchListe(env));
+    case 'abbruch-erledigt': {
+      const id = clean(body && body.id, 64);
+      if (!/^[A-Za-z0-9_-]{6,64}$/.test(id)) return json({ error: 'Ungültig.' }, 400);
+      const r = await wvReadJson(env, `abbruch:${id}`);
+      if (r) await env.VOUCHERS.put(`abbruch:${id}`, JSON.stringify(Object.assign(r, { erledigt: new Date().toISOString() })), { expirationTtl: 14 * 86400 });
+      return json({ ok: true });
+    }
+    default: return json({ error: 'Unbekannt.' }, 404);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* ABBRUCH-HOOK: angefangene, nicht bezahlte Buchungen merken          */
+/* ------------------------------------------------------------------ */
+/* Beim Start der Zahlung wird ein kurzer Eintrag abbruch:<id> angelegt (14 Tage). Kommt die Zahlung an,
+   wird er gelöscht. Die Verwaltung zeigt Einträge, die älter als 45 Minuten sind und zu denen die Person
+   danach nichts gebucht hat. Es wird nichts automatisch verschickt. */
+async function abbruchMerken(env, id, d) {
+  try {
+    if (!id || !isEmail(d.email)) return;
+    await env.VOUCHERS.put(`abbruch:${id}`, JSON.stringify({
+      id, at: new Date().toISOString(), art: clean(d.art, 60), name: clean(d.name, 80), email: String(d.email).toLowerCase(),
+      phone: clean(d.phone, 40), termin: clean(d.termin, 80), cents: Number(d.cents) || 0,
+    }), { expirationTtl: 14 * 86400 });
+  } catch (e) { console.error('Abbruch merken', e); }
+}
+async function abbruchErledigt(env, id) {
+  try { if (id) await env.VOUCHERS.delete(`abbruch:${id}`); } catch (e) { console.error('Abbruch löschen', e); }
+}
+async function abbruchListe(env) {
+  const keys = await wvListAll(env, 'abbruch:');
+  const alle = (await Promise.all(keys.map((k) => wvReadJson(env, k.name)))).filter(Boolean);
+  const grenze = Date.now() - 45 * 60e3;
+  const offen = alle.filter((a) => Date.parse(a.at) < grenze);
+  // Wer danach doch gebucht oder gekauft hat, fällt raus (bezahlte Einträge selbst sind schon gelöscht)
+  const { bookings } = await wvLoadBookings(env);
+  const gebucht = new Map();
+  for (const b of bookings) {
+    if (!b || b.status !== 'confirmed' || !b.email) continue;
+    const e = String(b.email).toLowerCase();
+    const t = Date.parse(b.created || '') || 0;
+    if (t > (gebucht.get(e) || 0)) gebucht.set(e, t);
+  }
+  const liste = offen
+    .filter((a) => !((gebucht.get(a.email) || 0) > Date.parse(a.at)))
+    .sort((x, y) => String(y.at).localeCompare(String(x.at)));
+  return { liste };
+}
+
+/* ================================================================== */
+/* ZAHLEN-HOOK: Zahlen auf einen Blick (Verwaltung) + Wochenmail       */
+/* ================================================================== */
+/*
+ * GET  /api/admin/zahlen/uebersicht[?neu=1]   Kennzahlen (1 Stunde zwischengespeichert in zahlen:cache)
+ * POST /api/admin/zahlen/settings { wochenmail }
+ * Wochenmail: montags im Morgenlauf an die Inhaber-Adresse (zahlen:settings.wochenmail = true).
+ * Umsatz kommt direkt von Stripe (bezahlte Zahlungen minus Erstattungen, alle Produkte zusammen).
+ */
+
+function zahlenMonat(iso) { return String(iso || '').slice(0, 7); }
+function zahlenBerlinIso(ms) { return new Date(ms).toLocaleString('sv-SE', { timeZone: 'Europe/Berlin' }).replace(' ', 'T'); }
+
+async function zahlenStripeUmsatz(env, abMs) {
+  const proMonat = {};
+  if (!env.STRIPE_SECRET_KEY) return { proMonat, fehlt: true };
+  let after = '', seiten = 0, unvollstaendig = false;
+  while (seiten < 15) {
+    const res = await karteStripeGet(env, `charges?limit=100&created[gte]=${Math.floor(abMs / 1000)}${after ? '&starting_after=' + after : ''}`);
+    if (!res.ok) return { proMonat, fehler: true };
+    const l = res.data.data || [];
+    for (const c of l) {
+      if (c.status !== 'succeeded' || !c.paid) continue;
+      const m = zahlenMonat(zahlenBerlinIso(c.created * 1000));
+      const netto = (c.amount || 0) - (c.amount_refunded || 0);
+      proMonat[m] = proMonat[m] || { cents: 0, anzahl: 0 };
+      proMonat[m].cents += netto;
+      proMonat[m].anzahl += 1;
+    }
+    seiten++;
+    if (!res.data.has_more || !l.length) break;
+    after = l[l.length - 1].id;
+    if (seiten === 15) unvollstaendig = true;
+  }
+  return { proMonat, unvollstaendig };
+}
+
+async function zahlenKurse(env, heute) {
+  const out = [];
+  try {
+    const p = KURS_PT_PROVIDER;
+    const s = await kursSettings(env, p);
+    const kurse = await kursLoadKurse(env, p);
+    const now = Date.now();
+    for (const kurs of kurse) {
+      if (!kurs.aktiv) continue;
+      const eff = kursEffektiv(kurs, s);
+      let summe = 0, kap = 0, n = 0;
+      for (const t of kursTermine(kurs, kursAddDays(heute, -56), kursAddDays(heute, -1))) {
+        if (t.ausfall) continue;
+        const doc = await kursGetTermin(env, p, kurs.id, t.datum);
+        if (doc.absage) continue;
+        const b = kursBelegung(doc, kurs, eff, now);
+        summe += b.gebucht + b.usc; kap += b.kap; n++;
+      }
+      out.push({ titel: kurs.titel, termine: n, schnitt: n ? Math.round((summe / n) * 10) / 10 : 0, kap: n ? Math.round(kap / n) : Number(kurs.kapazitaet || 12), quote: kap ? Math.round((summe / kap) * 100) : 0 });
+    }
+  } catch (e) { console.error('Zahlen Kurse', e); }
+  return out;
+}
+
+async function zahlenBerechnen(env) {
+  const heute = wvBerlinDate(Date.now());
+  const monate = [];
+  { const [y, m] = heute.split('-').map(Number); for (let i = 5; i >= 0; i--) { const d = new Date(Date.UTC(y, m - 1 - i, 1)); monate.push(d.toISOString().slice(0, 7)); } }
+  const abMs = Date.parse(monate[0] + '-01T00:00:00+01:00');
+
+  const [stripe, { bookings }, karten, rechnungen, kurse, abbr] = await Promise.all([
+    zahlenStripeUmsatz(env, abMs).catch(() => ({ proMonat: {}, fehler: true })),
+    wvLoadBookings(env),
+    autoKarten(env),
+    karteRechnungenAlle(env, false).catch(() => []),
+    zahlenKurse(env, heute),
+    abbruchListe(env).catch(() => ({ liste: [] })),
+  ]);
+
+  // Termine (Personal Training) pro Monat und Probetraining → Karte
+  const termine = {}, probe = {};
+  const kartenNach = new Map();
+  for (const v of karten) {
+    if (v.status === 'cancelled' || v.status === 'void') continue;
+    const e = wvEmailKey(v.buyer_email || ''); if (!e) continue;
+    const c = String(v.created || '').slice(0, 10);
+    if (!kartenNach.has(e) || c < kartenNach.get(e)) kartenNach.set(e, c);
+    kartenNach.set(e + '|alle', (kartenNach.get(e + '|alle') || []).concat([c]));
+  }
+  const ersteBuchung = new Map();
+  for (const b of bookings) {
+    if (!b || b.status !== 'confirmed' || !b.date) continue;
+    const m = zahlenMonat(b.date);
+    termine[m] = (termine[m] || 0) + 1;
+    const e = wvEmailKey(b.email || '');
+    if (e && (!ersteBuchung.has(e) || b.date < ersteBuchung.get(e))) ersteBuchung.set(e, b.date);
+    if (b.type === 'probe' && b.date <= heute) {
+      probe[m] = probe[m] || { anzahl: 0, karte: 0 };
+      probe[m].anzahl++;
+      const ks = (kartenNach.get(e + '|alle') || []).filter((c) => c >= b.date);
+      if (ks.length) probe[m].karte++;
+    }
+  }
+  const neuKunden = {};
+  for (const d of ersteBuchung.values()) { const m = zahlenMonat(d); neuKunden[m] = (neuKunden[m] || 0) + 1; }
+
+  const tabelle = monate.map((m) => ({
+    monat: m,
+    umsatz_cents: (stripe.proMonat[m] || {}).cents || 0,
+    zahlungen: (stripe.proMonat[m] || {}).anzahl || 0,
+    termine: termine[m] || 0,
+    neukunden: neuKunden[m] || 0,
+    probe: (probe[m] || {}).anzahl || 0,
+    probe_karte: (probe[m] || {}).karte || 0,
+  }));
+
+  const bald = wvAddDays(heute, 30);
+  const ablaufend = karten
+    .filter((v) => v.status === 'active' && v.expires && v.expires >= heute && v.expires <= bald && (v.sessions_total || 0) - (v.sessions_used || 0) > 0)
+    .map((v) => ({ code: v.code, name: v.buyer_name || '', email: v.buyer_email || '', label: v.label || 'Karte', frei: (v.sessions_total || 0) - (v.sessions_used || 0), bis: v.expires }))
+    .sort((a, b) => a.bis.localeCompare(b.bis));
+  const fastLeer = karten.filter((v) => v.status === 'active' && (!v.expires || v.expires >= heute) && (v.sessions_total || 0) - (v.sessions_used || 0) === 1).length;
+  const offen = rechnungen.filter((r) => r.status === 'open');
+
+  return {
+    at: new Date().toISOString(),
+    heute,
+    stripe: { fehlt: !!stripe.fehlt, fehler: !!stripe.fehler, unvollstaendig: !!stripe.unvollstaendig },
+    monate: tabelle,
+    kurse,
+    rechnungen_offen: { anzahl: offen.length, cents: offen.reduce((s, r) => s + (Number(r.cents) || 0), 0), ueberfaellig: offen.filter((r) => r.faellig && r.faellig < heute).length },
+    karten_ablaufend: ablaufend,
+    karten_fast_leer: fastLeer,
+    abbrueche: (abbr.liste || []).filter((a) => !a.erledigt).length,
+  };
+}
+
+async function zahlenUebersicht(env, neu) {
+  if (!neu) {
+    const c = await wvReadJson(env, 'zahlen:cache');
+    if (c && Date.now() - Date.parse(c.at) < 3600e3) return c;
+  }
+  const z = await zahlenBerechnen(env);
+  await env.VOUCHERS.put('zahlen:cache', JSON.stringify(z), { expirationTtl: 86400 });
+  return z;
+}
+
+async function zahlenAdmin(path, url, request, env, body) {
+  if (path === 'uebersicht') {
+    const z = await zahlenUebersicht(env, url.searchParams.get('neu') === '1');
+    const s = (await wvReadJson(env, 'zahlen:settings')) || {};
+    return json(Object.assign({}, z, { wochenmail: !!s.wochenmail }));
+  }
+  if (path === 'settings' && request.method === 'POST') {
+    await env.VOUCHERS.put('zahlen:settings', JSON.stringify({ wochenmail: !!(body && body.wochenmail) }));
+    return json({ ok: true });
+  }
+  if (path === 'wochenmail-test' && request.method === 'POST') {
+    await zahlenWochenmail(env, true);
+    return json({ ok: true, an: config(env).ownerEmail });
+  }
+  return json({ error: 'Unbekannt.' }, 404);
+}
+
+function zahlenMonatName(m) {
+  const n = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  return n[Number(m.slice(5, 7)) - 1] + ' ' + m.slice(0, 4);
+}
+
+async function zahlenWochenmail(env, test) {
+  const s = (await wvReadJson(env, 'zahlen:settings')) || {};
+  const heute = wvBerlinDate(Date.now());
+  if (!test) {
+    if (!s.wochenmail) return;
+    if (new Date(heute + 'T12:00:00Z').getUTCDay() !== 1) return;   // nur montags
+    if (await env.VOUCHERS.get(`zahlen:wochenmail:${heute}`)) return;
+    await env.VOUCHERS.put(`zahlen:wochenmail:${heute}`, '1', { expirationTtl: 8 * 86400 });
+  }
+  const z = await zahlenUebersicht(env, true);
+  const jetzt = z.monate[z.monate.length - 1], vor = z.monate[z.monate.length - 2];
+  const zeile = (l, w) => `<tr><td style="padding:6px 0;color:#9AA0AB">${l}</td><td style="padding:6px 0;text-align:right;font-weight:700">${w}</td></tr>`;
+  const quote = (p) => (p.probe ? Math.round((p.probe_karte / p.probe) * 100) + ' %' : '–');
+  const inner = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:15px">
+      ${zeile('Umsatz ' + esc(zahlenMonatName(jetzt.monat)) + ' bisher', esc(fmtEur(jetzt.umsatz_cents)))}
+      ${zeile('Umsatz ' + esc(zahlenMonatName(vor.monat)), esc(fmtEur(vor.umsatz_cents)))}
+      ${zeile('PT-Termine diesen Monat', jetzt.termine)}
+      ${zeile('Neue Kunden diesen Monat', jetzt.neukunden)}
+      ${zeile('Probetraining → Karte (letzter Monat)', quote(vor))}
+      ${zeile('Offene Rechnungen', z.rechnungen_offen.anzahl + ' · ' + esc(fmtEur(z.rechnungen_offen.cents)) + (z.rechnungen_offen.ueberfaellig ? ' (' + z.rechnungen_offen.ueberfaellig + ' überfällig)' : ''))}
+      ${zeile('Karten laufen in 30 Tagen ab', z.karten_ablaufend.length)}
+      ${zeile('Abgebrochene Buchungen (14 Tage)', z.abbrueche)}
+      ${z.kurse.map((k) => zeile('Kurs ' + esc(k.titel) + ' (Schnitt 8 Wochen)', k.schnitt + ' von ' + k.kap)).join('')}
+    </table>
+    <p style="margin:22px 0 0"><a href="${esc(config(env).siteOrigin)}/admin.html" style="color:#EFB92E">Alle Zahlen in der Verwaltung (Mehr &rarr; Zahlen)</a></p>`;
+  await sendMail(env, { to: config(env).ownerEmail, subject: 'Deine Woche in Zahlen', html: mailShell('Deine Woche in Zahlen', inner, env, 'Umsatz, Termine, offene Rechnungen') });
+}
