@@ -25,7 +25,7 @@ kein echter Kunde bekommt eine Mail und dein Kalender bleibt unberührt.
 
 ## Stand (21.12.2026)
 
-Erledigt: GitHub-Umgebung „test“ mit `CLOUDFLARE_ACCOUNT_ID` und `CLOUDFLARE_API_TOKEN`, Pages-Projekt `fitnessdonner-test`, Stripe-Test-Webhook. Offen: Secrets im Test-Worker (Schritt 4).
+Erledigt: GitHub-Umgebung „test“ mit `CLOUDFLARE_ACCOUNT_ID` und `CLOUDFLARE_API_TOKEN`, Pages-Projekt `fitnessdonner-test`, Stripe-Test-Webhook. Secrets im Test-Worker gesetzt. Testbuchung mit Stripe-Testkarte bezahlt, Webhook und [TEST]-Mail funktionieren. Einrichtung abgeschlossen.
 
 ## Was du einmal klicken musst (ca. 30 Minuten)
 
