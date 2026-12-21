@@ -23,6 +23,10 @@ kein echter Kunde bekommt eine Mail und dein Kalender bleibt unberührt.
 - `_worker.js` sorgt dafür, dass die Vorschau-Seiten mit dem Test-Worker sprechen und Google sie nicht aufnimmt.
   Auf fitnessdonner.de wird diese Datei nie ausgeführt.
 
+## Stand (21.12.2026)
+
+Erledigt: GitHub-Umgebung „test“ mit `CLOUDFLARE_ACCOUNT_ID` und `CLOUDFLARE_API_TOKEN`, Pages-Projekt `fitnessdonner-test`, Stripe-Test-Webhook. Offen: Secrets im Test-Worker (Schritt 4).
+
 ## Was du einmal klicken musst (ca. 30 Minuten)
 
 ### 1. GitHub: Umgebung „test“ anlegen
