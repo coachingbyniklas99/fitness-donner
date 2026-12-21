@@ -117,11 +117,12 @@
   /* ---------- Neue Karte ausstellen ---------- */
   function ausstellen(v, fertig) {
     v = v || {};
-    var F = { person: v.person || '', person_name: v.person_name || '', name: v.name || '', email: v.email || '', card: '', zahlart: '', faellig: '', gueltig: '', preis: '', mail: true, zustimmung: false, besch: '', hinweis: '', zhd: '', notiz: '', beschAuto: '', stripeMail: true, opt: null, probe: true };
+    var F = { person: v.person || '', person_name: v.person_name || '', name: v.name || '', email: v.email || '', card: '', zahlart: '', faellig: '', gueltig: '', preis: '', mail: true, zustimmung: false, termine: [], besch: '', hinweis: '', zhd: '', notiz: '', beschAuto: '', stripeMail: true, opt: null, probe: true };
     var o = fenster('Neue Karte ausstellen', '<div class="ad-empty">L&auml;dt &hellip;</div>');
     var busy = false;
 
     function optionen() {
+      if (!F.orte) A.api('termin/info').then(function (i) { F.orte = (i && i.orte) || []; }).catch(function () { F.orte = []; });
       return A.api('karte/optionen?email=' + encodeURIComponent(F.email || '')).then(function (d) {
         F.opt = d;
         if (!F.card) F.card = (d.letzte_karte && d.karten[d.letzte_karte]) ? d.letzte_karte : (Object.keys(d.karten)[0] || '');
@@ -160,6 +161,56 @@
       var p = F.opt && F.opt.probe_gutschrift; if (!p || F.probe === false) return 0;
       return Math.min(p.cents, summe());
     }
+    /* Termine gleich beim Ausstellen: Zeilen wie beim „Termine eintragen“-Dialog */
+    function isoPlus(iso, n) { var p = String(iso).split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + n); return isoOf(d); }
+    function dauerOpt(sel) { var l = [30, 45, 60, 75, 90, 120]; if (l.indexOf(sel) === -1) { l.push(sel); l.sort(function (a, b) { return a - b; }); } return l.map(function (m) { return '<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + m + ' Minuten</option>'; }).join(''); }
+    function ortOpt(sel) { return (F.orte || []).map(function (x) { return '<option value="' + esc(x.city) + '"' + (x.city === sel ? ' selected' : '') + '>' + esc(x.city) + ' &middot; ' + esc(x.place) + '</option>'; }).join(''); }
+    function termineOk() { return F.zahlart !== 'qr' && F.zahlart !== 'offen'; }
+    function termineSumme() {
+      var k = F.opt && F.opt.karten[F.card] || {}, n = F.termine.length;
+      if (!n) return 'Ohne Termine bekommt der Kunde den Knopf &bdquo;Ersten Termin buchen&ldquo;.';
+      return n + (n === 1 ? ' Einheit wird' : ' Einheiten werden') + ' von der Karte abgezogen &ndash; sie hat ' + (k.sessions || 0) + (n > (k.sessions || 0) ? ' (zu wenig!)' : '') + '. Die Termine stehen in der Karten-Mail und im Mitgliederbereich.';
+    }
+    function termineRows() {
+      return F.termine.map(function (r, i) {
+        return '<div class="tm-row" data-i="' + i + '"><span class="tm-nr">' + (i + 1) + '</span>' +
+          '<input type="date" class="r-date" min="' + plusDays(0) + '" value="' + esc(r.date) + '" aria-label="Tag ' + (i + 1) + '">' +
+          '<input type="time" class="r-start" step="300" value="' + esc(r.start) + '" aria-label="Beginn ' + (i + 1) + '">' +
+          '<select class="r-min" aria-label="Dauer ' + (i + 1) + '">' + dauerOpt(r.minutes) + '</select>' +
+          '<select class="r-ort" aria-label="Ort ' + (i + 1) + '">' + ortOpt(r.ort) + '</select>' +
+          '<button type="button" class="tm-del" data-del="' + i + '" aria-label="Termin ' + (i + 1) + ' entfernen">&times;</button></div>';
+      }).join('');
+    }
+    function termineHtml() {
+      return '<div class="kt-sec" id="ktTermine"><span class="kt-lab">Termine gleich eintragen <span class="ad-meta" style="margin:0">optional</span></span>' +
+        '<div class="tm-rows" id="ktRows">' + termineRows() + '</div>' +
+        '<button type="button" class="ad-mini" id="ktTAdd">+ ' + (F.termine.length ? 'Weiteren Termin' : 'Termin') + '</button>' +
+        '<div class="tm-sum" id="ktTSum" style="margin-top:8px">' + termineSumme() + '</div></div>';
+    }
+    function termineVerdrahten() {
+      var box = o.querySelector('#ktRows'); if (!box) return;
+      function neu() {
+        box.innerHTML = termineRows();
+        o.querySelector('#ktTSum').innerHTML = termineSumme();
+        o.querySelector('#ktTAdd').innerHTML = '+ ' + (F.termine.length ? 'Weiteren Termin' : 'Termin');
+        var k = F.opt && F.opt.karten[F.card] || {};
+        o.querySelector('#ktTSum').className = 'tm-sum' + (F.termine.length > (k.sessions || 0) ? ' bad' : '');
+        Array.prototype.forEach.call(box.querySelectorAll('.tm-row'), function (el) {
+          var i = Number(el.getAttribute('data-i'));
+          el.querySelector('.r-date').oninput = function () { F.termine[i].date = this.value; };
+          el.querySelector('.r-start').oninput = function () { F.termine[i].start = this.value; };
+          el.querySelector('.r-min').onchange = function () { F.termine[i].minutes = Number(this.value); };
+          el.querySelector('.r-ort').onchange = function () { F.termine[i].ort = this.value; };
+          el.querySelector('.tm-del').onclick = function () { F.termine.splice(i, 1); neu(); schritteAktualisieren(); };
+        });
+      }
+      o.querySelector('#ktTAdd').onclick = function () {
+        var l = F.termine[F.termine.length - 1];
+        F.termine.push({ date: l && l.date ? isoPlus(l.date, 7) : '', start: l ? l.start : '10:00', minutes: l ? l.minutes : 60, ort: l ? l.ort : ((F.orte && F.orte[0] && F.orte[0].city) || 'Solingen') });
+        neu(); schritteAktualisieren();
+      };
+      neu();
+    }
     function schritte() {
       var d = F.opt, k = d.karten[F.card] || {}, mandatFehlt = F.zahlart === 'lastschrift' && !d.mandat, sm = summe();
       if (F.zahlart === 'offen') {
@@ -171,6 +222,7 @@
       }
       var l = ['Karte mit Code wird angelegt (' + esc(k.label || '') + ', gültig bis ' + esc(fd(F.gueltig)) + ').',
         F.zahlart === 'bar' ? 'Rechnung über ' + eur(sm - abzug()) + ' wird erstellt und gleich als bezahlt markiert.' : 'Rechnung über ' + eur(sm - abzug()) + ' wird erstellt (wie deine bisherigen Rechnungen).'];
+      if (termineOk() && F.termine.length) l.push('<b>' + F.termine.length + (F.termine.length === 1 ? ' Termin wird' : ' Termine werden') + ' gleich eingetragen</b> (Kalender, Erinnerungen) und von der Karte abgezogen. Sie stehen in der Karten-Mail.');
       if (abzug() > 0) l.push('Darin enthalten: Abzug <b>Probetraining &minus;' + eur(abzug()) + '</b> (Kartenpreis ' + eur(sm) + ').');
       if (F.zahlart === 'qr') {
         l.push('Du bekommst sofort einen <b>QR-Code</b>. Der Kunde scannt ihn und bezahlt mit Apple Pay, Karte oder Lastschrift.');
@@ -180,7 +232,7 @@
         if (F.zahlart === 'ueberweisung') l.push('Der Kunde soll bis zum <b>' + esc(fd(F.faellig)) + '</b> überweisen.');
         if (stripeOk() && F.stripeMail) {
           l.push('Mail von <b>Stripe</b> an <b>' + esc(F.email || '…') + '</b>: die Rechnung im Stripe-Design.');
-          l.push(F.mail ? 'Zweite Mail von dir: Code, Terminbuchung und Widerrufsbelehrung (ohne Rechnungsanhang).' : 'Keine Terminmail &ndash; du gibst dem Kunden den Code selbst. Er bekommt dann auch keine Widerrufsbelehrung von dir.');
+          l.push(F.mail ? 'Zweite Mail von dir: Karte aktiv' + (F.termine.length ? ' mit ' + (F.termine.length === 1 ? 'dem Termin' : 'allen ' + F.termine.length + ' Terminen') : '') + ', Mitgliederbereich und Widerrufsbelehrung als PDF (ohne Rechnungsanhang).' : 'Keine Terminmail &ndash; du gibst dem Kunden den Code selbst. Er bekommt dann auch keine Widerrufsbelehrung von dir.');
         } else {
           l.push(!F.mail ? 'Keine Mail an den Kunden (du gibst ihm den Code selbst).' : 'Mail an <b>' + esc(F.email || '…') + '</b> mit Code, Rechnung (PDF), Zahlungshinweis und Widerrufsbelehrung.');
         }
@@ -226,12 +278,13 @@
         '<div class="ad-field"><label for="ktHinw">Zusatzhinweis in der Mail (optional)</label><input type="text" id="ktHinw" value="' + esc(F.hinweis) + '"></div>' +
         '<label class="ak-check"><input type="checkbox" id="ktZust"' + (F.zustimmung ? ' checked' : '') + '> Der Kunde hat ausdr&uuml;cklich zugestimmt, dass das Training schon vor Ablauf der 14 Tage beginnt (z.&nbsp;B. per WhatsApp)</label>' +
         '</div></details>' +
-        '<label class="tm-check" style="margin-top:0"><input type="checkbox" id="ktMailOn"' + (F.mail ? ' checked' : '') + '> ' + (stripeOk() ? 'Terminmail senden (Code, Terminbuchung, Widerrufsbelehrung)' : 'Kunden per Mail informieren') + '</label>' +
+        (termineOk() ? termineHtml() : '') +
+        '<label class="tm-check" style="margin-top:0"><input type="checkbox" id="ktMailOn"' + (F.mail ? ' checked' : '') + '> ' + (stripeOk() ? 'Karten-Mail senden (Karte aktiv, Termine, Mitgliederbereich, Widerrufsbelehrung als PDF)' : 'Kunden per Mail informieren') + '</label>' +
         (stripeOk() ? '<label class="tm-check" style="margin-top:0"><input type="checkbox" id="ktStripeMail"' + (F.stripeMail ? ' checked' : '') + '> <span>Rechnung direkt von Stripe senden (Stripe-Design, mit Zahlungsinfos). Unabh&auml;ngig von der Terminmail.</span></label>' : '') +
         '<details class="pf-d" id="ktPrevBox"><summary>So sieht die Mail aus</summary><div class="pf-in"><div id="ktPrev" class="ad-meta">Wird beim &Ouml;ffnen geladen &hellip;</div></div></details>') +
         '<div class="kt-steps"><h4>Das passiert beim Klick</h4><ol>' + schritte().map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div>' +
         '<div class="tm-msg" id="ktMsg"></div>' +
-        '<div class="kt-sticky"><button type="button" class="btn btn-blitz" id="ktGo"' + (!F.email || !F.name ? ' disabled' : '') + '>' + (off ? 'Karte anlegen (Rechnung folgt)' : F.zahlart === 'qr' ? 'Karte ausstellen &amp; QR-Code zeigen' : mandatFehlt ? 'Karte ausstellen &amp; Rechnung mit Zahlungslink senden' : F.mail ? 'Karte ausstellen &amp; Rechnung senden' : 'Karte ausstellen (ohne Mail)') + '</button></div>';
+        '<div class="kt-sticky"><button type="button" class="btn btn-blitz" id="ktGo"' + (!F.email || !F.name ? ' disabled' : '') + '>' + (off ? 'Karte anlegen (Rechnung folgt)' : F.zahlart === 'qr' ? 'Karte ausstellen &amp; QR-Code zeigen' : mandatFehlt ? 'Karte ausstellen &amp; Rechnung mit Zahlungslink senden' : F.mail ? 'Karte ausstellen &amp; Rechnung senden' : 'Karte ausstellen (ohne Mail)') + '</button><button type="button" class="ad-danger" id="ktForce" hidden style="margin-left:8px">Trotzdem eintragen</button></div>';
       o.querySelector('.tm-box').innerHTML = '<div class="tm-head"><h2>Neue Karte ausstellen</h2><button type="button" class="ad-undo" id="ktZu">Schlie&szlig;en</button></div>' + body;
       verdrahten();
     }
@@ -256,6 +309,7 @@
     function bodyFor(extra) {
       var b = { name: F.name, email: F.email, card: F.card, zahlart: F.zahlart, faellig: F.zahlart === 'bar' || F.zahlart === 'qr' ? '' : F.faellig, gueltig_bis: F.gueltig, mail: F.mail,
         zustimmung: F.zustimmung, zhd: F.zhd, beschreibung: F.besch, hinweis: F.hinweis, stripe_mail: stripeOk() && F.stripeMail };
+      if (termineOk() && F.termine.length) b.termine = F.termine.map(function (r) { return { date: r.date, start: r.start, minutes: Number(r.minutes), ort: r.ort }; });
       if (F.person) { b.person = F.person; b.person_name = F.person_name; }
       if (F.opt && F.opt.probe_gutschrift) b.probe_anrechnen = F.probe !== false;
       if (F.preis !== '' && !isNaN(Number(F.preis))) b.einheitspreis = Number(F.preis);
@@ -266,6 +320,7 @@
 
     function verdrahten() {
       o.querySelector('#ktZu').onclick = zu;
+      termineVerdrahten();
       Array.prototype.forEach.call(o.querySelectorAll('[data-card]'), function (b) { b.onclick = function () { lesen(); F.card = b.getAttribute('data-card'); zeigen(); }; });
       Array.prototype.forEach.call(o.querySelectorAll('[data-zahl]'), function (b) { b.onclick = function () { lesen(); F.zahlart = b.getAttribute('data-zahl'); zeigen(); }; });
       ['ktName', 'ktMail', 'ktPreis', 'ktBis', 'ktFael', 'ktZhd', 'ktBesch', 'ktHinw', 'ktNotiz'].forEach(function (id) {
@@ -311,14 +366,23 @@
           box.querySelector('iframe').srcdoc = r.html;
         }).catch(function (e) { box.textContent = (e && e.message) || 'Vorschau nicht möglich.'; });
       };
-      o.querySelector('#ktGo').onclick = function () {
+      function senden(force) {
         if (busy) return;
         lesen();
-        var msg = o.querySelector('#ktMsg'), go = o.querySelector('#ktGo');
-        msg.className = 'tm-msg'; msg.textContent = '';
+        var msg = o.querySelector('#ktMsg'), go = o.querySelector('#ktGo'), fb = o.querySelector('#ktForce');
+        msg.className = 'tm-msg'; msg.textContent = ''; if (fb) fb.hidden = true;
+        if (termineOk()) {
+          for (var i = 0; i < F.termine.length; i++) {
+            if (!F.termine[i].date || !F.termine[i].start) { msg.className = 'tm-msg bad'; msg.textContent = 'Bitte bei Termin ' + (i + 1) + ' Tag und Uhrzeit angeben (oder den Termin mit × entfernen).'; return; }
+          }
+          var kk = F.opt.karten[F.card] || {};
+          if (F.termine.length > (kk.sessions || 0)) { msg.className = 'tm-msg bad'; msg.textContent = 'Die Karte hat nur ' + kk.sessions + ' Einheiten, du hast ' + F.termine.length + ' Termine gewählt.'; return; }
+        }
         busy = true; go.disabled = true; go.textContent = 'Moment …';
         var mandatFehlt = F.zahlart === 'lastschrift' && !F.opt.mandat;
-        A.api('karte/neu', { body: bodyFor(mandatFehlt ? { zahlungslink: true } : null) }).then(function (r) {
+        var extra = mandatFehlt ? { zahlungslink: true } : {};
+        if (force === true) extra.termine_force = true;
+        A.api('karte/neu', { body: bodyFor(extra) }).then(function (r) {
           busy = false; laden(true).catch(function () {});
           fertig && fertig(r);
           if (r.qr && r.qr.url) qrAnzeigen(r); else erfolg(r);
@@ -326,8 +390,11 @@
           busy = false; go.disabled = false; go.innerHTML = 'Nochmal versuchen';
           if (e && e.message === 'abgemeldet') return;
           msg.className = 'tm-msg bad'; msg.textContent = (e && e.message) || 'Das hat nicht geklappt.';
+          if (e && F.termine.length && /belegt|gesperrt/.test(e.message || '') && fb) fb.hidden = false;
         });
-      };
+      }
+      o.querySelector('#ktGo').onclick = function () { senden(false); };
+      var fbtn = o.querySelector('#ktForce'); if (fbtn) fbtn.onclick = function () { senden(true); };
     }
 
     function erfolg(r) {
@@ -337,9 +404,11 @@
         '<li>Karte angelegt, g&uuml;ltig bis ' + esc(fd(r.gueltig_bis)) + '.</li>' +
         (r.rechnung ? '<li>Rechnung ' + esc(r.rechnung.nummer || '') + ' erstellt' + (r.rechnung.status === 'paid' ? ' (bezahlt)' : '') + '.</li>' : '<li>Noch keine Rechnung &ndash; Status: <b>nicht bezahlt</b>.</li>') +
         (r.zahlung_text ? '<li>' + esc(r.zahlung_text) + '</li>' : '') +
+        (r.termine > 0 ? '<li>' + r.termine + (r.termine === 1 ? ' Termin eingetragen (Kalender, Erinnerung).' : ' Termine eingetragen (Kalender, Erinnerungen).') + '</li>' : '') +
+        (r.termine_fehler ? '<li class="bad">' + esc(r.termine_fehler) + '</li>' : '') +
         (r.stripe_mail ? '<li>Rechnung von Stripe an ' + esc(F.email) + ' geschickt.</li>' : '') +
         '<li>' + (r.mail ? (r.stripe_mail ? 'Terminmail' : 'Mail') + ' an ' + esc(F.email) + ' ist raus.' : r.zahlstatus === 'offen' ? 'Noch keine Mail an den Kunden &ndash; die geht mit den Terminen raus (eine Mail für alle).' : (r.stripe_mail ? 'Keine Terminmail verschickt.' : 'Keine Mail verschickt.')) + '</li></ol></div>' +
-        '<div class="tm-actions" style="margin-top:6px"><button type="button" class="btn btn-blitz" id="ktTermin">' + (r.zahlstatus === 'offen' ? 'Termine eintragen' : 'Ersten Termin eintragen') + '</button>' +
+        '<div class="tm-actions" style="margin-top:6px"><button type="button" class="btn btn-blitz" id="ktTermin">' + (r.zahlstatus === 'offen' ? 'Termine eintragen' : r.termine > 0 ? 'Weitere Termine eintragen' : 'Ersten Termin eintragen') + '</button>' +
         (r.rechnung && r.rechnung.url ? '<a class="ad-mini" target="_blank" rel="noopener" href="' + esc(r.rechnung.url) + '">Rechnung ansehen</a>' : '') +
         '<button type="button" class="ad-mini" id="ktFertig">Fertig</button></div>';
       o.querySelector('.tm-box').innerHTML = '<div class="tm-head"><h2>&nbsp;</h2><button type="button" class="ad-undo" id="ktZu">Schlie&szlig;en</button></div>' + inner;
