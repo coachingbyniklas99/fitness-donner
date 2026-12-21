@@ -1,0 +1,44 @@
+# Worker fitnessdonner-gutscheine (Buchung, Gutscheine, Karten, Kurse, Mitgliederbereich, Mails, Stripe)
+#
+# Diese Datei muss dem entsprechen, was in Cloudflare live eingestellt ist (Stand 21.12.2026).
+# Alles, was hier fehlt, löscht ein Deployment in Cloudflare (Zeitpläne, Variablen, Bindings).
+# Geheimnisse (Secrets) stehen NICHT hier; ein Deployment lässt sie unberührt:
+#   ADMIN_PASSWORT, ANTHROPIC_API_KEY, GOOGLE_PLACES_KEY, GOOGLE_SA_KEY,
+#   RESEND_API_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
+
+name = "fitnessdonner-gutscheine"
+main = "worker.js"
+compatibility_date = "2026-09-05"
+
+# Der Code wird 1:1 hochgeladen (kein Bündeln), damit der Live-Code Byte für Byte der Datei hier entspricht.
+no_bundle = true
+
+workers_dev = true
+preview_urls = false
+
+# Drei Zeitpläne (UTC):
+#   10 7 * * *    täglicher Morgenlauf
+#   */15 * * * *  Viertelstundentakt: Gutscheine zur Wunschuhrzeit
+#   17 * * * *    stündlicher Kurs-Lauf (KURS_CRON im Code)
+[triggers]
+crons = ["10 7 * * *", "*/15 * * * *", "17 * * * *"]
+
+# Klartext-Variablen (keine Geheimnisse)
+[vars]
+GOOGLE_CALENDAR_ID = "coaching.by.niklas99@gmail.com"
+GOOGLE_PLACE_ID = "ChIJe-0ifcymRi0RM0Q8wQsBkQQ"
+GOOGLE_SA_EMAIL = "fitnessdonner-worker@fitnessdonner-kalender.iam.gserviceaccount.com"
+
+[[kv_namespaces]]
+binding = "VOUCHERS"
+id = "bfa2286cf9984972ac533c02c1d57111"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+persist = true
+invocation_logs = true

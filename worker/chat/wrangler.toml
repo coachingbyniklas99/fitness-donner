@@ -1,0 +1,27 @@
+# Worker fitnessdonner-chat (Chat-Assistent „Donny“)
+#
+# Diese Datei muss dem entsprechen, was in Cloudflare live eingestellt ist (Stand 21.12.2026).
+# Alles, was hier fehlt, löscht ein Deployment in Cloudflare.
+# Geheimnis (Secret, steht nicht hier, bleibt bei Deployments unberührt): ANTHROPIC_API_KEY
+
+name = "fitnessdonner-chat"
+main = "worker.js"
+compatibility_date = "2026-12-03"
+
+# Der Code wird 1:1 hochgeladen (kein Bündeln), damit der Live-Code Byte für Byte der Datei hier entspricht.
+no_bundle = true
+
+workers_dev = true
+preview_urls = false
+
+[[kv_namespaces]]
+binding = "CHAT_KV"
+id = "7d1cf0f9d1544c4bb571776ccd63bf8d"
+
+# Dienstbindung: darüber liest der Chat die Preise vom Buchungs-Worker
+[[services]]
+binding = "BUCHUNG"
+service = "fitnessdonner-gutscheine"
+
+[observability]
+enabled = false
