@@ -7511,6 +7511,33 @@ async function kursKarteKaeufeRoute(request, env) {
   return json({ ok: true, kaeufe: liste });
 }
 
+/**
+ * NUR TESTUMGEBUNG: legt drei Beispielkurse an, wenn es noch keine gibt (Aufruf: /api/kurse/testdaten).
+ * Im echten Worker (TESTMODUS nicht gesetzt) antwortet die Route mit "Not found". Keine Kundendaten.
+ */
+function p0Test(url) { return url.searchParams.get('p') || 'niklas'; }
+async function kursTestdaten(env, pid) {
+  if (!istTest(env)) return json({ error: 'Not found' }, 404);
+  const p = kursProvider(pid);
+  if (!p) return json({ error: 'Unbekannte Anbieterin.' }, 404);
+  const vorhanden = await kursLoadKurse(env, p.id);
+  if (vorhanden.length) return json({ ok: true, angelegt: 0, hinweis: 'Es gibt schon Kurse im Test.' });
+  const heute = kursHeute();
+  const jetzt = new Date().toISOString();
+  const basis = { provider: p.id, beschreibung: 'Beispielkurs für die Testumgebung.', kurz: 'Beispielkurs für die Testumgebung.', raum: '', kategorie: '', bild: '', farbe: '',
+    ort: 'Forged Studio Solingen', adresse: 'Prinzenstraße 2a, 42697 Solingen', minuten: 60, kapazitaet: 12, min_teilnehmer: null,
+    start_datum: heute, end_datum: '', freischalt_tage: null, usc_gemeinsam: null, puffer_min: 0, blockiert_pt: false, preise: {},
+    produkte: { karte5: { aktiv: true, widerruf_ausgeschlossen: true }, karte10: { aktiv: true, widerruf_ausgeschlossen: true }, tageskarte: { aktiv: true, widerruf_ausgeschlossen: true } },
+    aktiv: true, sichtbar: true, ausfall: [], extra: [], created: jetzt, updated: jetzt };
+  const kurse = [
+    { ...basis, id: 'ktest' + randomToken(5), titel: 'Pulse Power (Test)', wochentag: 1, start: '18:30' },
+    { ...basis, id: 'ktest' + randomToken(5), titel: 'Hyrox Training (Test)', wochentag: 3, start: '19:00' },
+    { ...basis, id: 'ktest' + randomToken(5), titel: 'Mobility (Test)', wochentag: 6, start: '10:00' },
+  ];
+  await kursSaveKurse(env, p.id, kurse);
+  return json({ ok: true, angelegt: kurse.length });
+}
+
 async function kursKarteBuchen(request, env, ctx) {
   const body = await request.json().catch(() => ({}));
   const p = kursProviderAus(body.p);
@@ -8071,6 +8098,7 @@ async function kursRoute(url, request, env, ctx) {
     else if (pfad === 'karte-absagen' && m === 'POST') res = await kursKarteAbsagenRoute(request, env, ctx);
     else if (pfad === 'karte-absage-gebuehr' && m === 'POST') res = await kursKarteGebuehrRoute(request, env, ctx);
     else if (pfad === 'karte-profil' && m === 'POST') res = await kursKarteProfilRoute(request, env, ctx);
+    else if (pfad === 'testdaten' && (m === 'GET' || m === 'POST')) res = await kursTestdaten(env, p0Test(url));
     else if (pfad === 'karte-kaeufe' && m === 'POST') res = await kursKarteKaeufeRoute(request, env);
     else if (pfad === 'karte-pt' && m === 'POST') res = await ptMitgliedRoute(request, env);
     else if (pfad === 'karte-pt-absagen' && m === 'POST') res = await ptAbsagenRoute(request, env);
