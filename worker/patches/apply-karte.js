@@ -29,7 +29,7 @@ function karteMailHtml(env, o) {
   const termine = Array.isArray(o.termine) ? o.termine : [];
   const tag = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', timeZone: 'Europe/Berlin' });
   const terminBlock = termine.length ? \`<p style="margin:22px 0 8px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B6F78">\${termine.length === 1 ? 'Dein Termin' : 'Deine Termine'}</p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\${termine.map((t) => \`<tr><td style="padding:9px 0;border-bottom:1px solid #E6E2D8;font-size:15px;line-height:1.45;color:#15171C"><b>\${esc(tag(t.date))}, \${esc(fmtDate(t.date))}</b> &middot; \${esc(t.start)}&ndash;\${esc(t.end)} Uhr<br><span style="color:#6B6F78;font-size:14px">\${esc(t.place || t.city || '')}</span></td></tr>\`).join('')}</table>\` : '';
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\${termine.map((t) => \`<tr><td style="padding:9px 0;border-bottom:1px solid #E6E2D8;font-size:15px;line-height:1.45;color:#15171C"><b>\${esc(tag(t.date))}, \${esc(fmtDate(t.date))}</b> &middot; \${esc(t.start)}&ndash;\${esc(t.end)} Uhr<br><span style="color:#6B6F78;font-size:14px">\${esc(t.place && t.city && t.place.indexOf(t.city) === -1 ? t.city + ' · ' + t.place : (t.place || t.city || ''))}</span></td></tr>\`).join('')}</table>\` : '';
   const zahlung = o.stripeVersand || o.zahlart === 'bar' && !o.url ? '' :
     \`<p style="margin:16px 0 0;font-size:14px;line-height:1.55;color:#3D4048">\${o.link ? zahlText : esc(zahlText)}\${o.url && o.zahlart !== 'bar' && (o.zahlart === 'ueberweisung' || o.link) ? \` <a href="\${esc(o.url)}" style="color:#B68500;font-weight:700">Rechnung ansehen</a>\` : ''}</p>\`;
   const knopf2 = \`<p style="margin:12px 0 6px;text-align:center"><a href="\${esc(cfg.siteOrigin)}/mitglied.html" style="display:block;border:2px solid #15171C;color:#15171C;text-decoration:none;font-weight:800;font-size:14px;letter-spacing:.06em;padding:13px 20px;text-transform:uppercase">Zum Mitgliederbereich</a></p>
@@ -50,7 +50,7 @@ function karteMailHtml(env, o) {
     \${termine.length ? knopfHaupt : knopf2}
     \${termine.length && c.sessions_total > termine.length ? \`<p style="margin:0 0 4px;font-size:13px;text-align:center"><a href="\${esc(link)}" style="color:#B68500;font-weight:700">Weitere Termine buchen</a></p>\` : ''}
     <p style="margin:14px 0 6px;\${klein}">Termine kannst du bis zu \${MOVE_HOURS} Stunden vorher verschieben.</p>
-    <p style="margin:0 0 6px;\${klein}"><b style="color:#15171C">Im Anhang (PDF):</b> Widerrufsbelehrung mit Muster-Widerrufsformular. Bitte bewahre sie auf.</p>\`;
+    <p style="margin:0 0 6px;\${klein}"><b style="color:#15171C">Im Anhang:</b> \${termine.length ? 'Kalenderdateien (.ics) zum Eintragen deiner Termine und die ' : 'die '}Widerrufsbelehrung mit Muster-Widerrufsformular (PDF). Bitte bewahre sie auf.</p>\`;
   const pdf = o.zustimmung ? 'Widerrufsbelehrung-Fitness-Donner.pdf' : 'Widerrufsbelehrung-Personal-Training.pdf';
   return {
     betreff: karteFill(o.vorlage.mail_betreff, vars),
@@ -86,12 +86,24 @@ const TERMINE_PRUEFEN = `
 `;
 const TERMINE_BUCHEN = `
     let terminErgebnis = 0, terminFehler = '';
+    let terminIcs = [];
     if (terminListe.length) {
       try {
         const tr = await terminEintragenMehrere({ art: 'karte', code, name, email, phone: '', termine: terminListe.map((t) => ({ date: t.date, start: t.start, minutes: t.minutes, ort: t.ort })), mail: false, hinweis: '', mitOffenen: false, force: true }, env);
         const trj = await tr.json();
         if (tr.status >= 400 || !trj || trj.ok === false || trj.error) { terminFehler = 'Die Termine konnten nicht eingetragen werden: ' + String((trj && trj.error) || 'unbekannter Fehler') + ' Bitte prüfe die Termine in der Verwaltung.'; terminListe.length = 0; }
-        else terminErgebnis = Number(trj.count) || terminListe.length;
+        else {
+          terminErgebnis = Number(trj.count) || terminListe.length;
+          try {   // Kalenderdateien aus den gerade angelegten Terminen
+            for (const t of terminListe) {
+              const raw = await env.VOUCHERS.get(\`booking:\${t.date}:\${slotPrefix(t.city)}-\${t.start.replace(':', '')}-\${t.minutes}\`);
+              if (!raw) continue;
+              const a = icsAttachment(JSON.parse(raw), env)[0];
+              a.filename = \`Termin-\${t.date}-\${t.start.replace(':', '')}.ics\`;
+              terminIcs.push(a);
+            }
+          } catch (err) { console.error('Karte: Kalenderdatei', err); terminIcs = []; }
+        }
       } catch (err) { console.error('Karte: Termine fehlgeschlagen', err); terminFehler = 'Die Termine konnten nicht eingetragen werden. Bitte prüfe die Termine in der Verwaltung.'; terminListe.length = 0; }
     }
 `;
@@ -156,6 +168,7 @@ function transform(src, opt) {
   body = ersetze(body, /\n(\s*)const sperre = `karte:sperre:\$\{email\}:\$\{body\.card\}`;/, (opt && opt.keineTermine) ? '$&' : '\n' + TERMINE_PRUEFEN + '    const sperre = `karte:sperre:${email}:${body.card}`;', 1, 'karteNeu');
   body = ersetze(body, 'await karteZahlartSpeichern(env, email, zahlart);', 'await karteZahlartSpeichern(env, email, zahlart);\n' + TERMINE_BUCHEN, 1, 'karteNeu');
   body = ersetze(body, 'const m = karteMailHtml(env, {', 'const m = karteMailHtml(env, {\n          termine: terminListe,', 1, 'karteNeu');
+  body = ersetze(body, 'attachments: anhang.concat(m.anhang || []) }', 'attachments: anhang.concat(m.anhang || [], terminIcs) }', 1, 'karteNeu');
   body = ersetze(body, /return json\(\{\s*ok: true, code,/, 'return json({\n      ok: true, termine: terminErgebnis, termine_fehler: terminFehler, code,', 1, 'karteNeu');
   s = s.slice(0, f.a) + body + s.slice(f.b);
   f = funktion(s, 'karteVorschau');
