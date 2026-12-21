@@ -2885,35 +2885,22 @@ async function sendInvoiceMail(invoice, env) {
   const was = (invoice.lines && invoice.lines.data && invoice.lines.data[0]
                && invoice.lines.data[0].description) || 'Personal Training';
 
-  const inner = `
-    <p style="margin:0 0 18px;color:#c9cbd0">Danke f&uuml;r deine Buchung. Hier ist deine Rechnung zum Ablegen &ndash;
-    bezahlt ist bereits alles, du musst nichts weiter tun.</p>
-
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#22262F;margin:0 0 22px">
-      <tr><td style="padding:18px 20px">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:15px;color:#c9cbd0">
-          <tr>
-            <td style="padding:0 0 8px">Rechnungsnummer</td>
-            <td align="right" style="padding:0 0 8px;color:#ECE9E2;font-weight:700">${esc(nummer)}</td>
-          </tr>
-          <tr>
-            <td style="padding:0 0 8px">Leistung</td>
-            <td align="right" style="padding:0 0 8px;color:#ECE9E2">${esc(was)}</td>
-          </tr>
-          <tr>
-            <td style="padding:8px 0 0;border-top:1px solid #2E323B;font-weight:700;color:#ECE9E2">Bezahlt</td>
-            <td align="right" style="padding:8px 0 0;border-top:1px solid #2E323B;font-weight:800;color:#EFB92E;font-size:19px">${betrag}</td>
-          </tr>
-        </table>
-      </td></tr>
+  const kachel = (gross, klein, breit) => `<td align="center" style="background-color:#F7F5EF;padding:12px 8px"><div style="font-size:${breit ? 16 : 19}px;font-weight:800;color:#15171C;line-height:1.3">${gross}</div><div style="font-size:12px;color:#6B6F78">${klein}</div></td>`;
+  const box = `<table role="presentation" width="100%" cellpadding="0" cellspacing="6" border="0">
+      <tr>${kachel(esc(nummer), 'Rechnungsnummer', true)}${kachel(betrag, 'bezahlt', false)}</tr>
     </table>
-
-    ${invoice.hosted_invoice_url ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px"><tr>
-      <td align="center" style="background-color:#EFB92E">
-        <a href="${invoice.hosted_invoice_url}" style="display:inline-block;padding:14px 28px;color:#15171C;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-decoration:none">Rechnung ansehen</a>
-      </td></tr></table>` : ''}
-
-    <p style="margin:0;color:#9AA0AB;font-size:13.5px;line-height:1.7">${esc(invoice.footer || INVOICE_FOOTER_SERVICE)}</p>`;
+    <div style="font-size:14px;line-height:1.5;color:#3D4048;margin-top:6px">${esc(was)}</div>`;
+  const html = mnShell(env, {
+    kicker: 'RECHNUNG',
+    titel: 'Deine Rechnung.',
+    intro: 'Danke f&uuml;r deine Buchung. Hier ist deine Rechnung zum Ablegen. Bezahlt ist bereits alles, du musst nichts weiter tun.',
+    box,
+    button: invoice.hosted_invoice_url ? { text: 'Rechnung ansehen', href: invoice.hosted_invoice_url } : null,
+    zusatz: invoice.invoice_pdf ? 'Die Rechnung h&auml;ngt au&szlig;erdem als PDF an dieser Mail.' : '',
+    hinweise: esc(invoice.footer || INVOICE_FOOTER_SERVICE),
+    klein: '',
+    vorschau: `${betrag} \u00b7 bezahlt \u00b7 nichts weiter zu tun`,
+  });
 
   const anhang = [];
   if (invoice.invoice_pdf) {
@@ -2923,7 +2910,7 @@ async function sendInvoiceMail(invoice, env) {
   await sendMail(env, {
     to,
     subject: `Deine Rechnung ${nummer} \u2013 ${cfg.siteName}`,
-    html: mailShell('Deine Rechnung', inner, env, `${betrag} \u00b7 bezahlt \u00b7 nichts weiter zu tun`),
+    html,
     attachments: anhang,
   });
 }
