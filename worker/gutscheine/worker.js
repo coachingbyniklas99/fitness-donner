@@ -1193,7 +1193,7 @@ async function sendCancelMail(b, env, grund) {
   await sendMail(env, {
     to: b.email,
     subject: `Termin am ${fmtDate(b.date)} muss leider ausfallen`,
-    html: mailShell('Termin abgesagt', inner, env),
+    html: mailShellNeu('Termin abgesagt', inner, env),
   });
 }
 
@@ -2296,7 +2296,7 @@ async function sendBuyerMail(v, env) {
   await sendMail(env, {
     to: v.buyer_email,
     attachments: await xmAtt(v, env), subject: `Dein Gutschein${vHide(v) ? '' : ' über ' + fmtEur(v.amount_cents)} – ${cfg.siteName}`,
-    html: mailShell(
+    html: mailShellNeu(
       `Hallo ${esc(firstName(v.buyer_name))},`,
       intro + voucherCardHtml(v, env) + auspackTipp + buyerFooterHtml(v, env),
       env
@@ -2313,7 +2313,7 @@ async function sendGiftMail(v, env) {
   await sendMail(env, {
     to: v.gift_email,
     subject: `${von || 'Jemand'} hat dir etwas eingepackt`,
-    html: mailShell(
+    html: mailShellNeu(
       an ? `${esc(an)}, da ist etwas für dich.` : 'Da ist etwas für dich.',
       `<p><b>${esc(v.buyer_name || 'Jemand')}</b> hat dir etwas eingepackt. Es sind keine Socken.</p>
        <table role="presentation" width="548" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:548px;margin:22px 0 10px;border-collapse:collapse"><tr><td style="padding:0;font-size:0;line-height:0"><a href="${esc(link)}" style="text-decoration:none"><img src="${esc(cfg.siteOrigin)}/mailbilder/geschenk-${papier}.jpg" width="548" alt="Ein eingepacktes Geschenk mit goldener Schleife" style="display:block;width:100%;max-width:548px;height:auto;border:0"></a></td></tr></table>
@@ -2369,6 +2369,8 @@ async function sendCardMail(c, env, bookings) {
         font-weight:700;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;font-size:14px">${booked ? 'Weitere Termine buchen' : 'Ersten Termin buchen'}</a>` : ''}
     </p>
     ${left > 0 ? cardHowToHtml(c.code, c.expires, left, c.sessions_total, link) : ''}
+    <p style="margin:0 0 6px;text-align:center"><a href="${esc(cfg.siteOrigin)}/mitglied.html" style="display:block;border:2px solid #15171C;color:#15171C;text-decoration:none;font-weight:800;font-size:14px;letter-spacing:.06em;padding:13px 20px;text-transform:uppercase">Zum Mitgliederbereich</a></p>
+    <p style="margin:0 0 22px;font-size:13px;text-align:center;color:#9AA0AB">Dort siehst du deine Termine und deine Karte. Anmeldung mit deiner E-Mail-Adresse, du bekommst einen Code per Mail.</p>
     ${whatsappBlockHtml(null, env, { text: `Hallo ${firstName(cfg.ownerName) || 'Niklas'}, ich habe eine Frage zu meiner ${c.label} (Code ${c.code})`, intro: 'Fragen zur Karte oder zu den Terminen? Schreib mir direkt:' })}
     ${moveHtml(null, env)}
     ${widerrufMailHtml(env)}`;
@@ -2384,7 +2386,7 @@ async function sendCardMail(c, env, bookings) {
   await sendMail(env, {
     to: c.buyer_email,
     subject: `Deine ${c.label} ist aktiv – Code ${c.code}`,
-    html: mailShell(c.label + ' aktiv', inner, env),
+    html: mailShellNeu(c.label + ' aktiv', inner, env),
     attachments,
   });
 }
@@ -3603,7 +3605,7 @@ async function handleWiderruf(request, env) {
   await sendMail(env, {
     to: email,
     subject: 'Eingangsbestätigung deines Widerrufs',
-    html: mailShell('Widerruf eingegangen', `
+    html: mailShellNeu('Widerruf eingegangen', `
       <p style="margin:0 0 18px">Hallo ${esc(firstName(name))},</p>
       <p style="margin:0 0 22px">hiermit best&auml;tige ich den Eingang deiner Widerrufserkl&auml;rung mit folgendem Inhalt:</p>
       <p style="margin:0 0 22px;padding:14px 16px;border-left:3px solid #EFB92E;background:#f9fafb">
@@ -8689,7 +8691,7 @@ async function wvMailBauen(env, S, c, promo, absatzText) {
   const subject = wvFill(S.betreff, { Vorname: c.vorname || '' }).replace(/\s+,/g, ',').trim() || 'Wie läuft das Training?';
   return {
     subject,
-    html: mailShell('Wie läuft das Training?', inner, env,
+    html: mailShellNeu('Wie läuft das Training?', inner, env,
       `${fmtEur(S.rabattCents)} für deinen nächsten Einzeltermin, bis ${gueltig}`),
     headers: {
       'List-Unsubscribe': `<${links.api}>, <${links.seite}>`,
@@ -9872,7 +9874,7 @@ async function sendVerfallenMail(b, env, grund) {
   await sendMail(env, {
     to: b.email,
     subject: `Termin am ${fmtDate(b.date)} ist kurzfristig ausgefallen`,
-    html: mailShell('Termin ausgefallen', inner, env),
+    html: mailShellNeu('Termin ausgefallen', inner, env),
   });
 }
 
@@ -10644,7 +10646,7 @@ async function karteMandatLink(body, env) {
     <p style="margin:0 0 14px;font-size:14px;color:#9AA0AB">Der Link gilt 24 Stunden. Danach schicke ich dir auf Wunsch einen neuen.</p>
     <p style="margin:0;font-size:14px;color:#9AA0AB">Abgebucht wird nur, wenn du eine neue Karte bei mir buchst, und ich k&uuml;ndige dir den Betrag vorher per Mail an.
       Fragen? ${esc(cfg.ownerPhone)} oder ${esc(cfg.ownerEmail)}</p>`;
-  await sendMail(env, { to: email, subject: 'Dein Lastschrift-Mandat für Fitness Donner', html: mailShell('Lastschrift-Mandat', inner, env) });
+  await sendMail(env, { to: email, subject: 'Dein Lastschrift-Mandat für Fitness Donner', html: mailShellNeu('Lastschrift-Mandat', inner, env) });
   return json({ ok: true });
 }
 
@@ -10759,7 +10761,7 @@ async function karteQrLinkMail(body, env) {
       font-weight:700;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;font-size:14px">Jetzt bezahlen</a></p>
     <p style="margin:0;font-size:14px;color:#9AA0AB">Sobald die Zahlung bei mir angekommen ist, schicke ich dir den Code f&uuml;r deine Termine per Mail.
       Fragen? ${esc(cfg.ownerPhone)} oder ${esc(cfg.ownerEmail)}</p>`;
-  await sendMail(env, { to: r.email, subject: 'Dein Zahlungslink für Fitness Donner', html: mailShell('Zahlungslink', inner, env) });
+  await sendMail(env, { to: r.email, subject: 'Dein Zahlungslink für Fitness Donner', html: mailShellNeu('Zahlungslink', inner, env) });
   return json({ ok: true });
 }
 
@@ -11009,7 +11011,7 @@ async function sendTermineListeMail(bookings, env, alle, extra) {
   await sendMail(env, {
     to: bookings[0].email,
     subject: `${bookings.length} Termine bestätigt`,
-    html: mailShell(`${bookings.length} Termine bestätigt`, inner, env),
+    html: mailShellNeu(`${bookings.length} Termine bestätigt`, inner, env),
     attachments,
   });
 }
@@ -11714,7 +11716,7 @@ async function probeBestaetigungMail(b, env, credit, hinweis) {
   await sendMail(env, {
     to: b.email,
     subject: `Termin bestätigt: ${b.label} am ${fmtDate(b.date)}`,
-    html: mailShell('Termin bestätigt', inner, env),
+    html: mailShellNeu('Termin bestätigt', inner, env),
     attachments: icsAttachment(b, env),
   });
 }
@@ -12728,7 +12730,7 @@ async function ptAbsagenRoute(request, env) {
       <p style="margin:0 0 18px">Hallo ${esc(firstName(b.name))},</p>
       <p style="margin:0 0 22px">dein Termin am <b>${esc(fmtDate(b.date))} um ${esc(b.start)} Uhr</b> ist abgesagt. Deine Einheit ist wieder auf deiner Karte, du kannst jederzeit neu buchen &ndash; am einfachsten direkt im Mitgliederbereich.</p>
       <p style="margin:0;font-size:14px;color:#9AA0AB">Fragen? ${esc(cfg.ownerPhone)} oder ${esc(cfg.ownerEmail)}</p>`;
-    await sendMail(env, { to: b.email, subject: `Termin abgesagt: ${fmtDate(b.date)}, ${b.start} Uhr`, html: mailShell('Termin abgesagt', inner, env) });
+    await sendMail(env, { to: b.email, subject: `Termin abgesagt: ${fmtDate(b.date)}, ${b.start} Uhr`, html: mailShellNeu('Termin abgesagt', inner, env) });
     const innerO = `<p style="margin:0 0 14px">${esc(b.name)} hat den Termin am <b>${esc(fmtDate(b.date))}, ${esc(b.start)}&ndash;${esc(b.end)} Uhr</b> (${esc(b.city)}) abgesagt. Die Einheit wurde der Karte ${esc(b.card_code)} gutgeschrieben, der Platz ist wieder frei.</p><p style="margin:0">${esc(b.phone || '')} &middot; ${esc(b.email)}</p>`;
     await sendMail(env, { to: cfg.ownerEmail, subject: `Absage: ${b.name}, ${fmtDate(b.date)} ${b.start} Uhr`, html: mailShell('Termin abgesagt', innerO, env) });
   } catch (err) { console.error('Mail Absage (PT)', err); }
@@ -13390,7 +13392,7 @@ async function autoMailBauen(env, c) {
   }
   return {
     subject,
-    html: mailShell(titel, inner + fuss, env, vorschau),
+    html: mailShellNeu(titel, inner + fuss, env, vorschau),
     headers: { 'List-Unsubscribe': `<${links.api}>, <${links.seite}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
   };
 }
