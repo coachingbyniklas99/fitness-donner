@@ -315,6 +315,12 @@
 }
 </style>
 <style>
+/* ===== Startseite: Zeile Körperanalyse unter der Studio-Karte ===== */
+.kat-line{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;padding:14px 18px;border-left:3px solid var(--blitz);background:rgba(239,185,46,.08);color:var(--bone);font-size:15.5px;line-height:1.45}
+.kat-line b{color:var(--blitz)}
+.kat-line i{font-style:normal;color:var(--blitz)}
+.kat-line:hover{background:rgba(239,185,46,.14)}
+.kat-line[hidden]{display:none}
 /* ===== Startseite: Studio-Karte mit "Startschuss" (gelber Balken gibt das Foto frei) ===== */
 #leistungen{padding-top:40px}
 @media(max-width:900px){#leistungen{padding-top:30px}}
@@ -413,6 +419,7 @@
             <a href="personal-training-jugendliche.html"><b>Jugendliche</b><small>ab 14 Jahren</small></a>
             <a href="personal-training-abnehmen.html"><b>Abnehmen</b><small>Kraft &amp; Alltag, ohne Crashdiät</small></a>
             <a href="hyrox.html"><b>Hyrox</b><small>Wettkampf-Vorbereitung</small></a>
+            <a href="koerperanalyse.html"><b>Körperanalyse</b><small>Messung mit SECA</small></a>
           </div>
         </li>
         <li class="n2-item"><a class="n2-top" href="preise.html">Preise</a></li>
@@ -485,6 +492,7 @@
         <span class="sw-more">Mehr über das Studio →</span>
       </div>
     </a>
+    <a class="kat-line" id="katZeile" href="koerperanalyse.html"><span><b>Fortschritt sichtbar machen:</b> Körperanalyse, bei 4er- und 8er-Karte einmal dabei</span><i aria-hidden="true">→</i></a>
     <p class="alt-lbl">Weitere Studios</p>
     <ul class="alt-list">
       <li><a href="personal-training-pride-solingen.html"><span><b>PRIDE Solingen</b><small>Hauptstraße 90 · Hyrox donnerstags &amp; 1:1</small></span><i>→</i></a></li>
@@ -494,6 +502,15 @@
     <p class="ez-note">Kunden aus ganz Solingen &ndash; Ohligs, Wald, Gr&auml;frath, H&ouml;hscheid, Merscheid und mehr &ndash; sowie aus Haan, Hilden, Remscheid, Wuppertal, Leichlingen, Burscheid und Langenfeld. <a href="studio.html#einzugsgebiet">Alle Stadtteile &rarr;</a></p>
   </div>
 </section>
+<script>
+/* Körperanalyse: bei Preis 0 in der Verwaltung wird die Zeile ausgeblendet */
+(function(){
+  var api=window.FD_API_BASE||'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.dev';
+  fetch(api+'/api/slots').then(function(r){return r.ok?r.json():null;}).then(function(d){
+    if(d&&d.prices&&d.prices.analyse===0)document.getElementById('katZeile').hidden=true;
+  }).catch(function(){});
+})();
+</script>
 <script>
 /* Zahlen hochzaehlen */
 (function(){
