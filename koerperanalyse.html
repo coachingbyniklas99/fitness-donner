@@ -374,10 +374,6 @@
 .ka-ph b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.04em;font-size:22px;color:var(--blitz)}
 .ka-sec{padding:84px 0}
 .sth h1{margin-top:22px}
-.ka-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:36px}
-.ka-card{border:1px solid rgba(236,233,226,.14);padding:24px;background:linear-gradient(160deg,rgba(236,233,226,.05),rgba(236,233,226,.01))}
-.ka-card h3{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:23px;line-height:1.12;margin:0}
-.ka-card p{color:#A9AEB8;font-size:15.5px;line-height:1.62;margin-top:10px}
 .ka-sl{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:30px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .ka-sl::-webkit-scrollbar{display:none}
 .ka-sl figure{flex:0 0 min(560px,100%);scroll-snap-align:start;margin:0;border:1px solid rgba(236,233,226,.14);background:#1C1F26}
@@ -388,8 +384,9 @@
 .ka-sl-nav button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(236,233,226,.24);background:none;color:var(--bone);font-size:20px;cursor:pointer}
 .ka-sl-nav button:disabled{opacity:.3;cursor:default}
 .sab-c .ka-ph{min-height:190px;margin-top:16px;grid-column:2}
+#ablauf{padding-top:56px!important}
 #ablauf .sab-cols{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:900px){.ka-grid{grid-template-columns:minmax(0,1fr)}.ka-sec{padding:60px 0}}
+@media(max-width:900px){.ka-sec{padding:60px 0}}
 @media(max-width:700px){#ablauf .sab-cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -469,13 +466,6 @@
     <div class="sab-bar" id="sabBar" aria-hidden="true"><div class="sab-seg" style="--w:1;--i:0"><i></i><span>Vorbereiten</span></div><div class="sab-seg" style="--w:1;--i:1"><i></i><span>Messen</span></div><div class="sab-seg" style="--w:1;--i:2"><i></i><span>Besprechen</span></div></div>
     <div class="sab-ax" aria-hidden="true"><span>Start</span><b>30 Min.</b></div>
     <div class="sab-cols"><div class="sab-c"><div class="n">01</div><h3>Vorbereiten</h3><p>Wir sprechen kurz über dein Ziel. Ich messe Größe und Taille, dann ziehst du Schuhe und Socken aus.</p></div><div class="sab-c"><div class="n">02</div><h3>Messen</h3><p>Du stellst dich auf das Gerät und hältst die Griffe. Ein sehr schwacher Strom, den du nicht spürst, misst deine Körperzusammensetzung. Du musst nur ruhig stehen.</p></div><div class="sab-c"><div class="n">03</div><h3>Besprechen</h3><p>Wir gehen deine Werte zusammen durch. Ich erkläre dir, was sie bedeuten und was das für dein Training heißt.</p><figure class="ka-ph"><b>Foto folgt</b><span>Niklas im Gespräch über die Auswertung</span></figure></div></div>
-  </div>
-</section>
-<section class="ka-sec" id="werte">
-  <div class="wrap">
-    <div class="eyebrow">Was gemessen wird</div>
-    <h2>Mehr als<br>nur <em>Kilos.</em></h2>
-    <div class="ka-grid"><div class="ka-card"><h3>Gewicht und BMI</h3><p>Der Ausgangspunkt. Allein sagen beide wenig darüber, ob es Muskeln oder Fett sind.</p></div><div class="ka-card"><h3>Fettmasse</h3><p>Wie viel Kilo und wie viel Prozent deines Körpers Fett sind.</p></div><div class="ka-card"><h3>Muskelmasse</h3><p>Wie viel Skelettmuskulatur du hast, also die Muskeln, die du trainieren kannst. Verglichen mit Menschen deines Alters.</p></div><div class="ka-card"><h3>Arme, Beine, Rumpf</h3><p>Die Muskelmasse je Körperteil. So sehen wir, ob eine Seite oder ein Bereich hinterherhinkt.</p></div><div class="ka-card"><h3>Körperwasser</h3><p>Wie viel Wasser in deinem Körper steckt und wie es sich inner- und außerhalb der Zellen verteilt.</p></div><div class="ka-card"><h3>Phasenwinkel</h3><p>Ein Hinweis auf den Zustand deiner Zellen. Spannend vor allem im Verlauf, also von Messung zu Messung.</p></div><div class="ka-card"><h3>Grundumsatz</h3><p>Wie viel Energie dein Körper ungefähr in Ruhe verbraucht. Hilfreich für die Ernährung.</p></div><div class="ka-card"><h3>Body Score</h3><p>Muskeln und Fett in einer Punktzahl. Damit siehst du Fortschritte auf einen Blick.</p></div><div class="ka-card"><h3>Bauchfett</h3><p>Das Fett rund um die Organe. Dafür messen wir zusätzlich deinen Taillenumfang.</p></div></div>
   </div>
 </section>
 <section class="ka-sec" id="ergebnis">
