@@ -56,7 +56,8 @@ a.zb-i:focus-visible{outline:2px solid var(--blitz);outline-offset:2px}
   .h3-photo img{object-position:55% 0%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 5%,#000 94%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 5%,#000 94%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}
   .h3-grid{display:block;padding-top:min(60vw,236px)}
   .h3-copy{padding:0 0 20px;max-width:none}
-  .h3 .eyebrow{display:none}
+  .h3 .eyebrow{font-size:11px;letter-spacing:.18em;margin-bottom:8px;gap:8px}
+  .h3 .eb-ort{display:none}
   .h3 h1{margin-top:0}
   .h3-more,.h3-sub{display:none}
   .h3-lead{max-width:none;margin:14px 0 20px}
@@ -118,13 +119,14 @@ a.zb-i:focus-visible{outline:2px solid var(--blitz);outline-offset:2px}
 .ms-body ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
 .ms-body li{border:1px solid var(--line);padding:6px 12px;font-size:13px;color:var(--muted)}
 .alt-lbl{margin:34px 0 4px;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
-.alt-list{list-style:none;border-top:1px solid var(--line)}
-.alt-list a{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:19px 4px;border-bottom:1px solid var(--line);transition:padding .25s,background .25s}
-.alt-list a:hover{padding-left:14px;background:rgba(239,185,46,.06)}
-.alt-list b{font-family:var(--display);font-weight:400;font-size:clamp(21px,2.6vw,28px);letter-spacing:.03em;text-transform:uppercase}
-.alt-list small{display:block;font-size:13px;color:var(--muted);margin-top:1px}
-.alt-list i{font-style:normal;font-size:22px;color:var(--blitz);transition:transform .25s}
-.alt-list a:hover i{transform:translateX(5px)}
+.alt-list{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:640px}
+.alt-list li{display:flex}
+.alt-list a{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 6px 12px;border:1px solid var(--line);border-radius:4px;transition:border-color .25s,background .25s}
+.alt-list a:hover{border-color:var(--blitz);background:rgba(239,185,46,.06)}
+.alt-logo{display:flex;align-items:center;justify-content:center;height:48px}
+.alt-logo img{display:block;height:100%;width:auto}
+.alt-logo b{font-family:var(--display);font-weight:400;font-size:28px;letter-spacing:.04em}
+.alt-list small{font-size:13px;color:var(--muted)}
 @media(max-width:900px){.main-st{grid-template-columns:1fr}.main-st .ms-img{min-height:230px}.ms-body{padding:26px 22px}}
 
 /* Startseite neu: Abschnitte */
@@ -132,6 +134,7 @@ a.zb-i:focus-visible{outline:2px solid var(--blitz);outline-offset:2px}
 @media(max-width:900px){.sw,.st{padding:64px 0}}
 @media(max-width:700px){.sw-ctl{display:none}}
 
+@media(max-width:700px){.alt-lbl{margin:22px 0 10px}}
 .ez-note{margin-top:22px;font-size:14px;line-height:1.6;color:var(--muted);max-width:760px}
 .ez-note a{color:var(--blitz);white-space:nowrap}
 .cta-slim{padding:72px 0;border-top:1px solid var(--line)}
@@ -213,3 +216,7 @@ a.zb-i:focus-visible{outline:2px solid var(--blitz);outline-offset:2px}
   .rvA-btn{width:46px;height:46px}
 }
 @media(prefers-reduced-motion:reduce){.rvA-track{transition:none!important}}
+/* weniger Luft zwischen den Studio-Kacheln und "Dein Trainer" */
+#leistungen{padding-bottom:56px}
+#trainer{padding-top:64px}
+@media(max-width:900px){#leistungen{padding-bottom:32px}#trainer{padding-top:32px}}
