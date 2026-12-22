@@ -378,20 +378,18 @@
 .ka-card{border:1px solid rgba(236,233,226,.14);padding:24px;background:linear-gradient(160deg,rgba(236,233,226,.05),rgba(236,233,226,.01))}
 .ka-card h3{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:23px;line-height:1.12;margin:0}
 .ka-card p{color:#A9AEB8;font-size:15.5px;line-height:1.62;margin-top:10px}
-.ka-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
-.ka-bsp{border:1px solid rgba(239,185,46,.45);background:#1C1F26;padding:26px}
-.ka-bsp small{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--blitz);margin-bottom:18px}
-.ka-z{margin-top:18px}
-.ka-z div{display:flex;justify-content:space-between;gap:12px;font-size:15px}
-.ka-z div b{font-weight:700;color:var(--bone)}
-.ka-z i{display:block;position:relative;height:10px;margin-top:8px;background:linear-gradient(90deg,rgba(236,233,226,.12) 0 30%,rgba(82,170,110,.55) 30% 72%,rgba(236,233,226,.12) 72%)}
-.ka-z i::after{content:"";position:absolute;top:-4px;bottom:-4px;width:4px;left:var(--x);background:var(--blitz)}
-.ka-sec details{border-top:1px solid rgba(236,233,226,.14);padding:20px 0;max-width:780px}
-.ka-sec details:last-of-type{border-bottom:1px solid rgba(236,233,226,.14)}
-.ka-sec summary{cursor:pointer;font-weight:600;font-size:18px}
-.ka-sec details p{color:#B6B9C1;line-height:1.65;margin-top:12px}
+.ka-sl{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:30px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ka-sl::-webkit-scrollbar{display:none}
+.ka-sl figure{flex:0 0 min(560px,100%);scroll-snap-align:start;margin:0;border:1px solid rgba(236,233,226,.14);background:#1C1F26}
+.ka-sl img{display:block;width:100%;height:auto;background:#fff}
+.ka-sl figcaption{padding:18px 20px 20px;color:#A9AEB8;font-size:15px;line-height:1.55}
+.ka-sl figcaption b{display:block;font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:22px;color:var(--bone);margin-bottom:6px}
+.ka-sl-nav{display:flex;align-items:center;gap:16px;margin:18px 0 28px;color:#B6B9C1}
+.ka-sl-nav button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(236,233,226,.24);background:none;color:var(--bone);font-size:20px;cursor:pointer}
+.ka-sl-nav button:disabled{opacity:.3;cursor:default}
+.sab-c .ka-ph{min-height:190px;margin-top:16px;grid-column:2}
 #ablauf .sab-cols{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:900px){.ka-grid,.ka-two{grid-template-columns:minmax(0,1fr)}.ka-sec{padding:60px 0}.ka-two{gap:30px}}
+@media(max-width:900px){.ka-grid{grid-template-columns:minmax(0,1fr)}.ka-sec{padding:60px 0}}
 @media(max-width:700px){#ablauf .sab-cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -461,7 +459,7 @@
       <p class="sth-p">Die Waage zeigt dir eine Zahl. Hier siehst du, was dahintersteckt: Muskeln, Fett und Wasser. 30 Minuten, <span data-preis-analyse>39&nbsp;€</span>.</p>
       <div class="hero-ctas"><a class="btn btn-blitz" href="termin-buchen.html?art=analyse">Körperanalyse buchen</a></div>
     </div>
-    <figure class="ka-ph"><b>Foto folgt</b><span>Gerät: Niklas mit dem SECA-Gerät im Forged Studio</span></figure>
+    <figure class="ka-ph"><b>Foto folgt</b><span>Niklas auf der SECA-Waage</span></figure>
   </div>
 </header>
 <section class="sab" id="ablauf">
@@ -470,7 +468,7 @@
     <h2>Drei Schritte,<br>30 <em>Minuten.</em></h2>
     <div class="sab-bar" id="sabBar" aria-hidden="true"><div class="sab-seg" style="--w:1;--i:0"><i></i><span>Vorbereiten</span></div><div class="sab-seg" style="--w:1;--i:1"><i></i><span>Messen</span></div><div class="sab-seg" style="--w:1;--i:2"><i></i><span>Besprechen</span></div></div>
     <div class="sab-ax" aria-hidden="true"><span>Start</span><b>30 Min.</b></div>
-    <div class="sab-cols"><div class="sab-c"><div class="n">01</div><h3>Vorbereiten</h3><p>Wir sprechen kurz über dein Ziel. Ich messe Größe und Taille, dann ziehst du Schuhe und Socken aus.</p></div><div class="sab-c"><div class="n">02</div><h3>Messen</h3><p>Du stellst dich auf das Gerät und hältst die Griffe. Ein sehr schwacher Strom, den du nicht spürst, misst deine Körperzusammensetzung. Du musst nur ruhig stehen.</p></div><div class="sab-c"><div class="n">03</div><h3>Besprechen</h3><p>Wir gehen deine Werte zusammen durch. Ich erkläre dir, was sie bedeuten und was das für dein Training heißt.</p></div></div>
+    <div class="sab-cols"><div class="sab-c"><div class="n">01</div><h3>Vorbereiten</h3><p>Wir sprechen kurz über dein Ziel. Ich messe Größe und Taille, dann ziehst du Schuhe und Socken aus.</p></div><div class="sab-c"><div class="n">02</div><h3>Messen</h3><p>Du stellst dich auf das Gerät und hältst die Griffe. Ein sehr schwacher Strom, den du nicht spürst, misst deine Körperzusammensetzung. Du musst nur ruhig stehen.</p></div><div class="sab-c"><div class="n">03</div><h3>Besprechen</h3><p>Wir gehen deine Werte zusammen durch. Ich erkläre dir, was sie bedeuten und was das für dein Training heißt.</p><figure class="ka-ph"><b>Foto folgt</b><span>Niklas im Gespräch über die Auswertung</span></figure></div></div>
   </div>
 </section>
 <section class="ka-sec" id="werte">
@@ -481,33 +479,23 @@
   </div>
 </section>
 <section class="ka-sec" id="ergebnis">
-  <div class="wrap ka-two">
-    <div>
-      <div class="eyebrow">Dein Ergebnis</div>
-      <h2>So sieht das<br>zum <em>Beispiel</em> aus.</h2>
-      <p class="sth-p">Jeder Wert steht auf einer Skala. Grün ist der übliche Bereich, der goldene Strich bist du.</p>
-    </div>
-    <div class="ka-bsp">
-      <small>Beispiel mit erfundenen Werten</small>
-      <div class="ka-z"><div><span>Körperfett</span><b>22 %</b></div><i style="--x:48%" aria-hidden="true"></i></div><div class="ka-z"><div><span>Muskelmasse</span><b>28,0 kg</b></div><i style="--x:62%" aria-hidden="true"></i></div><div class="ka-z"><div><span>Körperwasser</span><b>41,5 l</b></div><i style="--x:55%" aria-hidden="true"></i></div><div class="ka-z"><div><span>Phasenwinkel</span><b>5,8°</b></div><i style="--x:58%" aria-hidden="true"></i></div>
-    </div>
-  </div>
-</section>
-<section class="ka-sec" id="bilder">
   <div class="wrap">
-    <div class="ka-grid"><figure class="ka-ph"><b>Foto folgt</b><span>Erklärung: Niklas erklärt die Auswertung</span></figure><figure class="ka-ph"><b>Foto folgt</b><span>Messung: Person auf dem Gerät, mit Einverständnis</span></figure><figure class="ka-ph"><b>Foto folgt</b><span>Auswertung: Ausschnitt ohne persönliche Angaben</span></figure></div>
-  </div>
-</section>
-<section class="ka-sec" id="fragen">
-  <div class="wrap">
-    <div class="eyebrow">Häufige Fragen</div>
-    <h2>Gut zu <em>wissen.</em></h2>
-    <div style="margin-top:30px"><details><summary>Wie bereite ich mich vor?</summary><p>Komm möglichst nicht direkt nach dem Training, dem Saunagang oder einer großen Mahlzeit. Wenn du zur Kontrolle wiederkommst, nimm ungefähr dieselbe Tageszeit, dann lassen sich die Werte besser vergleichen.</p></details><details><summary>Was ziehe ich an?</summary><p>Bequeme, leichte Kleidung. Gemessen wird barfuß, denk also an gut ausziehbare Socken. Uhr und Schmuck legst du kurz ab.</p></details><details><summary>Für wen ist die Messung nicht geeignet?</summary><p>Wenn du einen Herzschrittmacher oder ein anderes elektronisches Implantat hast oder schwanger bist, buche bitte nicht, sondern melde dich vorher bei mir.</p></details><details><summary>Ist das eine ärztliche Untersuchung?</summary><p>Nein. Die Messung hilft bei der Trainingsplanung. Sie stellt keine Diagnose und ersetzt keinen Arztbesuch.</p></details><details><summary>Was passiert mit meinen Daten?</summary><p>Beim Buchen auf dieser Seite wird nur dein Termin gespeichert, keine Messwerte. Wie die Messung selbst gespeichert wird, erkläre ich dir vor Ort.</p></details></div>
+    <div class="eyebrow">Dein Ergebnis</div>
+    <h2>So sehen die<br>Ergebnisse <em>aus.</em></h2>
+    <p class="sth-p">Ein Beispiel direkt aus dem Gerät. Wisch zur Seite, um die weiteren Werte zu sehen.</p>
+    <div class="ka-sl" id="kaSl" tabindex="0" role="group" aria-roledescription="Bildergalerie" aria-label="Beispielauswertung"><figure><img src="ka-erg-fett.webp" width="704" height="512" alt="Beispielauswertung: Körperfett" loading="lazy" decoding="async"><figcaption><b>Körperfett</b>Wie viel Prozent deines Körpers Fett sind. Grün ist der übliche Bereich.</figcaption></figure><figure><img src="ka-erg-muskel.webp" width="704" height="512" alt="Beispielauswertung: Muskelmasse" loading="lazy" decoding="async"><figcaption><b>Muskelmasse</b>Wie viel Muskulatur du hast, eingeordnet von „wenig“ bis „viel“.</figcaption></figure><figure><img src="ka-erg-segmente.webp" width="704" height="512" alt="Beispielauswertung: Arme, Beine, Rumpf" loading="lazy" decoding="async"><figcaption><b>Arme, Beine, Rumpf</b>Jedes Körperteil einzeln. So fallen Unterschiede zwischen rechts und links auf.</figcaption></figure><figure><img src="ka-erg-wasser.webp" width="704" height="512" alt="Beispielauswertung: Körperwasser" loading="lazy" decoding="async"><figcaption><b>Körperwasser</b>Das gesamte Wasser im Körper (TBW) und der Anteil außerhalb der Zellen (ECW).</figcaption></figure><figure><img src="ka-erg-chart.webp" width="704" height="512" alt="Beispielauswertung: Muskeln und Fett im Vergleich" loading="lazy" decoding="async"><figcaption><b>Muskeln und Fett im Vergleich</b>Der Punkt zeigt deine Zusammensetzung: nach rechts mehr Muskeln, nach oben mehr Fett.</figcaption></figure><figure><img src="ka-erg-score.webp" width="704" height="512" alt="Beispielauswertung: Body Score" loading="lazy" decoding="async"><figcaption><b>Body Score</b>Muskeln und Fett in einer Punktzahl. 100 ist der Durchschnitt deiner Vergleichsgruppe.</figcaption></figure></div>
+    <div class="ka-sl-nav"><button type="button" id="kaP" aria-label="Vorheriges Bild">&larr;</button><span id="kaC" aria-live="polite">1 / 6</span><button type="button" id="kaN" aria-label="Nächstes Bild">&rarr;</button></div>
     <div class="hero-ctas"><a class="btn btn-blitz" href="termin-buchen.html?art=analyse">Körperanalyse buchen</a></div>
   </div>
 </section>
 <script>
 (function(){
+  var t=document.getElementById('kaSl'),P=document.getElementById('kaP'),N=document.getElementById('kaN'),C=document.getElementById('kaC'),n=t.children.length;
+  function weite(){return t.children[0].getBoundingClientRect().width+14;}
+  function stand(){var ende=t.scrollLeft+t.clientWidth>=t.scrollWidth-4;var i=ende?n:Math.round(t.scrollLeft/weite())+1;C.textContent=i+' / '+n;P.disabled=t.scrollLeft<4;N.disabled=ende;}
+  P.addEventListener('click',function(){t.scrollBy({left:-weite(),behavior:'smooth'});});
+  N.addEventListener('click',function(){t.scrollBy({left:weite(),behavior:'smooth'});});
+  t.addEventListener('scroll',stand,{passive:true});window.addEventListener('resize',stand);stand();
   var bar=document.getElementById('sabBar');
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){bar.classList.add('on');io.disconnect();}},{threshold:.3});io.observe(window.matchMedia('(max-width:700px)').matches?document.querySelector('.sab-cols'):bar);}else{bar.classList.add('on');}
 })();
