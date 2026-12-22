@@ -136,6 +136,7 @@
           <span class="mg-pt-go" aria-hidden="true">&rsaquo;</span>
         </button>
         <div id="mPtKarte" hidden></div>
+        <div id="mKa" hidden></div>
         <div id="mAnalyse" hidden></div>
       </div>
 
@@ -270,6 +271,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       if (r.s !== 200) { fail(r.d.error || 'Das hat nicht geklappt.'); return; }
       ls(function (l) { if (el('merken').checked) l.setItem('fd_mitglied', JSON.stringify({ code: r.d.code, email: S.email })); else l.removeItem('fd_mitglied'); });
       S.code = r.d.code; S.neu = true;
+      kaMerken(r.d.analyse_token, S.email, el('merken').checked);
       start(r.d.pt_only ? ptKarteLeer(r.d) : r.d);
     }).catch(function () { btn.disabled = false; btn.textContent = 'Anmelden'; fail(NETZ); });
   };
@@ -283,8 +285,10 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   el('welBtn').onclick = function () { HTML.classList.remove('mg-wel'); window.scrollTo(0, 0); };
   el('welBack').onclick = function () { clear(); zeigeStart(); };
   el('logout').onclick = function () {
+    var t = kaToken(), weg = function () { location.href = 'mitglied.html?p=' + encodeURIComponent(P); };
     ls(function (l) { l.removeItem('fd_mitglied'); l.removeItem('fd_mitglied_lock'); });
-    location.href = 'mitglied.html?p=' + encodeURIComponent(P);
+    kaVergessen();
+    if (t) api('/analyse-abmelden', { token: t }).then(weg, weg); else weg();
   };
 
   /* ---------- Menü und Ansichten ---------- */
@@ -315,7 +319,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     el('portal').hidden = false; innen(true);
     ansicht((location.hash || '').slice(1));
     zeigeKarte(card);
-    if (!S.gestartet) { S.gestartet = true; ladeKaeufe(); lockTipp(); ladePT(!!S.pt); zeigeDaten(card); installNachOben(); renderInstall(); if (!card.pt_only) renderPush(); renderLock(); gebuehrRueckkehr(); }
+    if (!S.gestartet) { S.gestartet = true; kaLaden(); ladeKaeufe(); lockTipp(); ladePT(!!S.pt); zeigeDaten(card); installNachOben(); renderInstall(); if (!card.pt_only) renderPush(); renderLock(); gebuehrRueckkehr(); }
     if (S.daten) { plan(); return; }
     fetch(API_BASE + '/api/kurse?p=' + encodeURIComponent(P)).then(function (r) { return r.json(); }).then(function (d) {
       S.daten = d; plan();
@@ -336,6 +340,84 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       api('/karte', { p: P, code: S.code, email: S.email }).then(function (r) { if (r.s === 200) { zeigeKarte(r.d); plan(); } });
       if (++n < 4) setTimeout(nachladen, 4000);
     })();
+  }
+
+  /* ---------- Meine K&ouml;rperanalyse: PDFs, nur nach Anmeldung mit E-Mail-Code ---------- */
+  function kaLesen() {
+    var x = null;
+    try { x = JSON.parse(sessionStorage.getItem('fd_ka') || localStorage.getItem('fd_ka') || 'null'); } catch (e) {}
+    return x || S.ka || null;
+  }
+  function kaToken() { var x = kaLesen(); return x && x.email === String(S.email || '').toLowerCase() ? x.t : ''; }
+  function kaMerken(t, email, dauerhaft) {
+    kaVergessen(); if (!t) return;
+    S.ka = { t: t, email: String(email).toLowerCase() };
+    try { (dauerhaft ? localStorage : sessionStorage).setItem('fd_ka', JSON.stringify(S.ka)); } catch (e) {}
+  }
+  function kaVergessen() { S.ka = null; try { sessionStorage.removeItem('fd_ka'); localStorage.removeItem('fd_ka'); } catch (e) {} }
+  /* Mit App-Sperre bleibt die Anmeldung auf dem Ger&auml;t, dann auch der Schl&uuml;ssel */
+  function kaDauerhaft() { var x = kaLesen(); if (x) ls(function (l) { l.setItem('fd_ka', JSON.stringify(x)); }); }
+  function kaLaden() {
+    if (P !== 'niklas') return;
+    var t = kaToken();
+    if (!t) { kaZeigen(null); return; }
+    api('/analyse-liste', { token: t }).then(kaAntwort).catch(function () {});
+  }
+  function kaAntwort(r) {
+    if (r.s === 401) { kaVergessen(); kaZeigen(null); return; }
+    if (r.s !== 200) { fail(r.d.error || 'Das hat nicht geklappt.'); return; }
+    kaZeigen(r.d);
+  }
+  function kaRuf(pfad, daten) {
+    clear();
+    var b = { token: kaToken() }; for (var k in daten) b[k] = daten[k];
+    return api(pfad, b);
+  }
+  function kaZweimal(knopf, frage, tun) {
+    knopf.onclick = function () {
+      if (knopf.getAttribute('data-sicher') !== '1') {
+        var alt = knopf.innerHTML; knopf.setAttribute('data-sicher', '1'); knopf.textContent = frage;
+        setTimeout(function () { knopf.removeAttribute('data-sicher'); knopf.innerHTML = alt; }, 6000);
+        return;
+      }
+      tun();
+    };
+  }
+  function kaZeigen(d) {
+    var box = el('mKa'), h = '<div class="mg-sek"><h2>Meine K&ouml;rperanalyse</h2></div>';
+    box.hidden = false;
+    if (!d) {
+      box.innerHTML = h + '<div class="ku-box"><span class="small" style="color:var(--muted)">Deine Auswertungen sind extra gesch&uuml;tzt. Melde dich daf&uuml;r einmal neu mit einem Code per Mail an.</span><div class="ku-act"><button type="button" class="btn btn-ghost" id="kaNeu">Neu anmelden</button></div></div>';
+      el('kaNeu').onclick = function () { el('logout').onclick(); };
+      return;
+    }
+    if (!d.einwilligung) {
+      box.innerHTML = h + '<div class="ku-box"><b style="display:block">Deine Auswertung direkt hier ansehen</b><span class="small" style="color:var(--muted)">Nach deiner Messung kann ich dir die Auswertung als PDF hinterlegen. Daf&uuml;r brauche ich einmal dein Ja.</span>'
+        + '<label class="mg-merk" style="align-items:flex-start;margin-top:12px"><input type="checkbox" id="kaJa"> <span>Ich willige ein, dass Fitness Donner die Auswertungen meiner K&ouml;rperanalyse (Gesundheitsdaten) speichert und mir hier anzeigt. Das ist freiwillig und ich kann es jederzeit widerrufen. Ich bin mindestens 16&nbsp;Jahre alt. <a class="ku-glink" href="datenschutz.html#koerperanalyse" target="_blank" rel="noopener">Datenschutz</a></span></label>'
+        + '<div class="ku-act"><button type="button" class="btn btn-blitz" id="kaOk" disabled>Einwilligen</button></div></div>';
+      el('kaJa').onchange = function () { el('kaOk').disabled = !this.checked; };
+      el('kaOk').onclick = function () { el('kaOk').disabled = true; kaRuf('/analyse-einwilligen', { ja: true }).then(kaAntwort).catch(function () { el('kaOk').disabled = false; fail(NETZ); }); };
+      return;
+    }
+    h += d.liste.length ? '<ul class="ku-termine">' + d.liste.map(function (a) {
+      return '<li><div><div class="d">Auswertung</div><div class="z">Messung vom ' + esc(dl(a.datum)) + ' <button type="button" class="ku-glink mg-pt-lnk" data-kaweg="' + esc(a.id) + '">L&ouml;schen</button></div></div><div><button type="button" class="btn btn-ghost" data-kaauf="' + esc(a.id) + '">PDF &ouml;ffnen</button></div></li>';
+    }).join('') + '</ul>' : '<div class="ku-box"><span class="small" style="color:var(--muted)">Noch keine Auswertung da. Nach deiner Messung lade ich sie hier hoch.</span></div>';
+    h += '<p class="small mg-note"><button type="button" class="mg-link" id="kaWider">Einwilligung widerrufen und alle Auswertungen l&ouml;schen</button></p>';
+    box.innerHTML = h;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-kaauf]'), function (b) {
+      b.onclick = function () {
+        b.disabled = true;
+        kaRuf('/analyse-link', { id: b.getAttribute('data-kaauf') }).then(function (r) {
+          b.disabled = false;
+          if (r.s !== 200) { kaAntwort(r); return; }
+          location.href = API_BASE + '/api/kurse/analyse-datei?t=' + encodeURIComponent(r.d.ticket);
+        }).catch(function () { b.disabled = false; fail(NETZ); });
+      };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-kaweg]'), function (b) {
+      kaZweimal(b, 'Wirklich l\u00f6schen?', function () { kaRuf('/analyse-loeschen', { id: b.getAttribute('data-kaweg') }).then(kaAntwort).catch(function () { fail(NETZ); }); });
+    });
+    kaZweimal(el('kaWider'), 'Wirklich? Alle Auswertungen werden gel\u00f6scht', function () { kaRuf('/analyse-widerruf', {}).then(kaAntwort).catch(function () { fail(NETZ); }); });
   }
 
   /* ---------- Karte und Buchungen ---------- */
@@ -1018,7 +1100,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
           authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
           timeout: 60000, attestation: 'none'
         } }).then(function (cred) {
-          ls(function (l) { l.setItem('fd_mitglied', JSON.stringify({ code: S.code, email: S.email })); l.setItem('fd_mitglied_lock', bytesB64u(cred.rawId)); });
+          ls(function (l) { l.setItem('fd_mitglied', JSON.stringify({ code: S.code, email: S.email })); l.setItem('fd_mitglied_lock', bytesB64u(cred.rawId)); }); kaDauerhaft();
           b.hidden = true; renderLock(); note('<b>Sperre ist an.</b> Beim n&auml;chsten &Ouml;ffnen entsperrst du mit Face&nbsp;ID oder Fingerabdruck.');
         }).catch(function () { x.disabled = false; b.hidden = true; fail('Die Sperre konnte nicht eingerichtet werden. Du kannst sie sp&auml;ter unter Profil einschalten.'); });
       };
@@ -1051,7 +1133,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
       timeout: 60000, attestation: 'none'
     } }).then(function (cred) {
-      ls(function (l) { l.setItem('fd_mitglied', JSON.stringify({ code: S.code, email: S.email })); l.setItem('fd_mitglied_lock', bytesB64u(cred.rawId)); });
+      ls(function (l) { l.setItem('fd_mitglied', JSON.stringify({ code: S.code, email: S.email })); l.setItem('fd_mitglied_lock', bytesB64u(cred.rawId)); }); kaDauerhaft();
       renderLock(); note('<b>Sperre ist an.</b> Beim n&auml;chsten &Ouml;ffnen entsperrst du mit Face&nbsp;ID oder Fingerabdruck.');
     }).catch(function () { b.disabled = false; fail('Die Sperre konnte nicht eingerichtet werden.'); });
   }
