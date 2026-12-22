@@ -315,21 +315,12 @@
 }
 </style>
 <style>
-/* ===== Startseite: schmaler Hinweis Körperanalyse ===== */
-.kat{padding:8px 0 24px}
-.kat[hidden]{display:none}
-.kat-box{display:grid;grid-template-columns:300px minmax(0,1fr) auto;align-items:center;gap:32px;border:1px solid rgba(236,233,226,.18)}
-.kat-box img{display:block;width:100%;height:170px;object-fit:cover;object-position:30% 30%}
-.kat-t h2{font-size:clamp(28px,3vw,38px);margin:0 0 6px}
-.kat-t p{margin:0;color:#D5D6DA}
-.kat-a{display:flex;align-items:center;gap:22px;padding-right:32px}
-.kat-more{color:var(--bone);text-decoration:underline;font-size:15px}
-@media(max-width:900px){
-  .kat-box{grid-template-columns:minmax(0,1fr);gap:0}
-  .kat-box img{height:140px}
-  .kat-t{padding:18px 18px 0}
-  .kat-a{padding:16px 18px 20px;justify-content:space-between;gap:14px;flex-wrap:wrap}
-}
+/* ===== Startseite: Zeile Körperanalyse unter der Studio-Karte ===== */
+.kat-line{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;padding:14px 18px;border-left:3px solid var(--blitz);background:rgba(239,185,46,.08);color:var(--bone);font-size:15.5px;line-height:1.45}
+.kat-line b{color:var(--blitz)}
+.kat-line i{font-style:normal;color:var(--blitz)}
+.kat-line:hover{background:rgba(239,185,46,.14)}
+.kat-line[hidden]{display:none}
 /* ===== Startseite: Studio-Karte mit "Startschuss" (gelber Balken gibt das Foto frei) ===== */
 #leistungen{padding-top:40px}
 @media(max-width:900px){#leistungen{padding-top:30px}}
@@ -486,33 +477,6 @@
   <noscript><style>.sw-card{opacity:1;transform:none}.sw-track.pre{scroll-snap-type:x mandatory}</style></noscript>
 </section>
 
-<section class="kat" id="koerperanalyse" aria-labelledby="kat-h">
-  <div class="wrap">
-    <div class="kat-box">
-      <img src="ka-gespraech-640.webp" srcset="ka-gespraech-640.webp 640w, ka-gespraech-1000.webp 1000w" sizes="(max-width:700px) 100vw, 360px" width="640" height="360" alt="Niklas erklärt im Gespräch eine Auswertung" loading="lazy" decoding="async">
-      <div class="kat-t">
-        <h2 id="kat-h">Körperanalyse</h2>
-        <p><span id="katPreis">39&nbsp;€</span> &middot; 30 Minuten &middot; Forged Studio</p>
-      </div>
-      <div class="kat-a">
-        <a class="btn btn-blitz" href="termin-buchen.html?art=analyse">Buchen</a>
-        <a class="kat-more" href="koerperanalyse.html">Was wird gemessen?</a>
-      </div>
-    </div>
-  </div>
-</section>
-<script>
-/* Körperanalyse: Preis aus der Verwaltung, bei 0 wird der Hinweis ausgeblendet */
-(function(){
-  var api=window.FD_API_BASE||'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.dev';
-  fetch(api+'/api/slots').then(function(r){return r.ok?r.json():null;}).then(function(d){
-    var c=d&&d.prices&&d.prices.analyse;
-    if(c===0){document.getElementById('koerperanalyse').hidden=true;return;}
-    if(c>0)document.getElementById('katPreis').textContent=(c/100).toFixed(2).replace('.',',').replace(',00','')+'\u00a0\u20ac';
-  }).catch(function(){});
-})();
-</script>
-
 <section class="st" id="leistungen">
   <div class="wrap">
     <div class="sec-head">
@@ -528,6 +492,7 @@
         <span class="sw-more">Mehr über das Studio →</span>
       </div>
     </a>
+    <a class="kat-line" id="katZeile" href="koerperanalyse.html"><span><b>Fortschritt sichtbar machen:</b> Körperanalyse, bei 4er- und 8er-Karte einmal dabei</span><i aria-hidden="true">→</i></a>
     <p class="alt-lbl">Weitere Studios</p>
     <ul class="alt-list">
       <li><a href="personal-training-pride-solingen.html"><span><b>PRIDE Solingen</b><small>Hauptstraße 90 · Hyrox donnerstags &amp; 1:1</small></span><i>→</i></a></li>
@@ -537,6 +502,15 @@
     <p class="ez-note">Kunden aus ganz Solingen &ndash; Ohligs, Wald, Gr&auml;frath, H&ouml;hscheid, Merscheid und mehr &ndash; sowie aus Haan, Hilden, Remscheid, Wuppertal, Leichlingen, Burscheid und Langenfeld. <a href="studio.html#einzugsgebiet">Alle Stadtteile &rarr;</a></p>
   </div>
 </section>
+<script>
+/* Körperanalyse: bei Preis 0 in der Verwaltung wird die Zeile ausgeblendet */
+(function(){
+  var api=window.FD_API_BASE||'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.dev';
+  fetch(api+'/api/slots').then(function(r){return r.ok?r.json():null;}).then(function(d){
+    if(d&&d.prices&&d.prices.analyse===0)document.getElementById('katZeile').hidden=true;
+  }).catch(function(){});
+})();
+</script>
 <script>
 /* Zahlen hochzaehlen */
 (function(){
