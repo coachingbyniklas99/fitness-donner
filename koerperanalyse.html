@@ -383,8 +383,9 @@
 .ka-sl-nav{display:flex;align-items:center;gap:16px;margin:18px 0 28px;color:#B6B9C1}
 .ka-sl-nav button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(236,233,226,.24);background:none;color:var(--bone);font-size:20px;cursor:pointer}
 .ka-sl-nav button:disabled{opacity:.3;cursor:default}
-.sab-c .ka-ph{min-height:190px;margin-top:16px;grid-column:2}
-#ablauf{padding-top:56px!important}
+#ablauf .sab-foto{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 35%),linear-gradient(180deg,#000 55%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 35%),linear-gradient(180deg,#000 55%,transparent 100%)}
+#ablauf .sab-foto img{object-position:30% 20%}
+@media(max-width:700px){#ablauf .sab-foto{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,#000 55%,transparent 100%)}}
 #ablauf .sab-cols{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:900px){.ka-sec{padding:60px 0}}
 @media(max-width:700px){#ablauf .sab-cols{grid-template-columns:minmax(0,1fr)}}
@@ -460,12 +461,13 @@
   </div>
 </header>
 <section class="sab" id="ablauf">
+  <picture class="sab-foto" aria-hidden="true"><img src="ka-gespraech-1000.webp" srcset="ka-gespraech-640.webp 640w, ka-gespraech-1000.webp 1000w, ka-gespraech-1600.webp 1600w" sizes="(max-width:700px) 100vw, 72vw" width="1000" height="563" alt="" loading="lazy" decoding="async"></picture>
   <div class="wrap">
     <div class="eyebrow">So läuft die Messung ab</div>
     <h2>Drei Schritte,<br>30 <em>Minuten.</em></h2>
     <div class="sab-bar" id="sabBar" aria-hidden="true"><div class="sab-seg" style="--w:1;--i:0"><i></i><span>Vorbereiten</span></div><div class="sab-seg" style="--w:1;--i:1"><i></i><span>Messen</span></div><div class="sab-seg" style="--w:1;--i:2"><i></i><span>Besprechen</span></div></div>
     <div class="sab-ax" aria-hidden="true"><span>Start</span><b>30 Min.</b></div>
-    <div class="sab-cols"><div class="sab-c"><div class="n">01</div><h3>Vorbereiten</h3><p>Wir sprechen kurz über dein Ziel. Ich messe Größe und Taille, dann ziehst du Schuhe und Socken aus.</p></div><div class="sab-c"><div class="n">02</div><h3>Messen</h3><p>Du stellst dich auf das Gerät und hältst die Griffe. Ein sehr schwacher Strom, den du nicht spürst, misst deine Körperzusammensetzung. Du musst nur ruhig stehen.</p></div><div class="sab-c"><div class="n">03</div><h3>Besprechen</h3><p>Wir gehen deine Werte zusammen durch. Ich erkläre dir, was sie bedeuten und was das für dein Training heißt.</p><figure class="ka-ph"><b>Foto folgt</b><span>Niklas im Gespräch über die Auswertung</span></figure></div></div>
+    <div class="sab-cols"><div class="sab-c"><div class="n">01</div><h3>Vorbereiten</h3><p>Wir sprechen kurz über dein Ziel. Dann ziehst du Schuhe und Socken aus.</p></div><div class="sab-c"><div class="n">02</div><h3>Messen</h3><p>Du stellst dich auf das Gerät und hältst die Griffe. Ein sehr schwacher Strom, den du nicht spürst, misst deine Körperzusammensetzung. Du musst nur ruhig stehen.</p></div><div class="sab-c"><div class="n">03</div><h3>Besprechen</h3><p>Wir gehen deine Werte zusammen durch. Ich erkläre dir, was sie bedeuten und was das für dein Training heißt.</p></div></div>
   </div>
 </section>
 <section class="ka-sec" id="ergebnis">
