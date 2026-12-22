@@ -128,9 +128,10 @@
         <h2 class="mg-sek-h">Pers&ouml;nliche Termine</h2>
         <button type="button" class="mg-pt" data-v="training">
           <img src="pt-niklas-700.webp" srcset="pt-niklas-700.webp 700w, pt-niklas-1200.webp 1200w" sizes="(max-width:560px) 100vw, 520px" alt="" width="700" height="394" loading="lazy" decoding="async">
-          <span class="mg-pt-t"><b>Personal Training</b><small>Einzeltermin mit Niklas buchen</small></span>
+          <span class="mg-pt-t"><b>Personal Training</b><small id="mPtSub">Einzeltermin mit Niklas buchen</small></span>
           <span class="mg-pt-go" aria-hidden="true">&rsaquo;</span>
         </button>
+        <div id="mPtKarte" hidden></div>
       </div>
 
       <div class="mg-view" id="v-kurse" hidden>
@@ -550,6 +551,16 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     }).join('');
     box.hidden = !t.length;
     if (t.length) el('mGeb').hidden = false;
+    /* Mit freier PT-Karte: Termin direkt von der Startseite buchen */
+    var nutz = ptNutzbar(), kb = el('mPtKarte'), sub = el('mPtSub');
+    if (kb) {
+      if (nutz) {
+        kb.innerHTML = '<div class="ku-box mg-hint" style="margin-top:12px"><b>Deine ' + esc(nutz.label) + ': ' + nutz.frei + (nutz.frei === 1 ? ' Einheit' : ' Einheiten') + ' frei.</b> Such dir gleich den n&auml;chsten Termin aus.<div class="ku-act" style="margin-top:12px"><button type="button" class="btn btn-blitz" data-ptstart="1">Termin mit PT-Karte buchen</button></div></div>';
+        kb.hidden = false;
+        kb.querySelector('[data-ptstart]').onclick = function () { ptBuchen(); };
+        if (sub) sub.textContent = 'Mit deiner Karte buchen: ' + nutz.frei + (nutz.frei === 1 ? ' Einheit' : ' Einheiten') + ' frei';
+      } else { kb.hidden = true; kb.innerHTML = ''; if (sub) sub.textContent = 'Einzeltermin mit Niklas buchen'; }
+    }
   }
   function ladePT(vorhanden) {
     var a = vorhanden ? Promise.resolve() : api('/karte-pt', { p: P, code: S.code, email: S.email }).then(function (r) { if (r.s === 200 && r.d && r.d.ok) S.pt = r.d; }).catch(function () {});
