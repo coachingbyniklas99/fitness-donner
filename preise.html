@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=59">
-<link rel="stylesheet" href="preise.css?v=19">
+<link rel="stylesheet" href="preise.css?v=20">
 <link rel="stylesheet" href="stimmen.css?v=1">
 <script src="xmas.js?v=5"></script>
 <script src="consent.js?v=2" defer></script>
@@ -116,13 +116,17 @@
     </div>
     <div class="pz-modes" id="pzModes">
       <button type="button" class="pz-mode on" data-tab="pt" aria-pressed="true">
-        <img src="preis-pt-1000.webp" alt="Niklas schaut einer Kundin beim Training mit der Kurzhantel zu" width="1000" height="563" loading="lazy" decoding="async" style="object-position:30% 32%" srcset="preis-pt-640.webp 640w, preis-pt-1000.webp 1000w" sizes="(max-width:700px) 300px, 570px">
+        <img src="preis-pt-1000.webp" alt="Niklas schaut einer Kundin beim Training mit der Kurzhantel zu" width="1000" height="563" loading="lazy" decoding="async" style="object-position:30% 32%" srcset="preis-pt-640.webp 640w, preis-pt-1000.webp 1000w" sizes="(max-width:920px) 100vw, 380px">
         <span class="pz-mode-t"><b>Personal Training</b><span>1:1 mit mir &ndash; im Studio oder drau&szlig;en</span></span>
       </button>
       <button type="button" class="pz-mode" data-tab="kurse" aria-pressed="false">
-        <img src="preis-kurse-1000.webp" alt="Niklas erklärt einer Kursgruppe vor dem Bildschirm das Workout" width="1000" height="563" loading="lazy" decoding="async" style="object-position:55% 82%" srcset="preis-kurse-640.webp 640w, preis-kurse-1000.webp 1000w" sizes="(max-width:700px) 300px, 570px">
+        <img src="preis-kurse-1000.webp" alt="Niklas erklärt einer Kursgruppe vor dem Bildschirm das Workout" width="1000" height="563" loading="lazy" decoding="async" style="object-position:55% 82%" srcset="preis-kurse-640.webp 640w, preis-kurse-1000.webp 1000w" sizes="(max-width:920px) 100vw, 380px">
         <span class="pz-mode-t"><b>Kurse</b><span>Classes im Forged Studio und PRIDE</span></span>
       </button>
+      <a class="pz-mode pz-mode-link" id="pzModeAnalyse" href="koerperanalyse.html">
+        <span class="pz-mode-ph" aria-hidden="true">Foto folgt</span>
+        <span class="pz-mode-t"><b>K&ouml;rperanalyse</b><span>Messung mit SECA &ndash; so funktioniert&rsquo;s &rarr;</span></span>
+      </a>
     </div>
 
     <h3 class="pz-q" id="pzQ">Wie oft willst du trainieren?</h3>
@@ -369,14 +373,14 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 
   function setTab(tab, freq, animate) {
     st.tab = tab; st.freq = freq;
-    document.querySelectorAll('#pzModes .pz-mode').forEach(function (m) {
+    document.querySelectorAll('#pzModes .pz-mode[data-tab]').forEach(function (m) {
       var on = m.dataset.tab === tab;
       m.classList.toggle('on', on); m.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     renderFinder(); renderDeal(animate);
   }
 
-  document.querySelectorAll('#pzModes .pz-mode').forEach(function (m) {
+  document.querySelectorAll('#pzModes .pz-mode[data-tab]').forEach(function (m) {
     m.addEventListener('click', function () {
       if (m.dataset.tab === st.tab) return;
       setTab(m.dataset.tab, m.dataset.tab === 'pt' ? 'w1' : 'k5', true);
@@ -430,6 +434,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
   // Körperanalyse erst zeigen, wenn die Buchung sie anbietet (Preis kommt aus der Verwaltung)
   fetch(API + '/api/slots').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     var c = d && d.prices && d.prices.analyse;
+    if (c === 0) $('pzModeAnalyse').hidden = true;
     if (!(c > 0)) return;
     $('pzAnalyse').textContent = eur(c);
     $('koerperanalyse').hidden = false;
