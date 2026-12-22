@@ -11,6 +11,10 @@ und wenn Google eine neuere Android-Version verlangt (etwa jährlich).
 **Nie ins Repo:** Signaturschlüssel (`*.keystore`, `*.jks`), seine Passwörter, der Testcode.
 Schlüsseldatei und Passwörter gehören in deinen Passwort-Manager und als zweite Kopie auf einen USB-Stick.
 
+Die erste App-Datei (`fitness-donner-1.0.0.aab`, Version 1) ist gebaut. Die Einstellungen dazu stehen in
+`docs/android/twa-manifest.json` (Bubblewrap 1.28.1, Ziel Android 16). Für ein Update die Versionsnummer erhöhen
+und mit demselben Schlüssel signieren.
+
 ## 1. Play-Konto anlegen (nur du)
 
 1. https://play.google.com/console/signup öffnen, mit deinem Google-Konto anmelden.
@@ -53,8 +57,8 @@ Zum Abschalten das Secret löschen.
 2. Testerliste anlegen: 15 bis 20 Gmail-Adressen (mindestens 12 müssen 14 Tage am Stück dabei sein).
 3. Deine E-Mail als Feedback-Adresse eintragen, Version veröffentlichen, Einladungslink kopieren.
 4. Danach unter „App-Integrität → App-Signatur“ beide **SHA-256-Fingerabdrücke** kopieren und an Claude
-   schicken. Sie kommen in `/.well-known/assetlinks.json` (sind nicht geheim). Ohne die Datei zeigt
-   die App oben eine Adressleiste.
+   schicken. Sie kommen zum schon eingetragenen Wert in `/.well-known/assetlinks.json` (sind nicht geheim).
+   Ohne Googles Wert zeigt die App aus dem Play Store oben eine Adressleiste.
 5. Nach 14 Tagen: Dashboard → „Produktionszugriff beantragen“. Prüfung meist bis 7 Tage.
 
 ## Text für deine Tester
