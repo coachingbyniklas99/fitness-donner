@@ -243,7 +243,7 @@ const BOOKING_TYPES = {
 
 /* KOERPERANALYSE-HOOK: Das Messgerät steht im Forged Studio – nur dort buchbar.
  * Karten ab dieser Umstellung tragen analyse_inkl (eine Messung inklusive), analyse_booking merkt die Einlösung.
- * Es werden keine Messwerte gespeichert, nur der Termin. */
+ * Beim Buchen wird nur der Termin gespeichert. Auswertungs-PDFs: Block KOERPER-PDF-HOOK am Dateiende. */
 const ANALYSE_ORT = 'Solingen';
 const ANALYSE_MINUTEN = 30;
 
@@ -1002,6 +1002,8 @@ async function handleAdmin(url, request, env) {
   if (path.startsWith('zahlen/')) return zahlenAdmin(path.slice('zahlen/'.length), url, request, env, body);
   // INFOBOX-HOOK: Infobox im Kundenprofil (Notizen + KI-Auswertung)
   if (path.startsWith('infobox/')) return infoboxAdmin(path.slice('infobox/'.length), url, request, env, body);
+  // KOERPER-PDF-HOOK: Auswertungen (PDF) je Kunde
+  if (path.startsWith('analyse/')) return kaAdmin(path.slice('analyse/'.length), url, env, body);
   // KUNDE2-HOOK: Kunden ohne E-Mail, Stammdaten, Zahler, Kartenverkauf per Zahlungslink
   if (path.startsWith('kunde2/')) return kunde2Admin(path.slice('kunde2/'.length), url, request, env, body);
   if (path === 'kunden/liste' || path === 'kunden/profil') return kunde2Erweitern(path, url, request, env, body);
@@ -8169,7 +8171,9 @@ async function kursRoute(url, request, env, ctx) {
     else if (pfad === 'karte-pt' && m === 'POST') res = await ptMitgliedRoute(request, env);
     else if (pfad === 'karte-pt-absagen' && m === 'POST') res = await ptAbsagenRoute(request, env);
     else if (pfad === 'karte-code-senden' && m === 'POST') res = await ptCodeSenden(request, env);
-    else if (pfad === 'karte-code-pruefen' && m === 'POST') res = await ptCodePruefen(request, env);
+    else if (pfad === 'karte-code-pruefen' && m === 'POST') res = await kaCodePruefen(request, env);   // KOERPER-PDF-HOOK
+    else if (pfad === 'analyse-datei' && m === 'GET') return await kaDatei(url, env);   // KOERPER-PDF-HOOK
+    else if (pfad.startsWith('analyse-') && m === 'POST') res = await kaMitglied(pfad.slice('analyse-'.length), request, env);   // KOERPER-PDF-HOOK
     else if (pfad === 'bild' && m === 'GET') return await kursBildAusliefern(url, env);
     else if (pfad === 'push-key' && m === 'GET') res = await mpushKeyRoute(env);
     else if (pfad === 'karte-push' && m === 'POST') res = await mpushAnmeldenRoute(request, env);
@@ -12722,6 +12726,7 @@ async function ptKundeFinden(env, email) {
     }
   }
   if (!hat && (await env.VOUCHERS.get(`once:probe:${email}`))) hat = true;
+  if (!hat && (await kaEinwilligung(env, email))) hat = true;   // KOERPER-PDF-HOOK: wer eine Auswertung bekommt, kann sich anmelden
   return hat ? { name, phone, heute } : null;
 }
 
@@ -13789,4 +13794,175 @@ async function zahlenWochenmail(env, test) {
     </table>
     <p style="margin:22px 0 0"><a href="${esc(config(env).siteOrigin)}/admin.html" style="color:#EFB92E">Alle Zahlen in der Verwaltung (Mehr &rarr; Zahlen)</a></p>`;
   await sendMail(env, { to: config(env).ownerEmail, subject: 'Deine Woche in Zahlen', html: mailShell('Deine Woche in Zahlen', inner, env, 'Umsatz, Termine, offene Rechnungen') });
+}
+
+/* ================================================================== */
+/* Körperanalyse-Auswertungen als PDF – KOERPER-PDF-HOOK                */
+/* ================================================================== */
+/*
+ * Gesundheitsdaten (Art. 9 DSGVO). Regeln:
+ *   - Speichern nur mit ausdrücklicher Einwilligung (im Mitgliederbereich angehakt
+ *     oder schriftlich, dann in der Verwaltung bestätigt).
+ *   - Sehen kann sie nur, wer sich gerade per E-Mail-Code für genau diese Adresse
+ *     angemeldet hat (eigener Schlüssel KA-…). Kartencode + E-Mail allein reicht NICHT.
+ *   - Löschbar durch Kunde und Verwaltung, Widerruf löscht alles, spätestens nach 3 Jahren weg.
+ *   - PDFs nie in Logs, Mails, KI-Auswertung oder ins Repo.
+ *
+ * KV: kapdf:ok:<sha(mail)>            { email, at, weg, version, widerrufen? }
+ *     kapdf:pdf:<sha(mail)>:<id>      PDF-Bytes, metadata { d: Messdatum, u: hochgeladen, n: Bytes }
+ *     kapdf:sess:<sha(token)>         { email }   (30 Tage)
+ *     kapdf:link:<sha(ticket)>        { key, datum } (2 Minuten, einmal verwendbar)
+ */
+const KA_MAX_BYTES = 5 * 1024 * 1024;
+const KA_MAX_DATEIEN = 40;
+const KA_AUFBEWAHREN = 3 * 365 * 86400;
+const KA_SITZUNG = 30 * 86400;
+const KA_TEXT_VERSION = '2026-12';
+
+function kaZufall() { return Array.from(crypto.getRandomValues(new Uint8Array(24))).map((x) => x.toString(16).padStart(2, '0')).join(''); }
+async function kaKundeKey(email) { return mcSha(mcMail(email)); }
+
+/** Gültige Einwilligung dieser Adresse oder null. */
+async function kaEinwilligung(env, email) {
+  const raw = await env.VOUCHERS.get(`kapdf:ok:${await kaKundeKey(email)}`);
+  if (!raw) return null;
+  const e = JSON.parse(raw);
+  return e.widerrufen ? null : e;
+}
+
+async function kaEinwilligungSetzen(env, email, weg) {
+  await env.VOUCHERS.put(`kapdf:ok:${await kaKundeKey(email)}`, JSON.stringify({ email: mcMail(email), at: new Date().toISOString(), weg, version: KA_TEXT_VERSION }));
+}
+
+async function kaListe(env, email) {
+  const prefix = `kapdf:pdf:${await kaKundeKey(email)}:`;
+  const l = await env.VOUCHERS.list({ prefix });
+  return l.keys.map((k) => ({ id: k.name.slice(prefix.length), datum: (k.metadata && k.metadata.d) || '', hochgeladen: (k.metadata && k.metadata.u) || '', bytes: (k.metadata && k.metadata.n) || 0 }))
+    .sort((a, b) => String(b.datum + b.hochgeladen).localeCompare(String(a.datum + a.hochgeladen)));
+}
+
+async function kaPdfKey(env, email, id) {
+  if (!/^[0-9a-f]{48}$/.test(String(id || ''))) return '';
+  return `kapdf:pdf:${await kaKundeKey(email)}:${id}`;
+}
+
+async function kaAllesLoeschen(env, email) {
+  const prefix = `kapdf:pdf:${await kaKundeKey(email)}:`;
+  const l = await env.VOUCHERS.list({ prefix });
+  for (const k of l.keys) await env.VOUCHERS.delete(k.name);
+}
+
+/** Widerruf: alle PDFs weg, der Nachweis (wann eingewilligt, wann widerrufen) bleibt 3 Jahre. */
+async function kaWiderrufen(env, email) {
+  await kaAllesLoeschen(env, email);
+  const key = `kapdf:ok:${await kaKundeKey(email)}`;
+  const raw = await env.VOUCHERS.get(key);
+  if (raw) await env.VOUCHERS.put(key, JSON.stringify({ ...JSON.parse(raw), widerrufen: new Date().toISOString() }), { expirationTtl: KA_AUFBEWAHREN });
+}
+
+/** Login Schritt 2 wie bisher; nach richtigem E-Mail-Code zusätzlich der Schlüssel für die Auswertungen. */
+async function kaCodePruefen(request, env) {
+  const body = await request.clone().json().catch(() => ({}));
+  const res = await ptCodePruefen(request, env);
+  const p = kursProviderAus(body.p);
+  if (res.status !== 200 || !p || p.id !== 'niklas') return res;
+  const daten = await res.json();
+  const token = 'KA-' + kaZufall();
+  await env.VOUCHERS.put(`kapdf:sess:${await mcSha(token)}`, JSON.stringify({ email: mcMail(body.email) }), { expirationTtl: KA_SITZUNG });
+  return json({ ...daten, analyse_token: token });
+}
+
+/** Routen kurse/analyse-… für angemeldete Mitglieder. Die Adresse kommt immer aus der Sitzung, nie aus der Anfrage. */
+async function kaMitglied(aktion, request, env) {
+  const body = await request.json().catch(() => ({}));
+  const token = String(body.token || '');
+  const sessKey = `kapdf:sess:${await mcSha(token)}`;
+  const raw = /^KA-[0-9a-f]{48}$/.test(token) ? await env.VOUCHERS.get(sessKey) : null;
+  if (!raw) return kursFehler('Bitte melde dich neu an.', 401);
+  const email = JSON.parse(raw).email;
+
+  if (aktion === 'abmelden') { await env.VOUCHERS.delete(sessKey); return json({ ok: true }); }
+  if (aktion === 'einwilligen') {
+    if (body.ja !== true) return kursFehler('Bitte setz den Haken.', 400);
+    await kaEinwilligungSetzen(env, email, 'mitgliederbereich');
+  } else if (aktion === 'widerruf') {
+    await kaWiderrufen(env, email);
+  } else if (aktion === 'loeschen') {
+    const key = await kaPdfKey(env, email, body.id);
+    if (!key) return kursFehler('Diese Auswertung habe ich nicht gefunden.', 404);
+    await env.VOUCHERS.delete(key);
+  } else if (aktion === 'link') {
+    const key = await kaPdfKey(env, email, body.id);
+    const eintrag = key && (await kaEinwilligung(env, email)) ? (await kaListe(env, email)).find((x) => x.id === body.id) : null;
+    if (!eintrag) return kursFehler('Diese Auswertung habe ich nicht gefunden.', 404);
+    const ticket = kaZufall();
+    await env.VOUCHERS.put(`kapdf:link:${await mcSha(ticket)}`, JSON.stringify({ key, datum: eintrag.datum }), { expirationTtl: 120 });
+    return json({ ok: true, ticket });
+  } else if (aktion !== 'liste') {
+    return json({ error: 'Not found' }, 404);
+  }
+  const ein = await kaEinwilligung(env, email);
+  return json({ ok: true, einwilligung: !!ein, liste: ein ? await kaListe(env, email) : [] });
+}
+
+async function kaDatei(url, env) {
+  const ticket = String(url.searchParams.get('t') || '');
+  const linkKey = `kapdf:link:${await mcSha(ticket)}`;
+  const raw = /^[0-9a-f]{48}$/.test(ticket) ? await env.VOUCHERS.get(linkKey) : null;
+  const nichtDa = () => new Response('Dieser Link ist abgelaufen. Bitte öffne die Auswertung noch einmal aus dem Mitgliederbereich.', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  if (!raw) return nichtDa();
+  await env.VOUCHERS.delete(linkKey);
+  const l = JSON.parse(raw);
+  const pdf = await env.VOUCHERS.get(l.key, 'arrayBuffer');
+  if (!pdf) return nichtDa();
+  return new Response(pdf, { headers: {
+    'Content-Type': 'application/pdf',
+    'Content-Disposition': `attachment; filename="Koerperanalyse-${/^\d{4}-\d{2}-\d{2}$/.test(l.datum) ? l.datum : 'Fitness-Donner'}.pdf"`,
+    'Cache-Control': 'private, no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Robots-Tag': 'noindex',
+    'Referrer-Policy': 'no-referrer',
+  } });
+}
+
+/** Verwaltung (Anmeldung ist in handleAdmin schon geprüft). */
+async function kaAdmin(aktion, url, env, body) {
+  const email = mcMail(body.email || url.searchParams.get('email'));
+  if (!isEmail(email) || /@kunde\.invalid$/.test(email)) return json({ error: 'Für die Auswertung braucht der Kunde eine eigene E-Mail-Adresse.' }, 400);
+  if (aktion === 'hochladen') {
+    const datum = String(body.datum || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) return json({ error: 'Bitte das Datum der Messung angeben.' }, 400);
+    const b64 = String(body.pdf || '');
+    if (!b64 || b64.length > KA_MAX_BYTES * 4 / 3 + 4) return json({ error: 'Die PDF fehlt oder ist größer als 5 MB.' }, 400);
+    let bytes;
+    try { bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); } catch (e) { return json({ error: 'Die Datei ließ sich nicht lesen.' }, 400); }
+    if (bytes.length > KA_MAX_BYTES) return json({ error: 'Die PDF ist größer als 5 MB.' }, 400);
+    if (String.fromCharCode(...bytes.slice(0, 5)) !== '%PDF-') return json({ error: 'Das ist keine PDF-Datei.' }, 400);
+    if (!(await kaEinwilligung(env, email))) {
+      if (body.schriftlich !== true) return json({ error: 'Ohne Einwilligung des Kunden darf nichts gespeichert werden.' }, 409);
+      await kaEinwilligungSetzen(env, email, 'schriftlich');
+    }
+    if ((await kaListe(env, email)).length >= KA_MAX_DATEIEN) return json({ error: 'Bitte erst eine alte Auswertung löschen.' }, 409);
+    await env.VOUCHERS.put(`kapdf:pdf:${await kaKundeKey(email)}:${kaZufall()}`, bytes, {
+      expirationTtl: KA_AUFBEWAHREN, metadata: { d: datum, u: new Date().toISOString(), n: bytes.length },
+    });
+  } else if (aktion === 'loeschen') {
+    const key = await kaPdfKey(env, email, body.id);
+    if (!key) return json({ error: 'Nicht gefunden.' }, 404);
+    await env.VOUCHERS.delete(key);
+  } else if (aktion === 'widerruf') {
+    await kaWiderrufen(env, email);
+  } else if (aktion === 'datei') {
+    const key = await kaPdfKey(env, email, body.id);
+    const pdf = key ? await env.VOUCHERS.get(key, 'arrayBuffer') : null;
+    if (!pdf) return json({ error: 'Nicht gefunden.' }, 404);
+    let bin = '';
+    const u8 = new Uint8Array(pdf);
+    for (let i = 0; i < u8.length; i += 32768) bin += String.fromCharCode(...u8.subarray(i, i + 32768));
+    return json({ ok: true, pdf: btoa(bin) });
+  } else if (aktion !== 'liste') {
+    return json({ error: 'Unbekannte Aktion.' }, 404);
+  }
+  const ein = await kaEinwilligung(env, email);
+  return json({ ok: true, email, einwilligung: ein ? { at: ein.at, weg: ein.weg } : null, liste: await kaListe(env, email) });
 }

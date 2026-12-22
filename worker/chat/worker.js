@@ -49,7 +49,7 @@ const KONFIG = {
     '- Körperanalyse, Vorbereitung: möglichst nicht direkt nach Training, Sauna oder großer Mahlzeit kommen; für Vergleiche ungefähr dieselbe Tageszeit wählen. Bequeme, leichte Kleidung; gemessen wird barfuß; Uhr und Schmuck kurz ablegen.',
     '- Körperanalyse, nicht geeignet: Wer einen Herzschrittmacher oder ein anderes elektronisches Implantat hat oder schwanger ist, soll nicht buchen, sondern sich vorher bei Niklas melden.',
     '- Körperanalyse ist keine ärztliche Untersuchung, stellt keine Diagnose und ersetzt keinen Arztbesuch. Deute keine Messwerte.',
-    '- Körperanalyse, Daten: Beim Buchen wird nur der Termin gespeichert, keine Messwerte. Wie die Messung selbst gespeichert wird, erklärt Niklas vor Ort.',
+    '- Körperanalyse, Daten: Beim Buchen wird nur der Termin gespeichert. Wer möchte und ausdrücklich einwilligt, bekommt die Auswertung als PDF in den Mitgliederbereich (Anmeldung per E-Mail-Code, jederzeit löschbar). Mehr dazu steht in der Datenschutzerklärung.',
   ].join('\n'),
 
   // Bremsen
