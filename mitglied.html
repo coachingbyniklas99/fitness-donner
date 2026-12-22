@@ -514,7 +514,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var k = analyseKarte(), preis = ((S.ptSlots && S.ptSlots.prices) || {}).analyse || 0;
     if (!k && !preis) return '';
     return '<div class="ku-box mg-hint" style="margin-top:12px"><b>K&ouml;rperanalyse' + (k ? ' ist bei deiner ' + esc(k.label) + ' dabei' : ' &middot; ' + euro(preis)) + '.</b> 30 Minuten im Forged Studio.'
-      + '<div class="ku-act" style="margin-top:12px">' + (k ? '<button type="button" class="btn btn-blitz" data-analyse="1">Termin ausw&auml;hlen</button>' : '<a class="btn btn-ghost" href="termin-buchen.html?art=analyse">K&ouml;rperanalyse buchen</a>') + '</div></div>';
+      + '<div class="ku-act" style="margin-top:12px">' + (k ? '<button type="button" class="btn btn-blitz" data-analyse="1">Termin ausw&auml;hlen</button>' : '<a class="btn btn-ghost" href="termin-buchen.html?art=analyse">K&ouml;rperanalyse buchen</a>') + ' <a class="ku-glink" href="koerperanalyse.html">Was wird gemessen?</a></div></div>';
   }
   function analyseKnopf(box) {
     var b = box.querySelector('[data-analyse]'); if (b) b.onclick = function () { ptBuchen(true); };

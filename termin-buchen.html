@@ -219,6 +219,8 @@
         </button>
       </div>
 
+      <p class="small" id="analyseInfo" hidden><a href="koerperanalyse.html" target="_blank" rel="noopener">Was wird bei der K&ouml;rperanalyse gemessen?</a></p>
+
       <div class="tk-cardways" id="cardWays" hidden>
         <div class="tk-cardways-title">Wann m&ouml;chtest du deine Termine festlegen?</div>
         <div class="tk-ways">
@@ -971,6 +973,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       card.classList.add('on');
       var warAnalyse = state.type === 'analyse';
       state.type = card.getAttribute('data-type');
+      el('analyseInfo').hidden = state.type !== 'analyse';
       if (state.type !== 'training' && state.card) dropCard();
       if (state.type === 'analyse' || warAnalyse) {   // andere Orte: Terminauswahl neu aufbauen
         if (state.type === 'analyse') { state.city = 'Solingen'; state.picked = []; }
