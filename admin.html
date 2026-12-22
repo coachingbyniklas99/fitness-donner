@@ -227,6 +227,10 @@
           <div class="ad-eur"><input type="number" id="pProbe" min="0" step="1"><span>&euro;</span></div>
         </div>
         <div class="ad-field">
+          <label for="pAnalyse">K&ouml;rperanalyse (0 = nicht einzeln buchbar)</label>
+          <div class="ad-eur"><input type="number" id="pAnalyse" min="0" step="1"><span>&euro;</span></div>
+        </div>
+        <div class="ad-field">
           <label for="pK4">4er-Karte, pro Einheit</label>
           <div class="ad-eur"><input type="number" id="pK4" min="0" step="1"><span>&euro;</span></div>
           <div class="ad-sub" id="sumK4"></div>
@@ -911,6 +915,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     var s = state.data.settings;
     el('pTraining').value = Math.round(s.trainingCents / 100);
     el('pProbe').value = Math.round(s.probeCents / 100);
+    el('pAnalyse').value = Math.round((s.analyseCents || 0) / 100);
     el('pK4').value = Math.round(s.cards.karte4.unitCents / 100);
     el('pK8').value = Math.round(s.cards.karte8.unitCents / 100);
     el('pLead').value = s.bookingLeadHours;
@@ -934,6 +939,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     api('settings', { body: {
       trainingCents: Number(el('pTraining').value) * 100,
       probeCents: Number(el('pProbe').value) * 100,
+      analyseCents: Number(el('pAnalyse').value) * 100,
       bookingLeadHours: Number(el('pLead').value),
       bookingHorizonDays: Number(el('pHorizon').value),
       cards: {

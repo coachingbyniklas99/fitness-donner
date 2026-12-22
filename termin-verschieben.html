@@ -206,7 +206,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       el('blocked').hidden = false;
       return;
     }
-    allSlots = (res[1].slots || []).filter(function (s) {
+    allSlots = ((info.type === 'analyse' ? res[1].analyse_slots : res[1].slots) || []).filter(function (s) {
       return s.date <= info.max_date && !(s.date === info.date && s.slotId === info.slot_id);
     });
     render();

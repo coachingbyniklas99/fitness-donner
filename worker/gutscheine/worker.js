@@ -71,6 +71,7 @@ const CONFIG = {
   /* ---- Buchung ---- */
   trainingCents: 9900,        // Einzeltraining, 60 Minuten
   probeCents: 3900,           // Probetraining
+  analyseCents: 3900,         // KOERPERANALYSE-HOOK: Einzelmessung, 30 Minuten; 0 = nicht einzeln buchbar
   bookingHorizonDays: 56,     // wie weit im Voraus buchbar
   bookingLeadHours: 24,       // Mindestvorlauf vor Trainingsbeginn
   // Fußzeile der automatisch erzeugten Rechnung
@@ -237,7 +238,43 @@ const CARDS = {
 const BOOKING_TYPES = {
   training: { label: 'Personal Training', priceKey: 'trainingCents' },
   probe: { label: 'Probetraining', priceKey: 'probeCents', oncePerEmail: true, credit: true },
+  analyse: { label: 'Körperanalyse', priceKey: 'analyseCents' },   // KOERPERANALYSE-HOOK
 };
+
+/* KOERPERANALYSE-HOOK: Das Messgerät steht im Forged Studio – nur dort buchbar.
+ * Karten ab dieser Umstellung tragen analyse_inkl (eine Messung inklusive), analyse_booking merkt die Einlösung.
+ * Es werden keine Messwerte gespeichert, nur der Termin. */
+const ANALYSE_ORT = 'Solingen';
+const ANALYSE_MINUTEN = 30;
+
+/** Jeder freie Trainingsslot im Forged Studio ergibt zwei halbe Stunden für die Messung.
+ * Die Kennung hat dieselbe Form wie sonst (ort-hhmm-dauer), damit die Belegt-Prüfung sie versteht. */
+function analyseSlotsForDate(date) {
+  const out = [];
+  for (const s of slotsForDate(date)) {
+    if (s.city !== ANALYSE_ORT) continue;
+    for (let t = toMinutes(s.start); t + ANALYSE_MINUTEN <= toMinutes(s.end); t += ANALYSE_MINUTEN) {
+      const start = fromMinutes(t);
+      out.push({ ...s, slotId: `${slotPrefix(s.city)}-${start.replace(':', '')}-${ANALYSE_MINUTEN}`,
+        start, end: fromMinutes(t + ANALYSE_MINUTEN), minutes: ANALYSE_MINUTEN });
+    }
+  }
+  return out;
+}
+
+async function analyseKarte(rawCode, env) {
+  const code = String(rawCode || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
+  const raw = code ? await env.VOUCHERS.get(`voucher:${code}`) : null;
+  if (!raw) return null;
+  const v = JSON.parse(raw);
+  if (v.kind !== 'karte') return null;
+  const was = v.label || 'Diese Karte';
+  if (v.status === 'cancelled') return { error: `${was} wurde storniert.` };
+  if (v.expires < isoDate(new Date())) return { error: `${was} ist am ${fmtDate(v.expires)} abgelaufen.` };
+  if (!v.analyse_inkl) return { error: `Bei deiner ${was} ist keine Körperanalyse enthalten. Du kannst sie einzeln buchen.` };
+  if (v.analyse_booking) return { error: `Die Körperanalyse deiner ${was} hast du schon gebucht.` };
+  return { karte: v };
+}
 
 /* ------------------------------------------------------------------ */
 /* Router                                                              */
@@ -495,23 +532,27 @@ async function handleSlots(env) {
 
   const taken = await takenState(env, dates[0], dates[dates.length - 1]);
   const out = [];
+  const analyse = [];   // KOERPERANALYSE-HOOK
 
   for (const date of dates) {
     if (taken.blocked.has(date)) continue;
     const busy = taken.busy.get(date) || [];
-    for (const s of slotsForDate(date)) {
-      const startsAt = berlinToUtc(date, s.start).getTime();
-      if (startsAt < earliest || startsAt > latest) continue;
-      if (overlapsAny(s, busy)) continue;
-      out.push(s);
+    for (const [liste, slots] of [[out, slotsForDate(date)], [analyse, analyseSlotsForDate(date)]]) {
+      for (const s of slots) {
+        const startsAt = berlinToUtc(date, s.start).getTime();
+        if (startsAt < earliest || startsAt > latest) continue;
+        if (overlapsAny(s, busy)) continue;
+        liste.push(s);
+      }
     }
   }
 
   return json({
     slots: out,
+    analyse_slots: analyse,
     locations: LOCATIONS,
     multi_book: true,   // Karte: mehrere Termine auf einmal einlösen (POST /api/book mit slots)
-    prices: { training: cfg.trainingCents, probe: cfg.probeCents },
+    prices: { training: cfg.trainingCents, probe: cfg.probeCents, analyse: cfg.analyseCents },
     cards: Object.keys(cards).reduce(function (acc, k) {
       acc[k] = {
         label: cards[k].label, sessions: cards[k].sessions,
@@ -746,6 +787,7 @@ async function createCardFromSession(session, env) {
     label: card.label,
     sessions_total: card.sessions,
     sessions_used: 0,
+    analyse_inkl: 1,   // KOERPERANALYSE-HOOK
     unit_cents: card.unitCents,
     amount_cents: session.amount_total,
     currency: (session.currency || 'eur').toUpperCase(),
@@ -1086,6 +1128,7 @@ async function adminState(url, env) {
     settings: {
       trainingCents: cfg.trainingCents,
       probeCents: cfg.probeCents,
+      analyseCents: cfg.analyseCents,
       bookingLeadHours: cfg.bookingLeadHours,
       bookingHorizonDays: cfg.bookingHorizonDays,
       cards: Object.keys(cards).reduce((acc, k) => {
@@ -1154,6 +1197,18 @@ async function adminCancel(body, env) {
       v.status = 'active';
       v.redemptions = (v.redemptions || []).filter((r) => r.booking_id !== b.id);
       await env.VOUCHERS.put(`voucher:${code}`, JSON.stringify(v));
+    }
+  }
+
+  if (b.analyse_karte) {   // KOERPERANALYSE-HOOK
+    const aRaw = await env.VOUCHERS.get(`voucher:${b.analyse_karte}`);
+    if (aRaw) {
+      const v = JSON.parse(aRaw);
+      if (v.analyse_booking === b.id) {
+        delete v.analyse_booking;
+        await env.VOUCHERS.put(`voucher:${b.analyse_karte}`, JSON.stringify(v));
+        refunded = 'Die Körperanalyse ist auf der Karte wieder frei.';
+      }
     }
   }
 
@@ -1280,7 +1335,7 @@ async function adminIssue(body, env) {
     if (!card) return json({ error: 'Diese Karte gibt es nicht.' }, 400);
     const rec = {
       kind: 'karte', code, token: randomToken(20), card: body.card, label: card.label,
-      sessions_total: card.sessions, sessions_used: 0, unit_cents: card.unitCents,
+      sessions_total: card.sessions, sessions_used: 0, analyse_inkl: 1, unit_cents: card.unitCents,
       amount_cents: card.totalCents, currency: 'EUR', buyer_name: name, buyer_email: email,
       created: now.toISOString(), expires: expiryDate(now, 1), status: 'active',
       redemptions: [], origin: 'manuell',
@@ -1320,6 +1375,7 @@ async function adminSettings(body, env) {
   const next = {
     trainingCents: num(body.trainingCents, cur.trainingCents),
     probeCents: num(body.probeCents, cur.probeCents),
+    analyseCents: num(body.analyseCents, cur.analyseCents),
     bookingLeadHours: num(body.bookingLeadHours, cur.bookingLeadHours),
     bookingHorizonDays: Math.min(180, num(body.bookingHorizonDays, cur.bookingHorizonDays)),
     cards: {},
@@ -1564,6 +1620,11 @@ async function handleRedeemCheck(request, env) {
   const price = cfg[BOOKING_TYPES[type].priceKey];
   // WV-HOOK: alles ohne "FD-" ist ein Stripe-Aktionscode
   if (wvIsPromoCode(body.code)) return wvRedeemCheck(body, env);
+  if (type === 'analyse') {   // KOERPERANALYSE-HOOK: in der Karte enthaltene Messung
+    const a = await analyseKarte(body.code, env);
+    if (a && a.error) return json({ ok: false, error: a.error }, 200);
+    if (a) return json({ ok: true, kind: 'inklusive', code: a.karte.code, label: a.karte.label, discount_cents: price, open_cents: 0 });
+  }
   const v = await loadVoucher(body.code, env);
 
   if (v.error) return json({ ok: false, error: v.error }, 200);
@@ -1642,13 +1703,14 @@ async function handleBook(request, env) {
 
   // Mit einer 4er-/8er-Karte lassen sich mehrere Termine in einem Rutsch buchen
   if (Array.isArray(body.slots)) {
+    if (type !== 'training') return json({ error: 'Mehrere Termine auf einmal gehen nur beim Personal Training.' }, 400);
     return handleCardMultiBook(body, { name, email, phone, note }, env);
   }
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'Bitte einen Termin auswählen.' }, 400);
 
   // Der Termin muss an diesem Datum tatsächlich angeboten werden
-  const slot = slotsForDate(date).find((s) => s.slotId === body.slotId);
+  const slot = (type === 'analyse' ? analyseSlotsForDate(date) : slotsForDate(date)).find((s) => s.slotId === body.slotId);
   if (!slot) return json({ error: 'Diesen Termin gibt es an diesem Tag nicht.' }, 400);
 
   const startsAt = berlinToUtc(date, slot.start);
@@ -1683,6 +1745,16 @@ async function handleBook(request, env) {
   let voucherApplied = 0;
 
   let cardCode = '';
+  // KOERPERANALYSE-HOOK: Messung, die in der Karte steckt (verbraucht keine Trainingseinheit)
+  let analyseCode = '';
+  if (type === 'analyse' && body.voucherCode && !wvIsPromoCode(body.voucherCode)) {
+    const a = await analyseKarte(body.voucherCode, env);
+    if (a && a.error) return json({ error: a.error }, 400);
+    if (a) { analyseCode = a.karte.code; voucherApplied = amount; amount = 0; }
+  }
+  if (type === 'analyse' && !analyseCode && !(cfg.analyseCents > 0)) {
+    return json({ error: `Die Körperanalyse ist noch nicht einzeln buchbar. Melde dich gern unter ${cfg.ownerPhone}.` }, 400);
+  }
   // WV-HOOK: Stripe-Aktionscode (nur Personal Training, ein Code pro Buchung)
   let promoApplied = null;
   if (body.voucherCode && wvIsPromoCode(body.voucherCode)) {
@@ -1690,7 +1762,7 @@ async function handleBook(request, env) {
     if (pr.error) return json({ error: pr.error }, 400);
     promoApplied = pr;
   }
-  if (body.voucherCode && !promoApplied) {
+  if (body.voucherCode && !promoApplied && !analyseCode) {
     const v = await loadVoucher(body.voucherCode, env);
     if (v.error) return json({ error: v.error }, 400);
 
@@ -1711,7 +1783,7 @@ async function handleBook(request, env) {
 
   // Neuer Vertrag (nicht nur eine Einheit einer schon gekauften Karte): Zustimmung zum
   // Beginn vor Ablauf der Widerrufsfrist ist nötig, sonst droht Widerruf ohne Wertersatz
-  if (!cardCode && body.vorzeitig !== true) return json({ error: CONSENT_ERROR }, 400);
+  if (!cardCode && !analyseCode && body.vorzeitig !== true) return json({ error: CONSENT_ERROR }, 400);
 
   const booking = {
     id: randomToken(16),
@@ -1732,10 +1804,11 @@ async function handleBook(request, env) {
     price_cents: cfg[BOOKING_TYPES[type].priceKey],
     voucher_code: voucherCode,
     card_code: cardCode,
+    ...(analyseCode ? { analyse_karte: analyseCode } : {}),
     voucher_cents: voucherApplied,
     open_cents: amount,
     created: new Date().toISOString(),
-    vorzeitig_at: cardCode ? '' : new Date().toISOString(),
+    vorzeitig_at: cardCode || analyseCode ? '' : new Date().toISOString(),
     status: 'pending',
   };
 
@@ -1751,6 +1824,12 @@ async function handleBook(request, env) {
   // Bricht die Zahlung ab, läuft die Reservierung nach 30 Minuten von selbst aus.
   if (amount <= 0) {
     booking.status = 'confirmed';
+    if (analyseCode) {
+      const a = await analyseKarte(analyseCode, env);   // frisch lesen: nicht zweimal einlösen
+      if (!a || a.error) return json({ error: (a && a.error) || 'Diese Karte kennen wir nicht.' }, 400);
+      a.karte.analyse_booking = booking.id;
+      await env.VOUCHERS.put(`voucher:${analyseCode}`, JSON.stringify(a.karte));
+    }
     await env.VOUCHERS.put(key, JSON.stringify(booking));
     await indexBooking(booking, env);
     await applyVoucherRedemption(booking, env);
@@ -2365,6 +2444,7 @@ async function sendCardMail(c, env, bookings) {
     ${bookingListHtml(bookings, env)}
     ${booked ? `<p style="margin:0 0 22px;font-size:14px;color:#9AA0AB">Jeder Termin h&auml;ngt als eigene Kalenderdatei an dieser Mail.</p>` : ''}
     <table style="width:100%;border-collapse:collapse;margin-bottom:24px">${rows}</table>
+    ${c.analyse_inkl ? '<p style="margin:0 0 22px">Eine <b>K&ouml;rperanalyse</b> ist bei deiner Karte dabei. Such dir daf&uuml;r im Mitgliederbereich einen Termin aus.</p>' : ''}
     <p style="margin:0 0 10px;text-align:center"><a href="${esc(mitglied)}" style="display:block;background:#EFB92E;color:#15171C;padding:16px 20px;font-weight:800;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;font-size:15px">Zum Mitgliederbereich</a></p>
     <p style="margin:0 0 22px;font-size:14px;line-height:1.6;text-align:center;color:#9AA0AB">Hier buchst du ${booked ? 'weitere' : 'deine'} Termine, siehst sie im &Uuml;berblick und verschiebst sie. Anmeldung mit deiner E-Mail-Adresse, du bekommst einen Code per Mail.</p>
     <p style="margin:0;font-size:12px;line-height:1.55;color:#9AA0AB"><b style="color:#ECE9E2">Im Anhang:</b> Widerrufsbelehrung mit Muster-Widerrufsformular und deiner Zustimmung zum vorzeitigen Beginn. Bitte bewahre sie auf.</p>`;
@@ -3407,7 +3487,7 @@ async function handleTerminInfo(url, env) {
   const r = await moveRules(b, env);
   return json({
     ok: true,
-    label: b.label, first_name: firstName(b.name),
+    type: b.type, label: b.label, first_name: firstName(b.name),
     date: b.date, start: b.start, end: b.end, city: b.city, place: b.place, slot_id: b.slot_id,
     card: !!b.card_code,
     can_move: r.canMove, reason: r.reason,
@@ -3430,7 +3510,7 @@ async function handleMove(request, env) {
 
   const date = String(body.date || '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'Bitte einen neuen Termin auswählen.' }, 400);
-  const slot = slotsForDate(date).find((s) => s.slotId === body.slotId);
+  const slot = (b.type === 'analyse' ? analyseSlotsForDate(date) : slotsForDate(date)).find((s) => s.slotId === body.slotId);
   if (!slot) return json({ error: 'Diesen Termin gibt es an diesem Tag nicht.' }, 400);
   if (date === b.date && slot.slotId === b.slot_id) return json({ error: 'Das ist dein bisheriger Termin.' }, 400);
   if (date > r.maxDate) {
@@ -3737,6 +3817,7 @@ async function liveConfig(env) {
       ...base,
       trainingCents: num(s.trainingCents, base.trainingCents),
       probeCents: num(s.probeCents, base.probeCents),
+      analyseCents: num(s.analyseCents, base.analyseCents),
       bookingLeadHours: num(s.bookingLeadHours, base.bookingLeadHours),
       bookingHorizonDays: num(s.bookingHorizonDays, base.bookingHorizonDays),
     };
@@ -8584,7 +8665,7 @@ async function wvKandidaten(env, S) {
   const byEmail = new Map();
   for (const b of bookings) {
     if (!b || b.status !== 'confirmed' || !b.date || !b.email) continue;
-    if (!BOOKING_TYPES[b.type]) continue;                 // nur Einzeltermine (Training, Probetraining)
+    if (!BOOKING_TYPES[b.type] || b.type === 'analyse') continue;   // nur Einzeltermine (Training, Probetraining)
     if (b.pay_status === 'failed') continue;              // geplatzte Lastschrift
     const e = wvEmailKey(b.email);
     if (!byEmail.has(e)) byEmail.set(e, []);
@@ -9894,6 +9975,7 @@ async function terminAnKarte(body, env) {
     const b = x.v;
     const wann = fmtDate(b.date) + ' ' + b.start;
     if (kundenMail(b.email) !== email) return json({ error: 'Der Termin am ' + wann + ' gehört einem anderen Kunden.' }, 400);
+    if (b.type === 'analyse') return json({ error: 'Der Termin am ' + wann + ' ist eine Körperanalyse und zählt nicht als Trainingseinheit.' }, 400);
     if (b.status !== 'confirmed') return json({ error: 'Der Termin am ' + wann + ' ist nicht mehr gültig.' }, 400);
     if (b.card_code || b.voucher_code) return json({ error: 'Der Termin am ' + wann + ' hängt schon an einer Karte oder einem Gutschein.' }, 400);
     if ((b.open_cents || 0) > 0) return json({ error: 'Der Termin am ' + wann + ' wurde einzeln bezahlt. Bitte erst die Zahlung klären (Erstattung in Stripe).' }, 400);
@@ -10532,7 +10614,7 @@ async function karteNeu(body, env) {
 
     const rec = {
       kind: 'karte', code, token: randomToken(20), card: body.card, label: karte.label,
-      sessions_total: karte.sessions, sessions_used: 0, unit_cents: rechnen.unit, amount_cents: rechnen.cents, currency: 'EUR',
+      sessions_total: karte.sessions, sessions_used: 0, analyse_inkl: 1, unit_cents: rechnen.unit, amount_cents: rechnen.cents, currency: 'EUR',
       buyer_name: name, buyer_email: email, created: jetzt.toISOString(), expires: gueltig, status: 'active',
       redemptions: [], origin: 'verwaltung', zahlart: zahlart, rechnung: inv.number || inv.id, rechnung_id: inv.id, ...kundePersonAusBody(body),   // KUNDE2-HOOK
       vorzeitig_zustimmung: !!body.zustimmung,
@@ -10910,7 +10992,7 @@ async function karteNeuOffen(body, name, email, karte, env) {
   const code = await uniqueCode(env);
   const rec = {
     kind: 'karte', code, token: randomToken(20), card: body.card, label: karte.label,
-    sessions_total: karte.sessions, sessions_used: 0, unit_cents: rechnen.unit, amount_cents: rechnen.cents, currency: 'EUR',
+    sessions_total: karte.sessions, sessions_used: 0, analyse_inkl: 1, unit_cents: rechnen.unit, amount_cents: rechnen.cents, currency: 'EUR',
     buyer_name: name, buyer_email: email, created: jetzt.toISOString(), expires: gueltig, status: 'active',
     redemptions: [], origin: 'verwaltung', zahlart: 'offen', zahlstatus: 'offen', rechnung: '', rechnung_id: '', ...kundePersonAusBody(body),   // KUNDE2-HOOK
   };
@@ -12774,6 +12856,7 @@ async function ptMitgliedRoute(request, env) {
     kartenOut.push({
       code: v.code, label: v.label || 'Karte', anzahl: total, genutzt: used, frei: Math.max(0, total - used),
       bis: v.expires || '', abgelaufen: !!v.expires && v.expires < heute,
+      analyse_frei: !!v.analyse_inkl && !v.analyse_booking && !(v.expires && v.expires < heute),
     });
     for (const red of v.redemptions || []) {
       if (!red || !red.booking_id) continue;
@@ -13602,7 +13685,7 @@ async function zahlenBerechnen(env) {
   }
   const ersteBuchung = new Map();
   for (const b of bookings) {
-    if (!b || b.status !== 'confirmed' || !b.date) continue;
+    if (!b || b.status !== 'confirmed' || !b.date || b.type === 'analyse') continue;
     const m = zahlenMonat(b.date);
     termine[m] = (termine[m] || 0) + 1;
     const e = wvEmailKey(b.email || '');

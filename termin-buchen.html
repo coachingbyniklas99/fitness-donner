@@ -205,12 +205,17 @@
         <button type="button" class="tk-type" data-type="karte4">
           <div class="tk-type-name">4er-Karte</div>
           <div class="tk-type-price" data-price="karte4">109&nbsp;&euro;</div>
-          <div class="tk-type-desc">pro Einheit &middot; <span data-total="karte4">436&nbsp;&euro;</span> gesamt<br><b>Inkl. 1 Monat freies Training im Forged Studio</b></div>
+          <div class="tk-type-desc">pro Einheit &middot; <span data-total="karte4">436&nbsp;&euro;</span> gesamt<br><b>Inkl. 1 K&ouml;rperanalyse</b></div>
         </button>
         <button type="button" class="tk-type" data-type="karte8">
           <div class="tk-type-name">8er-Karte</div>
           <div class="tk-type-price" data-price="karte8">99&nbsp;&euro;</div>
-          <div class="tk-type-desc">pro Einheit &middot; <span data-total="karte8">792&nbsp;&euro;</span> gesamt<br><b>Inkl. 2 Monate freies Training im Forged Studio</b></div>
+          <div class="tk-type-desc">pro Einheit &middot; <span data-total="karte8">792&nbsp;&euro;</span> gesamt<br><b>Inkl. 1 K&ouml;rperanalyse</b></div>
+        </button>
+        <button type="button" class="tk-type" data-type="analyse" hidden>
+          <div class="tk-type-name">K&ouml;rperanalyse</div>
+          <div class="tk-type-price" data-price="analyse"></div>
+          <div class="tk-type-desc">30 Minuten. Messung mit SECA im Forged Studio.</div>
         </button>
       </div>
 
@@ -445,7 +450,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
 (function () {
   var state = {
     step: 1, type: 'probe', slots: [], locations: [], city: 'Solingen',
-    months: [], monthIndex: 0, day: '', chosen: null, picked: [], way: 'later',
+    analyseSlots: [], months: [], monthIndex: 0, day: '', chosen: null, picked: [], way: 'later',
     prices: {}, cards: {}, voucher: null,
     card: null,   // geladene 4er-/8er-Karte, mit der Termine eingelöst werden
   };
@@ -532,10 +537,15 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   }
   function price() {
     return state.type === 'training' ? state.prices.training
+      : state.type === 'analyse' ? state.prices.analyse
       : state.prices.probe;
   }
+  // Körperanalyse: eigene 30-Minuten-Zeiten, nur im Forged Studio (dort steht das Gerät)
+  function offeredSlots() {
+    return state.type === 'analyse' ? state.analyseSlots : state.slots;
+  }
   function visibleSlots() {
-    return state.slots.filter(function (s) { return !state.city || s.city === state.city; });
+    return offeredSlots().filter(function (s) { return !state.city || s.city === state.city; });
   }
 
   /* ---------- Iron&Soul: Zutritt nur mit Mitgliedschaft, Urban Sports Club oder Tageskarte ----------
@@ -689,6 +699,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     .then(function (r) { return r.json(); })
     .then(function (d) {
       state.slots = d.slots || [];
+      state.analyseSlots = d.analyse_slots || [];
       state.locations = d.locations || [];
       state.prices = d.prices || { training: 11900, probe: 3900 };
       state.cards = d.cards || {};
@@ -697,6 +708,10 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       var p = document.querySelector('[data-price="probe"]');
       if (t) t.textContent = eur(state.prices.training);
       if (p) p.textContent = eur(state.prices.probe);
+      if (state.prices.analyse > 0) {
+        document.querySelector('[data-price="analyse"]').textContent = eur(state.prices.analyse);
+        document.querySelector('.tk-type[data-type="analyse"]').hidden = false;
+      }
       Object.keys(state.cards).forEach(function (k) {
         var e = document.querySelector('[data-price="' + k + '"]');
         if (e) e.textContent = eur(state.cards[k].unit_cents);
@@ -725,7 +740,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   function renderCities() {
     var cities = state.locations
       .map(function (l) { return l.city; })
-      .filter(function (c) { return state.slots.some(function (s) { return s.city === c; }); });
+      .filter(function (c) { return offeredSlots().some(function (s) { return s.city === c; }); });
+    el('cityFilter').hidden = cities.length < 2;
     if (cities.length < 2) return;
 
     var box = el('cityFilter');
@@ -953,14 +969,24 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     card.onclick = function () {
       Array.prototype.forEach.call(document.querySelectorAll('.tk-type'), function (x) { x.classList.remove('on'); });
       card.classList.add('on');
+      var warAnalyse = state.type === 'analyse';
       state.type = card.getAttribute('data-type');
       if (state.type !== 'training' && state.card) dropCard();
+      if (state.type === 'analyse' || warAnalyse) {   // andere Orte: Terminauswahl neu aufbauen
+        if (state.type === 'analyse') { state.city = 'Solingen'; state.picked = []; }
+        if (warAnalyse !== (state.type === 'analyse')) { state.chosen = null; el('toStep3').disabled = true; }
+        state.day = '';
+        renderCities();
+        renderLocation();
+        rebuildMonths();
+        renderCalendar();
+      }
       state.voucher = null;
       el('voucher').value = '';
       el('voucherMsg').textContent = '';
       el('voucherMsg').className = 'small';
       el('voucherField').hidden = isCard();
-      el('cardCodeBox').hidden = isCard();
+      el('cardCodeBox').hidden = isCard() || state.type === 'analyse';
       if (state.card) el('voucher').value = state.card.code;
       applyMode();
       renderDay(state.day);
@@ -993,6 +1019,10 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
           state.voucher = { code: d.code, remaining_cents: d.discount_cents };
           msg.className = 'small tk-good';
           msg.textContent = d.label + ' erkannt – eine Einheit wird eingelöst, noch ' + d.sessions_left + ' frei.';
+        } else if (d.kind === 'inklusive') {
+          state.voucher = { code: d.code, remaining_cents: d.discount_cents, inklusiv: d.label };
+          msg.className = 'small tk-good';
+          msg.textContent = 'Deine Körperanalyse ist in der ' + d.label + ' enthalten.';
         } else if (d.kind === 'aktion') {
           state.voucher = { code: d.code, remaining_cents: d.discount_cents, aktion: true };
           msg.className = 'small tk-good';
@@ -1175,7 +1205,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     var full = price();
     var applied = state.voucher ? Math.min(state.voucher.remaining_cents, full) : 0;
     var open = full - applied;
-    var label = state.type === 'training' ? 'Personal Training, 60 Minuten' : 'Probetraining, 60 Minuten';
+    var label = state.type === 'training' ? 'Personal Training, 60 Minuten' : state.type === 'analyse' ? 'Körperanalyse, 30 Minuten' : 'Probetraining, 60 Minuten';
 
     var items = [label];
     if (state.chosen) {
@@ -1183,7 +1213,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       items.push(state.chosen.place + ', ' + state.chosen.city);
     }
     if (full > 0) items.push('Preis: ' + eur(full));
-    if (applied > 0) items.push((state.voucher.aktion ? 'Aktionscode ' : 'Gutschein ') + state.voucher.code + ': −' + eur(applied));
+    if (applied > 0 && state.voucher.inklusiv) items.push('In deiner ' + state.voucher.inklusiv + ' enthalten');
+    else if (applied > 0) items.push((state.voucher.aktion ? 'Aktionscode ' : 'Gutschein ') + state.voucher.code + ': −' + eur(applied));
     if (state.type === 'probe') items.push('Der Betrag wird auf dein erstes Training angerechnet');
     if (ironLine()) items.push(ironLine());
     items.push('Verschieben kostenlos bis 12 Stunden vorher');
@@ -1235,6 +1266,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
             if (res.s === 409) {
               return fetch(API_BASE + '/api/slots').then(function (x) { return x.json(); }).then(function (d) {
                 state.slots = d.slots || [];
+                state.analyseSlots = d.analyse_slots || [];
                 state.picked = [];
                 rebuildMonths();
                 renderCalendar();
@@ -1280,6 +1312,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
             if (res.s === 409) {
               return fetch(API_BASE + '/api/slots').then(function (x) { return x.json(); }).then(function (d) {
                 state.slots = d.slots || [];
+                state.analyseSlots = d.analyse_slots || [];
                 // nur die Termine behalten, die noch frei sind
                 state.picked = state.picked.filter(function (p) {
                   return state.slots.some(function (s) { return s.slotId === p.slotId && s.date === p.date; });
@@ -1331,6 +1364,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
           if (res.s === 409) {
             return fetch(API_BASE + '/api/slots').then(function (r) { return r.json(); }).then(function (d) {
               state.slots = d.slots || [];
+              state.analyseSlots = d.analyse_slots || [];
               state.chosen = null;
               el('toStep3').disabled = true;
               rebuildMonths();
@@ -1498,7 +1532,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   /* ---------- Entwurf zurückspielen ---------- */
   function findSlot(x) {
     if (!x) return null;
-    return state.slots.filter(function (s) { return s.date === x.date && s.slotId === x.slotId; })[0] || null;
+    return state.slots.concat(state.analyseSlots).filter(function (s) { return s.date === x.date && s.slotId === x.slotId; })[0] || null;
   }
 
   // Teil 1: vor dem Zeichnen von Ort und Kalender

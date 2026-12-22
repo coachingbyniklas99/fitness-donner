@@ -133,9 +133,9 @@
       <div class="pz-deal-l">
         <div class="pz-tip">Das passt zu dir</div>
         <h3 class="pz-deal-h" id="pzName">4er-Karte</h3>
-        <p class="pz-deal-d" id="pzWhy">Bei einmal pro Woche reicht sie f&uuml;r vier Wochen &ndash; und das Forged Studio steht dir einen Monat lang auch allein offen.</p>
+        <p class="pz-deal-d" id="pzWhy">Bei einmal pro Woche reicht sie f&uuml;r vier Wochen &ndash; und eine K&ouml;rperanalyse ist dabei.</p>
         <ul class="pz-ul" id="pzBullets"><li>Termine einzeln buchen, wann es passt</li><li>12 Monate einl&ouml;sbar</li></ul>
-        <div class="pz-inkl" id="pzInkl"><b>Ohne Aufpreis mit dabei</b><span id="pzInklT">1 Monat freies Training im Forged Studio &ndash; auch allein, wann du willst. Der Monat startet mit deinem ersten Termin.</span></div>
+        <div class="pz-inkl" id="pzInkl"><b>Ohne Aufpreis mit dabei</b><span id="pzInklT">Eine K&ouml;rperanalyse im Forged Studio. Den Termin buchst du im Mitgliederbereich.</span></div>
       </div>
       <div class="pz-deal-r">
         <div class="pz-amt" id="pzAmt">109&nbsp;&euro;</div>
@@ -148,6 +148,11 @@
       <summary><span class="pz-all-t"><b>Alle Preise im &Uuml;berblick</b><small>Personal Training und Kurse auf einen Blick</small></span></summary>
       <div class="pz-all-grid" id="pzAllGrid"></div>
     </details>
+    <div class="pz-inkl" id="koerperanalyse" hidden>
+      <b>K&ouml;rperanalyse &middot; <span id="pzAnalyse">39&nbsp;&euro;</span> &middot; 30 Minuten</b>
+      <span>Messung mit SECA im Forged Studio: Du siehst, wie sich dein K&ouml;rper zusammensetzt. In der 4er- und 8er-Karte ist eine Messung enthalten.</span>
+      <p style="margin:12px 0 0"><a class="btn btn-blitz" href="termin-buchen.html?art=analyse">K&ouml;rperanalyse buchen</a></p>
+    </div>
   </div>
 </section>
 
@@ -298,13 +303,13 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
       save: 'Du willst öfter kommen? Mit der 4er-Karte sparst du 40' + EUR + '.',
       bullets: ['60 Minuten volles 1:1-Coaching', 'Studio in Ohligs oder draußen', 'Keine Vertragsbindung'], inkl: '' },
     w1: { name: '4er-Karte', flag: 'Empfohlen', price: '109' + EUR, per: 'pro Einheit · 436' + EUR + ' gesamt', cta: '4er-Karte kaufen', href: BASE + 'karte4',
-      why: 'Bei einmal pro Woche reicht sie für vier Wochen – und das Forged Studio steht dir einen Monat lang auch allein offen.',
+      why: 'Bei einmal pro Woche reicht sie für vier Wochen – und eine Körperanalyse ist dabei.',
       save: '40' + EUR + ' gespart gegenüber vier Einzelstunden', bullets: KARTE,
-      inkl: '1 Monat freies Training im Forged Studio – auch allein, wann du willst. Der Monat startet mit deinem ersten Termin.' },
+      inkl: 'Eine Körperanalyse im Forged Studio. Den Termin buchst du im Mitgliederbereich.' },
     w2: { name: '8er-Karte', flag: 'Bester Preis pro Stunde', price: '99' + EUR, per: 'pro Einheit · 792' + EUR + ' gesamt', cta: '8er-Karte kaufen', href: BASE + 'karte8',
-      why: 'Bei zweimal pro Woche trägt sie dich durch vier Wochen. Der beste Preis pro Stunde – und zwei Monate Studio inklusive.',
+      why: 'Bei zweimal pro Woche trägt sie dich durch vier Wochen. Der beste Preis pro Stunde – und eine Körperanalyse ist dabei.',
       save: '160' + EUR + ' gespart gegenüber acht Einzelstunden', bullets: KARTE,
-      inkl: '2 Monate freies Training im Forged Studio – mit mir und ohne mich. Die zwei Monate starten mit deinem ersten Termin.' },
+      inkl: 'Eine Körperanalyse im Forged Studio. Den Termin buchst du im Mitgliederbereich.' },
     k1: { name: 'Einzelticket', flag: '', price: '18' + EUR, per: 'ein einzelner Termin', cta: 'Kurs aussuchen & buchen', href: 'kurse.html#kursplan',
       why: 'Du kommst zu einem Kurstermin deiner Wahl, solange Plätze frei sind – ideal zum Ausprobieren.',
       save: 'Gefällt es dir? Mit der Karte sind es nur 16' + EUR + ' oder 14' + EUR + ' pro Termin.',
@@ -422,6 +427,14 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
   /* Kurspreise kommen aus dem Buchungssystem – so stimmt die Seite immer mit dem Checkout überein. */
   var API = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.dev';
   function eur(c) { var v = (c / 100).toFixed(2).replace('.', ','); return (v.slice(-3) === ',00' ? v.slice(0, -3) : v) + EUR; }
+  // Körperanalyse erst zeigen, wenn die Buchung sie anbietet (Preis kommt aus der Verwaltung)
+  fetch(API + '/api/slots').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    var c = d && d.prices && d.prices.analyse;
+    if (!(c > 0)) return;
+    $('pzAnalyse').textContent = eur(c);
+    $('koerperanalyse').hidden = false;
+  }).catch(function () {});
+
   fetch(API + '/api/kurse?p=niklas').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d || !d.kurse || !d.kurse.length) return;
     var p = d.kurse[0].produkte || {};
