@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=59">
 <link rel="stylesheet" href="gutschein.css?v=5">
-<link rel="stylesheet" href="termin.css?v=14">
+<link rel="stylesheet" href="termin.css?v=16">
 <script>
 /* Auswahl "Personal Training oder Kurse" bei jedem neuen Aufruf zeigen. Ausnahmen: Vorauswahl (?art=, ?code=), Rückkehr von der
    Zahlung (?abgebrochen) sowie Neuladen oder Zurück-Taste mitten in einer laufenden Buchung. */
@@ -141,13 +141,13 @@
       <button type="button" class="wahl-kachel" id="wahlPt">
         <span class="tk-type-name">Personal Training</span>
         <span class="wahl-preis">ab 39&nbsp;&euro;</span>
-        <span class="tk-type-desc">Du und ich, 60 Minuten 1:1 &ndash; mit Probetraining zum Kennenlernen. In Solingen (Forged Studio, einzelne Termine auch im PRIDE), K&ouml;ln oder Neuss.</span>
+        <span class="tk-type-desc">60 Minuten 1:1 mit mir, mit Probetraining. Solingen, K&ouml;ln oder Neuss.</span>
         <span class="wahl-go">Termin aussuchen &rarr;</span>
       </button>
       <a class="wahl-kachel" href="kurse.html" id="wahlKurse">
         <span class="tk-type-name">Kurse</span>
         <span class="wahl-preis">ab 14&nbsp;&euro; <small>pro Termin</small></span>
-        <span class="tk-type-desc">Gemeinsam trainieren im Forged Studio in Solingen-Ohligs oder donnerstags im PRIDE Solingen. Einzelticket oder Karte &ndash; mit Karte zahlst du weniger pro Termin.</span>
+        <span class="tk-type-desc">Gemeinsam trainieren in Solingen. Einzelticket oder Karte, mit Karte zahlst du weniger.</span>
         <span class="wahl-go">Zum Kursplan &rarr;</span>
       </a>
     </div>
@@ -188,29 +188,29 @@
     <div class="gs-form tk-panel" data-panel="1">
       <a href="#" class="tk-zurwahl" id="zurWahl">&larr; Personal Training oder Kurse</a>
       <h2>Was m&ouml;chtest du buchen?</h2>
-      <p class="gs-sub">Noch nie bei mir trainiert? Nimm das Probetraining &ndash; die 39&nbsp;&euro; ziehe ich dir vom ersten Training wieder ab. Bei den Karten zahlst du einmal und legst die Termine sp&auml;ter einzeln fest.</p>
+      <p class="gs-sub">Neu hier? Starte mit dem Probetraining &ndash; die 39&nbsp;&euro; ziehe ich dir vom ersten Training ab.</p>
 
       <div class="tk-types">
         <button type="button" class="tk-type on" data-type="probe">
           <span class="tk-flag">Empfohlen f&uuml;r Neue</span>
           <div class="tk-type-name">Probetraining</div>
           <div class="tk-type-price" data-price="probe">39&nbsp;&euro;</div>
-          <div class="tk-type-desc">Einmal komplett mittrainieren. Der Betrag wird auf dein erstes Training angerechnet.</div>
+          <div class="tk-type-desc">Einmal mittrainieren, wird angerechnet.</div>
         </button>
         <button type="button" class="tk-type" data-type="training">
           <div class="tk-type-name">Personal Training</div>
           <div class="tk-type-price" data-price="training">119&nbsp;&euro;</div>
-          <div class="tk-type-desc">60 Minuten 1:1. F&uuml;r alle, die schon wissen, was sie wollen.</div>
+          <div class="tk-type-desc">60 Minuten 1:1.</div>
         </button>
         <button type="button" class="tk-type" data-type="karte4">
           <div class="tk-type-name">4er-Karte</div>
           <div class="tk-type-price" data-price="karte4">109&nbsp;&euro;</div>
-          <div class="tk-type-desc">Pro Einheit, <span data-total="karte4">436&nbsp;&euro;</span> gesamt. <b>Inklusive 1 Monat freies Training im Forged Studio.</b> Termine buchst du danach einzeln.</div>
+          <div class="tk-type-desc">pro Einheit &middot; <span data-total="karte4">436&nbsp;&euro;</span> gesamt<br><b>Inkl. 1 Monat freies Training im Forged Studio</b></div>
         </button>
         <button type="button" class="tk-type" data-type="karte8">
           <div class="tk-type-name">8er-Karte</div>
           <div class="tk-type-price" data-price="karte8">99&nbsp;&euro;</div>
-          <div class="tk-type-desc">Pro Einheit, <span data-total="karte8">792&nbsp;&euro;</span> gesamt. <b>Inklusive 2 Monate freies Training im Forged Studio.</b> Bester Preis pro Einheit.</div>
+          <div class="tk-type-desc">pro Einheit &middot; <span data-total="karte8">792&nbsp;&euro;</span> gesamt<br><b>Inkl. 2 Monate freies Training im Forged Studio</b></div>
         </button>
       </div>
 
@@ -219,11 +219,11 @@
         <div class="tk-ways">
           <button type="button" class="tk-way on" data-way="later">
             <span class="h">Sp&auml;ter, in Ruhe</span>
-            <span class="d">Du bekommst den Code per Mail und buchst deine Termine einzeln, wann du willst.</span>
+            <span class="d">Code kommt per Mail.</span>
           </button>
           <button type="button" class="tk-way" data-way="now">
             <span class="h">Gleich festlegen</span>
-            <span class="d">Such dir im n&auml;chsten Schritt schon Termine aus &ndash; so viele du willst, den Rest sp&auml;ter.</span>
+            <span class="d">Schon jetzt Termine aussuchen.</span>
           </button>
         </div>
       </div>
@@ -314,21 +314,21 @@
         </div>
         <div class="gs-field">
           <label for="email">E-Mail <span class="req">*</span></label>
-          <input type="email" id="email" name="email" required autocomplete="email">
-          <div class="small">Hierhin geht die Best&auml;tigung.</div>
+          <input type="email" id="email" name="email" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false">
+          
         </div>
       </div>
 
       <div class="gs-field">
         <label for="phone">Telefon <span class="req">*</span></label>
         <input type="tel" id="phone" name="phone" required autocomplete="tel" inputmode="tel" maxlength="25" placeholder="z. B. 0177 1234567">
-        <div class="small">Falls kurzfristig etwas dazwischenkommt, erreiche ich dich so am schnellsten.</div>
+        <div class="small">Nur f&uuml;r kurzfristige Absprachen.</div>
       </div>
 
       <div class="gs-field">
         <label for="note">Worum geht es dir?</label>
-        <textarea id="note" name="note" maxlength="300" placeholder="Ziele, Vorerfahrung, Beschwerden &ndash; alles, was ich vorher wissen sollte."></textarea>
-        <div class="small">Freiwillig. Das steht nur in meinem Buchungssystem und in der Buchungsmail an mich &ndash; nicht in meinem Kalender. Ziele, die du nennst, greife ich sp&auml;ter vielleicht in einer pers&ouml;nlichen Mail an dich wieder auf; Angaben zur Gesundheit verwende ich daf&uuml;r nicht. Schreibst du etwas zu deiner Gesundheit, willigst du ein, dass ich das f&uuml;r deine Trainingsplanung verarbeite (Art.&nbsp;9 DSGVO) &ndash; jederzeit widerrufbar. Pers&ouml;nlich besprechen geht auch.</div>
+        <textarea id="note" name="note" maxlength="300" placeholder="Ziele, Vorerfahrung, Beschwerden (freiwillig)"></textarea>
+        <details class="tk-mehr"><summary>Wer sieht das? Hinweis zum Datenschutz</summary><div class="small">Das steht nur in meinem Buchungssystem und in der Buchungsmail an mich &ndash; nicht in meinem Kalender. Ziele, die du nennst, greife ich sp&auml;ter vielleicht in einer pers&ouml;nlichen Mail an dich wieder auf; Angaben zur Gesundheit verwende ich daf&uuml;r nicht. Schreibst du etwas zu deiner Gesundheit, willigst du ein, dass ich das f&uuml;r deine Trainingsplanung verarbeite (Art.&nbsp;9 DSGVO) &ndash; jederzeit widerrufbar. Pers&ouml;nlich besprechen geht auch.</div></details>
       </div>
 
       <div class="gs-field" id="voucherField">
@@ -341,13 +341,8 @@
       </div>
 
       <div class="tk-mails">
-        <div class="tk-mails-title">Was du per Mail bekommst</div>
-        <ul>
-          <li>Best&auml;tigung mit Kalenderdatei zum Antippen</li>
-          <li>&Uuml;bersicht deiner weiteren Termine, falls du mehrere hast</li>
-          <li>Erinnerung am Tag vorher</li>
-        </ul>
-        <p>Das geh&ouml;rt zum Termin; die Erinnerung stellst du mit einer kurzen Antwort wieder ab.</p>
+        <div class="tk-mails-title">Per Mail</div>
+        <p class="tk-mails-kurz">Best&auml;tigung mit Kalenderdatei und eine Erinnerung am Vortag (per Antwort abstellbar).</p>
         <p class="tk-mails-werb"><b>Angebote per Mail:</b> Als Bestandskunde melde ich mich gelegentlich mit &auml;hnlichen Angeboten, zum Beispiel mit einem Gutschein f&uuml;r deinen n&auml;chsten Einzeltermin. Widersprechen kannst du jederzeit &ndash; mit einem Klick in jeder dieser Mails oder per Nachricht an mich; au&szlig;er den &Uuml;bermittlungskosten entstehen dir dabei keine Kosten. Mehr dazu in der <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerkl&auml;rung</a>.</p>
       </div>
 
@@ -1592,6 +1587,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="kontakt-merken.js?v=2" defer></script>
 <script src="menue.js?v=1" defer></script>
 <script src="nav2.js?v=2" defer></script>
 </body>

@@ -13,7 +13,7 @@
 <link rel="canonical" href="https://fitnessdonner.de/kurs-buchen.html">
 <link rel="stylesheet" href="style.css?v=59">
 <link rel="stylesheet" href="gutschein.css?v=5">
-<link rel="stylesheet" href="termin.css?v=9">
+<link rel="stylesheet" href="termin.css?v=11">
 <link rel="stylesheet" href="kursplan.css?v=6">
 <link rel="stylesheet" href="kurs.css?v=6">
 <script src="consent.js?v=2" defer></script>
@@ -140,9 +140,9 @@
 
       <div class="gs-row">
         <div class="gs-field"><label for="name">Name <span class="req">*</span></label><input type="text" id="name" required autocomplete="name"></div>
-        <div class="gs-field"><label for="email">E-Mail <span class="req">*</span></label><input type="email" id="email" required autocomplete="email"><div class="small">Hierhin gehen Best&auml;tigung, Rechnung und Kalenderdatei.</div></div>
+        <div class="gs-field"><label for="email">E-Mail <span class="req">*</span></label><input type="email" id="email" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></div>
       </div>
-      <div class="gs-field"><label for="phone">Telefon <span class="req">*</span></label><input type="tel" id="phone" required autocomplete="tel"><div class="small">Falls ein Termin kurzfristig ausf&auml;llt, erreiche ich dich so am schnellsten.</div></div>
+      <div class="gs-field"><label for="phone">Telefon <span class="req">*</span></label><input type="tel" id="phone" required autocomplete="tel"><div class="small">Nur falls ein Termin ausf&auml;llt.</div></div>
 
       <div class="gs-field" id="gsField">
         <label for="gutschein">Gutscheincode</label>
@@ -159,12 +159,8 @@
       </div>
 
       <div class="tk-mails">
-        <div class="tk-mails-title">Was du per Mail bekommst</div>
-        <ul>
-          <li>Best&auml;tigung mit allen Terminen und Kalenderdatei zum Antippen</li>
-          <li>Die Rechnung zu deiner Zahlung</li>
-          <li>Eine kurze Erinnerung am Tag vor jedem Termin</li>
-        </ul>
+        <div class="tk-mails-title">Per Mail</div>
+        <p class="tk-mails-kurz">Best&auml;tigung mit Kalenderdatei, Rechnung und eine Erinnerung am Vortag.</p>
       </div>
 
       <div class="ku-box" id="regeln"></div>
@@ -234,6 +230,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 </script>
 <script src="kursplan.js?v=9"></script>
 <script src="kurs-buchen.js?v=5"></script>
+<script src="kontakt-merken.js?v=2" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="menue.js?v=1" defer></script>
 <script src="nav2.js?v=2" defer></script>

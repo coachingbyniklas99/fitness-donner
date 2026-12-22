@@ -93,6 +93,7 @@ const ALLOWED_ORIGINS = ['https://fitnessdonner.de', 'https://www.fitnessdonner.
  *   - Zusätzlich erlaubte Herkunft: Vorschau-Seiten *.fitnessdonner-test.pages.dev und localhost.
  */
 let TEST_AKTIV = false;
+let TEST_ORIGIN = '';
 function istTest(env) { return String((env && env.TESTMODUS) || '') === '1'; }
 function testLiveSchluessel(env) { return istTest(env) && /^(sk|rk)_live/.test(String(env.STRIPE_SECRET_KEY || '')); }
 function testOriginErlaubt(origin) {
@@ -246,6 +247,13 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     TEST_AKTIV = istTest(env);   // TEST-HOOK
+    // Nur im Test: Kommt die Anfrage von einer Vorschau-Adresse (z. B. claude-xyz.fitnessdonner-test.pages.dev),
+    // führt die Weiterleitung nach der Zahlung dorthin zurück statt auf die Hauptadresse des Test-Projekts.
+    TEST_ORIGIN = '';
+    if (TEST_AKTIV) {
+      const o = request.headers.get('Origin') || '';
+      if (/^https:\/\/([a-z0-9-]+\.)*fitnessdonner-test\.pages\.dev$/.test(o)) TEST_ORIGIN = o;
+    }
     if (testLiveSchluessel(env)) return new Response('Testumgebung gesperrt: Live-Schlüssel von Stripe eingetragen.', { status: 503 });
 
     if (request.method === 'OPTIONS') {
@@ -1193,7 +1201,7 @@ async function sendCancelMail(b, env, grund) {
   await sendMail(env, {
     to: b.email,
     subject: `Termin am ${fmtDate(b.date)} muss leider ausfallen`,
-    html: mailShell('Termin abgesagt', inner, env),
+    html: mailShellNeu('Termin abgesagt', inner, env),
   });
 }
 
@@ -2296,7 +2304,7 @@ async function sendBuyerMail(v, env) {
   await sendMail(env, {
     to: v.buyer_email,
     attachments: await xmAtt(v, env), subject: `Dein Gutschein${vHide(v) ? '' : ' über ' + fmtEur(v.amount_cents)} – ${cfg.siteName}`,
-    html: mailShell(
+    html: mailShellNeu(
       `Hallo ${esc(firstName(v.buyer_name))},`,
       intro + voucherCardHtml(v, env) + auspackTipp + buyerFooterHtml(v, env),
       env
@@ -2313,7 +2321,7 @@ async function sendGiftMail(v, env) {
   await sendMail(env, {
     to: v.gift_email,
     subject: `${von || 'Jemand'} hat dir etwas eingepackt`,
-    html: mailShell(
+    html: mailShellNeu(
       an ? `${esc(an)}, da ist etwas für dich.` : 'Da ist etwas für dich.',
       `<p><b>${esc(v.buyer_name || 'Jemand')}</b> hat dir etwas eingepackt. Es sind keine Socken.</p>
        <table role="presentation" width="548" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:548px;margin:22px 0 10px;border-collapse:collapse"><tr><td style="padding:0;font-size:0;line-height:0"><a href="${esc(link)}" style="text-decoration:none"><img src="${esc(cfg.siteOrigin)}/mailbilder/geschenk-${papier}.jpg" width="548" alt="Ein eingepacktes Geschenk mit goldener Schleife" style="display:block;width:100%;max-width:548px;height:auto;border:0"></a></td></tr></table>
@@ -2342,36 +2350,24 @@ function bookingListHtml(bookings, env) {
 
 async function sendCardMail(c, env, bookings) {
   const cfg = config(env);
-  const link = `${cfg.siteOrigin}/termin-buchen.html?art=training&code=${encodeURIComponent(c.code)}`;
   const booked = (bookings || []).length;
-  const left = c.sessions_total - c.sessions_used;
+  const mitglied = `${cfg.siteOrigin}/mitglied.html`;
   const rows =
     row('Karte', `${c.label} · ${c.sessions_total} Einheiten`) +
-    row('Preis pro Einheit', fmtEur(c.unit_cents)) +
-    row('Bezahlt', fmtEur(c.amount_cents)) +
     row('Einlösbar bis', fmtDate(c.expires));
 
+  // Kurz gehalten: kein Code mehr (Buchung läuft über den Mitgliederbereich), Widerrufsbelehrung als PDF im Anhang
   const inner = `
     <p style="margin:0 0 18px">Hallo ${esc(firstName(c.buyer_name))},</p>
     <p style="margin:0 0 22px">deine ${esc(c.label)} ist aktiv.${booked
       ? ` ${booked === 1 ? 'Ein Termin steht' : booked + ' Termine stehen'} schon fest:`
-      : ' Du kannst deine Termine jetzt einzeln buchen, wann immer es dir passt – du musst nicht alle auf einmal festlegen.'}</p>
+      : ''}</p>
     ${bookingListHtml(bookings, env)}
-    ${booked ? `<p style="margin:0 0 22px;font-size:14px;color:#9AA0AB">Jeder Termin h&auml;ngt als eigene Kalenderdatei an dieser Mail &ndash; einmal antippen, dann steht er in deinem Kalender.</p>` : ''}
-    <div style="border:1px solid #EFB92E;padding:20px;margin-bottom:24px;text-align:center">
-      <div style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#B8860B">Dein Code</div>
-      <p style="margin:10px 0 0;font-size:26px;letter-spacing:.12em;font-weight:700;color:#ECE9E2">${esc(c.code)}</p>
-      <p style="margin:8px 0 0;font-size:13px;color:#9AA0AB">noch ${left} von ${c.sessions_total} Einheiten frei</p>
-    </div>
+    ${booked ? `<p style="margin:0 0 22px;font-size:14px;color:#9AA0AB">Jeder Termin h&auml;ngt als eigene Kalenderdatei an dieser Mail.</p>` : ''}
     <table style="width:100%;border-collapse:collapse;margin-bottom:24px">${rows}</table>
-    <p style="margin:0 0 22px;text-align:center">
-      ${left > 0 ? `<a href="${esc(link)}" style="display:inline-block;background:#EFB92E;color:#15171C;padding:14px 26px;
-        font-weight:700;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;font-size:14px">${booked ? 'Weitere Termine buchen' : 'Ersten Termin buchen'}</a>` : ''}
-    </p>
-    ${left > 0 ? cardHowToHtml(c.code, c.expires, left, c.sessions_total, link) : ''}
-    ${whatsappBlockHtml(null, env, { text: `Hallo ${firstName(cfg.ownerName) || 'Niklas'}, ich habe eine Frage zu meiner ${c.label} (Code ${c.code})`, intro: 'Fragen zur Karte oder zu den Terminen? Schreib mir direkt:' })}
-    ${moveHtml(null, env)}
-    ${widerrufMailHtml(env)}`;
+    <p style="margin:0 0 10px;text-align:center"><a href="${esc(mitglied)}" style="display:block;background:#EFB92E;color:#15171C;padding:16px 20px;font-weight:800;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;font-size:15px">Zum Mitgliederbereich</a></p>
+    <p style="margin:0 0 22px;font-size:14px;line-height:1.6;text-align:center;color:#9AA0AB">Hier buchst du ${booked ? 'weitere' : 'deine'} Termine, siehst sie im &Uuml;berblick und verschiebst sie. Anmeldung mit deiner E-Mail-Adresse, du bekommst einen Code per Mail.</p>
+    <p style="margin:0;font-size:12px;line-height:1.55;color:#9AA0AB"><b style="color:#ECE9E2">Im Anhang:</b> Widerrufsbelehrung mit Muster-Widerrufsformular und deiner Zustimmung zum vorzeitigen Beginn. Bitte bewahre sie auf.</p>`;
 
   // Gleich mitgebuchte Termine: je eine Kalenderdatei anhängen
   const attachments = [];
@@ -2380,11 +2376,12 @@ async function sendCardMail(c, env, bookings) {
     a.filename = `Termin-${b.date}-${b.start.replace(':', '')}.ics`;
     attachments.push(a);
   }
+  attachments.push({ path: `${cfg.siteOrigin}/pdf/Widerrufsbelehrung-Fitness-Donner.pdf`, filename: 'Widerrufsbelehrung Fitness Donner.pdf' });
 
   await sendMail(env, {
     to: c.buyer_email,
-    subject: `Deine ${c.label} ist aktiv – Code ${c.code}`,
-    html: mailShell(c.label + ' aktiv', inner, env),
+    subject: `Deine ${c.label} ist aktiv`,
+    html: mailShellNeu(c.label + ' aktiv', inner, env),
     attachments,
   });
 }
@@ -2961,7 +2958,8 @@ async function sendMail(env, { to, subject, html, text, attachments, headers }) 
 /* ------------------------------------------------------------------ */
 
 // Apple Pay und Google Pay laufen bei Stripe über "card" und erscheinen automatisch.
-const PAY_TYPES = ['card', 'sepa_debit', 'paypal'];
+// Link (Stripe-Schnellzahlung) kommt dazu; schlägt das fehl, fällt createCheckoutSession ohne Link zurück
+const PAY_TYPES = ['card', 'link', 'sepa_debit', 'paypal'];
 // Gutscheine: Der Code geht sofort raus – ohne Lastschrift, die erst Tage später platzen kann
 const PAY_TYPES_GIFT = ['card', 'paypal'];
 
@@ -3602,7 +3600,7 @@ async function handleWiderruf(request, env) {
   await sendMail(env, {
     to: email,
     subject: 'Eingangsbestätigung deines Widerrufs',
-    html: mailShell('Widerruf eingegangen', `
+    html: mailShellNeu('Widerruf eingegangen', `
       <p style="margin:0 0 18px">Hallo ${esc(firstName(name))},</p>
       <p style="margin:0 0 22px">hiermit best&auml;tige ich den Eingang deiner Widerrufserkl&auml;rung mit folgendem Inhalt:</p>
       <p style="margin:0 0 22px;padding:14px 16px;border-left:3px solid #EFB92E;background:#f9fafb">
@@ -3772,7 +3770,7 @@ function num(v, fallback) {
 function config(env) {
   return {
     ...CONFIG,
-    siteOrigin: env.SITE_ORIGIN || CONFIG.siteOrigin,
+    siteOrigin: (TEST_AKTIV && TEST_ORIGIN) || env.SITE_ORIGIN || CONFIG.siteOrigin,
     ownerEmail: env.OWNER_EMAIL || CONFIG.ownerEmail,
     fromEmail: env.FROM_EMAIL || CONFIG.fromEmail,
   };
@@ -8688,7 +8686,7 @@ async function wvMailBauen(env, S, c, promo, absatzText) {
   const subject = wvFill(S.betreff, { Vorname: c.vorname || '' }).replace(/\s+,/g, ',').trim() || 'Wie läuft das Training?';
   return {
     subject,
-    html: mailShell('Wie läuft das Training?', inner, env,
+    html: mailShellNeu('Wie läuft das Training?', inner, env,
       `${fmtEur(S.rabattCents)} für deinen nächsten Einzeltermin, bis ${gueltig}`),
     headers: {
       'List-Unsubscribe': `<${links.api}>, <${links.seite}>`,
@@ -9871,7 +9869,7 @@ async function sendVerfallenMail(b, env, grund) {
   await sendMail(env, {
     to: b.email,
     subject: `Termin am ${fmtDate(b.date)} ist kurzfristig ausgefallen`,
-    html: mailShell('Termin ausgefallen', inner, env),
+    html: mailShellNeu('Termin ausgefallen', inner, env),
   });
 }
 
@@ -10643,7 +10641,7 @@ async function karteMandatLink(body, env) {
     <p style="margin:0 0 14px;font-size:14px;color:#9AA0AB">Der Link gilt 24 Stunden. Danach schicke ich dir auf Wunsch einen neuen.</p>
     <p style="margin:0;font-size:14px;color:#9AA0AB">Abgebucht wird nur, wenn du eine neue Karte bei mir buchst, und ich k&uuml;ndige dir den Betrag vorher per Mail an.
       Fragen? ${esc(cfg.ownerPhone)} oder ${esc(cfg.ownerEmail)}</p>`;
-  await sendMail(env, { to: email, subject: 'Dein Lastschrift-Mandat für Fitness Donner', html: mailShell('Lastschrift-Mandat', inner, env) });
+  await sendMail(env, { to: email, subject: 'Dein Lastschrift-Mandat für Fitness Donner', html: mailShellNeu('Lastschrift-Mandat', inner, env) });
   return json({ ok: true });
 }
 
@@ -10758,7 +10756,7 @@ async function karteQrLinkMail(body, env) {
       font-weight:700;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;font-size:14px">Jetzt bezahlen</a></p>
     <p style="margin:0;font-size:14px;color:#9AA0AB">Sobald die Zahlung bei mir angekommen ist, schicke ich dir den Code f&uuml;r deine Termine per Mail.
       Fragen? ${esc(cfg.ownerPhone)} oder ${esc(cfg.ownerEmail)}</p>`;
-  await sendMail(env, { to: r.email, subject: 'Dein Zahlungslink für Fitness Donner', html: mailShell('Zahlungslink', inner, env) });
+  await sendMail(env, { to: r.email, subject: 'Dein Zahlungslink für Fitness Donner', html: mailShellNeu('Zahlungslink', inner, env) });
   return json({ ok: true });
 }
 
@@ -11008,7 +11006,7 @@ async function sendTermineListeMail(bookings, env, alle, extra) {
   await sendMail(env, {
     to: bookings[0].email,
     subject: `${bookings.length} Termine bestätigt`,
-    html: mailShell(`${bookings.length} Termine bestätigt`, inner, env),
+    html: mailShellNeu(`${bookings.length} Termine bestätigt`, inner, env),
     attachments,
   });
 }
@@ -11713,7 +11711,7 @@ async function probeBestaetigungMail(b, env, credit, hinweis) {
   await sendMail(env, {
     to: b.email,
     subject: `Termin bestätigt: ${b.label} am ${fmtDate(b.date)}`,
-    html: mailShell('Termin bestätigt', inner, env),
+    html: mailShellNeu('Termin bestätigt', inner, env),
     attachments: icsAttachment(b, env),
   });
 }
@@ -12727,7 +12725,7 @@ async function ptAbsagenRoute(request, env) {
       <p style="margin:0 0 18px">Hallo ${esc(firstName(b.name))},</p>
       <p style="margin:0 0 22px">dein Termin am <b>${esc(fmtDate(b.date))} um ${esc(b.start)} Uhr</b> ist abgesagt. Deine Einheit ist wieder auf deiner Karte, du kannst jederzeit neu buchen &ndash; am einfachsten direkt im Mitgliederbereich.</p>
       <p style="margin:0;font-size:14px;color:#9AA0AB">Fragen? ${esc(cfg.ownerPhone)} oder ${esc(cfg.ownerEmail)}</p>`;
-    await sendMail(env, { to: b.email, subject: `Termin abgesagt: ${fmtDate(b.date)}, ${b.start} Uhr`, html: mailShell('Termin abgesagt', inner, env) });
+    await sendMail(env, { to: b.email, subject: `Termin abgesagt: ${fmtDate(b.date)}, ${b.start} Uhr`, html: mailShellNeu('Termin abgesagt', inner, env) });
     const innerO = `<p style="margin:0 0 14px">${esc(b.name)} hat den Termin am <b>${esc(fmtDate(b.date))}, ${esc(b.start)}&ndash;${esc(b.end)} Uhr</b> (${esc(b.city)}) abgesagt. Die Einheit wurde der Karte ${esc(b.card_code)} gutgeschrieben, der Platz ist wieder frei.</p><p style="margin:0">${esc(b.phone || '')} &middot; ${esc(b.email)}</p>`;
     await sendMail(env, { to: cfg.ownerEmail, subject: `Absage: ${b.name}, ${fmtDate(b.date)} ${b.start} Uhr`, html: mailShell('Termin abgesagt', innerO, env) });
   } catch (err) { console.error('Mail Absage (PT)', err); }
@@ -13389,7 +13387,7 @@ async function autoMailBauen(env, c) {
   }
   return {
     subject,
-    html: mailShell(titel, inner + fuss, env, vorschau),
+    html: mailShellNeu(titel, inner + fuss, env, vorschau),
     headers: { 'List-Unsubscribe': `<${links.api}>, <${links.seite}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
   };
 }
