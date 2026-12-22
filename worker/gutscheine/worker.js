@@ -93,6 +93,7 @@ const ALLOWED_ORIGINS = ['https://fitnessdonner.de', 'https://www.fitnessdonner.
  *   - Zusätzlich erlaubte Herkunft: Vorschau-Seiten *.fitnessdonner-test.pages.dev und localhost.
  */
 let TEST_AKTIV = false;
+let TEST_ORIGIN = '';
 function istTest(env) { return String((env && env.TESTMODUS) || '') === '1'; }
 function testLiveSchluessel(env) { return istTest(env) && /^(sk|rk)_live/.test(String(env.STRIPE_SECRET_KEY || '')); }
 function testOriginErlaubt(origin) {
@@ -246,6 +247,13 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     TEST_AKTIV = istTest(env);   // TEST-HOOK
+    // Nur im Test: Kommt die Anfrage von einer Vorschau-Adresse (z. B. claude-xyz.fitnessdonner-test.pages.dev),
+    // führt die Weiterleitung nach der Zahlung dorthin zurück statt auf die Hauptadresse des Test-Projekts.
+    TEST_ORIGIN = '';
+    if (TEST_AKTIV) {
+      const o = request.headers.get('Origin') || '';
+      if (/^https:\/\/([a-z0-9-]+\.)*fitnessdonner-test\.pages\.dev$/.test(o)) TEST_ORIGIN = o;
+    }
     if (testLiveSchluessel(env)) return new Response('Testumgebung gesperrt: Live-Schlüssel von Stripe eingetragen.', { status: 503 });
 
     if (request.method === 'OPTIONS') {
@@ -3762,7 +3770,7 @@ function num(v, fallback) {
 function config(env) {
   return {
     ...CONFIG,
-    siteOrigin: env.SITE_ORIGIN || CONFIG.siteOrigin,
+    siteOrigin: (TEST_AKTIV && TEST_ORIGIN) || env.SITE_ORIGIN || CONFIG.siteOrigin,
     ownerEmail: env.OWNER_EMAIL || CONFIG.ownerEmail,
     fromEmail: env.FROM_EMAIL || CONFIG.fromEmail,
   };
