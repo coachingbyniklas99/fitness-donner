@@ -2342,38 +2342,24 @@ function bookingListHtml(bookings, env) {
 
 async function sendCardMail(c, env, bookings) {
   const cfg = config(env);
-  const link = `${cfg.siteOrigin}/termin-buchen.html?art=training&code=${encodeURIComponent(c.code)}`;
   const booked = (bookings || []).length;
-  const left = c.sessions_total - c.sessions_used;
+  const mitglied = `${cfg.siteOrigin}/mitglied.html`;
   const rows =
     row('Karte', `${c.label} · ${c.sessions_total} Einheiten`) +
-    row('Preis pro Einheit', fmtEur(c.unit_cents)) +
-    row('Bezahlt', fmtEur(c.amount_cents)) +
     row('Einlösbar bis', fmtDate(c.expires));
 
+  // Kurz gehalten: kein Code mehr (Buchung läuft über den Mitgliederbereich), Widerrufsbelehrung als PDF im Anhang
   const inner = `
     <p style="margin:0 0 18px">Hallo ${esc(firstName(c.buyer_name))},</p>
     <p style="margin:0 0 22px">deine ${esc(c.label)} ist aktiv.${booked
       ? ` ${booked === 1 ? 'Ein Termin steht' : booked + ' Termine stehen'} schon fest:`
-      : ' Du kannst deine Termine jetzt einzeln buchen, wann immer es dir passt – du musst nicht alle auf einmal festlegen.'}</p>
+      : ''}</p>
     ${bookingListHtml(bookings, env)}
-    ${booked ? `<p style="margin:0 0 22px;font-size:14px;color:#9AA0AB">Jeder Termin h&auml;ngt als eigene Kalenderdatei an dieser Mail &ndash; einmal antippen, dann steht er in deinem Kalender.</p>` : ''}
-    <div style="border:1px solid #EFB92E;padding:20px;margin-bottom:24px;text-align:center">
-      <div style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#B8860B">Dein Code</div>
-      <p style="margin:10px 0 0;font-size:26px;letter-spacing:.12em;font-weight:700;color:#ECE9E2">${esc(c.code)}</p>
-      <p style="margin:8px 0 0;font-size:13px;color:#9AA0AB">noch ${left} von ${c.sessions_total} Einheiten frei</p>
-    </div>
+    ${booked ? `<p style="margin:0 0 22px;font-size:14px;color:#9AA0AB">Jeder Termin h&auml;ngt als eigene Kalenderdatei an dieser Mail.</p>` : ''}
     <table style="width:100%;border-collapse:collapse;margin-bottom:24px">${rows}</table>
-    <p style="margin:0 0 22px;text-align:center">
-      ${left > 0 ? `<a href="${esc(link)}" style="display:inline-block;background:#EFB92E;color:#15171C;padding:14px 26px;
-        font-weight:700;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;font-size:14px">${booked ? 'Weitere Termine buchen' : 'Ersten Termin buchen'}</a>` : ''}
-    </p>
-    ${left > 0 ? cardHowToHtml(c.code, c.expires, left, c.sessions_total, link) : ''}
-    <p style="margin:0 0 6px;text-align:center"><a href="${esc(cfg.siteOrigin)}/mitglied.html" style="display:block;border:2px solid #15171C;color:#15171C;text-decoration:none;font-weight:800;font-size:14px;letter-spacing:.06em;padding:13px 20px;text-transform:uppercase">Zum Mitgliederbereich</a></p>
-    <p style="margin:0 0 22px;font-size:13px;text-align:center;color:#9AA0AB">Dort siehst du deine Termine und deine Karte. Anmeldung mit deiner E-Mail-Adresse, du bekommst einen Code per Mail.</p>
-    ${whatsappBlockHtml(null, env, { text: `Hallo ${firstName(cfg.ownerName) || 'Niklas'}, ich habe eine Frage zu meiner ${c.label} (Code ${c.code})`, intro: 'Fragen zur Karte oder zu den Terminen? Schreib mir direkt:' })}
-    ${moveHtml(null, env)}
-    ${widerrufMailHtml(env)}`;
+    <p style="margin:0 0 10px;text-align:center"><a href="${esc(mitglied)}" style="display:block;background:#EFB92E;color:#15171C;padding:16px 20px;font-weight:800;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;font-size:15px">Zum Mitgliederbereich</a></p>
+    <p style="margin:0 0 22px;font-size:14px;line-height:1.6;text-align:center;color:#9AA0AB">Hier buchst du ${booked ? 'weitere' : 'deine'} Termine, siehst sie im &Uuml;berblick und verschiebst sie. Anmeldung mit deiner E-Mail-Adresse, du bekommst einen Code per Mail.</p>
+    <p style="margin:0;font-size:12px;line-height:1.55;color:#9AA0AB"><b style="color:#ECE9E2">Im Anhang:</b> Widerrufsbelehrung mit Muster-Widerrufsformular und deiner Zustimmung zum vorzeitigen Beginn. Bitte bewahre sie auf.</p>`;
 
   // Gleich mitgebuchte Termine: je eine Kalenderdatei anhängen
   const attachments = [];
@@ -2382,10 +2368,11 @@ async function sendCardMail(c, env, bookings) {
     a.filename = `Termin-${b.date}-${b.start.replace(':', '')}.ics`;
     attachments.push(a);
   }
+  attachments.push({ path: `${cfg.siteOrigin}/pdf/Widerrufsbelehrung-Fitness-Donner.pdf`, filename: 'Widerrufsbelehrung Fitness Donner.pdf' });
 
   await sendMail(env, {
     to: c.buyer_email,
-    subject: `Deine ${c.label} ist aktiv – Code ${c.code}`,
+    subject: `Deine ${c.label} ist aktiv`,
     html: mailShellNeu(c.label + ' aktiv', inner, env),
     attachments,
   });
