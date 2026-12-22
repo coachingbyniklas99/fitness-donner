@@ -71,7 +71,7 @@
     + '#fdcb .fdcb-b{display:flex;gap:8px;flex:none}#fdcb button{min-height:40px;min-width:118px;cursor:pointer;font:inherit;font-weight:700;'
     + 'background:#ECE9E2;color:#15171C;border:2px solid #ECE9E2;padding:8px 14px}'
     + '#fdcb button:hover{background:#EFB92E;border-color:#EFB92E}#fdcb button:focus-visible{outline:3px solid #EFB92E;outline-offset:2px}'
-    + '@media(max-width:600px){#fdcb{left:8px;right:8px;bottom:8px;flex-direction:column;align-items:stretch;gap:8px;padding:9px 12px 10px;font-size:12.5px;line-height:1.35}#fdcb button{flex:1;min-width:0;min-height:36px;padding:6px 10px;font-size:13.5px}}';
+    + '@media(max-width:600px){#fdcb{left:8px;right:8px;bottom:8px;flex-direction:column;align-items:stretch;gap:6px;padding:7px 12px 8px;font-size:12px;line-height:1.3}#fdcb button{flex:1;min-width:0;min-height:36px;padding:6px 10px;font-size:13.5px}}';
 
   function banner() {
     if (!GADS_ID || document.getElementById('fdcb')) return;

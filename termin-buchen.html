@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=59">
 <link rel="stylesheet" href="gutschein.css?v=5">
-<link rel="stylesheet" href="termin.css?v=16">
+<link rel="stylesheet" href="termin.css?v=17">
 <script>
 /* Auswahl "Personal Training oder Kurse" bei jedem neuen Aufruf zeigen. Ausnahmen: Vorauswahl (?art=, ?code=), Rückkehr von der
    Zahlung (?abgebrochen) sowie Neuladen oder Zurück-Taste mitten in einer laufenden Buchung. */
@@ -37,7 +37,7 @@
   } catch (e) {}
 })();
 </script>
-<script src="consent.js?v=2" defer></script>
+<script src="consent.js?v=3" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -534,6 +534,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
   function dateObj(iso) { return new Date(iso + 'T12:00:00Z'); }
+  // Stadt nur anhängen, wenn sie nicht schon im Namen des Ortes steht
+  function ortText(s) { return s.place.indexOf(s.city) >= 0 ? s.place : s.place + ', ' + s.city; }
   function longDate(iso) {
     var d = dateObj(iso);
     return WEEKDAYS[d.getUTCDay()] + ', ' + d.getUTCDate() + '. ' + MONTHS[d.getUTCMonth()];
@@ -684,7 +686,13 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   var query = new URLSearchParams(location.search);
   var draft = loadDraft();
   // Mit ?art= von einer anderen Seite gekommen und etwas anderes gewählt: frisch starten
-  if (draft && !draft.pay && ((query.get('art') && query.get('art') !== draft.type) || query.get('code'))) {
+  // Ebenso mit ?ort= von einer Standortseite, wenn der Entwurf einen anderen Ort hat (nicht beim Neuladen: dann zählt die eigene Auswahl)
+  var ORTE = { koeln: 'Köln', neuss: 'Neuss', pride: 'PRIDE Solingen' };
+  var wunschOrt = ORTE[query.get('ort')] || '';
+  var nav0 = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  var neuGeladen = !!nav0 && (nav0.type === 'reload' || nav0.type === 'back_forward');
+  if (draft && !draft.pay && ((query.get('art') && query.get('art') !== draft.type) || query.get('code')
+    || (wunschOrt && !neuGeladen && draft.city !== wunschOrt))) {
     clearDraft();
     draft = null;
   }
@@ -960,7 +968,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     renderDay(state.day);
     el('toStep3').disabled = false;
     el('chosenSlot').innerHTML = '<b>' + esc(longDate(slot.date)) + '</b>, ' + esc(slot.start)
-      + '&ndash;' + esc(slot.end) + ' Uhr &middot; ' + esc(slot.place) + ', ' + esc(slot.city);
+      + '&ndash;' + esc(slot.end) + ' Uhr &middot; ' + esc(ortText(slot));
     renderSummary();
     Array.prototype.forEach.call(document.querySelectorAll('.tk-step'), function (b) {
       if (Number(b.getAttribute('data-goto')) === 3) b.disabled = false;
@@ -1214,7 +1222,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     var items = [label];
     if (state.chosen) {
       items.push(longDate(state.chosen.date) + ', ' + state.chosen.start + '–' + state.chosen.end + ' Uhr');
-      items.push(state.chosen.place + ', ' + state.chosen.city);
+      items.push(ortText(state.chosen));
     }
     if (full > 0) items.push('Preis: ' + eur(full));
     if (applied > 0 && state.voucher.inklusiv) items.push('In deiner ' + state.voucher.inklusiv + ' enthalten');
@@ -1515,6 +1523,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     var art = q.get('art');
     var target = document.querySelector('.tk-type[data-type="' + (art || '') + '"]');
     if (target) target.click();
+    // Von einer Standortseite: deren Ort ist vorausgewählt, sofern es dort freie Zeiten gibt
+    if (wunschOrt && offeredSlots().some(function (s) { return s.city === wunschOrt; })) state.city = wunschOrt;
     var code = q.get('code');
     // Direkt vom Probetraining-Knopf (z. B. Preisseite): Schritt "Leistung" ist schon entschieden
     if (art === 'probe' && !code) state.directStep = 2;
