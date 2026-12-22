@@ -29,10 +29,9 @@ section.pz-sec{padding:96px 0}
 .pz-mode-t b{font-family:var(--display);font-weight:400;font-size:clamp(26px,2.9vw,38px);letter-spacing:.02em;text-transform:uppercase;line-height:1.05}
 .pz-mode.on .pz-mode-t b{color:var(--blitz)}
 .pz-mode-t span{font-size:15.5px;color:#D5D6DA}
-a.pz-mode-link{display:block;text-decoration:none}
-.pz-mode-link img{object-position:26% 20%}
-a.pz-mode-link:hover{border-color:var(--blitz)}
-.pz-mode[hidden]{display:none}
+.pz-mode-an img{object-position:26% 20%}
+.pz-mode[hidden],.pz-q[hidden],.pz-finder[hidden],.pz-more[hidden]{display:none}
+.pz-more{align-self:center;color:var(--bone);font-size:15px;text-decoration:underline}
 .pz-q{margin:44px 0 16px;font-size:clamp(24px,3vw,32px)}
 .pz-finder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .pz-finder.f3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -145,7 +144,7 @@ section.pz-galsec{padding:0 0 20px}
   .pz-mode{height:104px}
   .pz-mode[data-tab="pt"] img{object-position:24% 30%!important}
   .pz-mode[data-tab="kurse"] img{object-position:60% 82%!important}
-  .pz-mode-link img{left:38%;object-position:26% 24%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%)}
+  .pz-mode-an img{left:38%;object-position:26% 24%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%)}
   .pz-mode-t{left:16px;right:12px;bottom:12px}
   .pz-mode-t b{font-size:26px}
   .pz-mode-t span{font-size:13px;line-height:1.3}

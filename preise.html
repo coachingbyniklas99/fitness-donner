@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=59">
-<link rel="stylesheet" href="preise.css?v=21">
+<link rel="stylesheet" href="preise.css?v=22">
 <link rel="stylesheet" href="stimmen.css?v=1">
 <script src="xmas.js?v=5"></script>
 <script src="consent.js?v=2" defer></script>
@@ -123,10 +123,10 @@
         <img src="preis-kurse-1000.webp" alt="Niklas erklärt einer Kursgruppe vor dem Bildschirm das Workout" width="1000" height="563" loading="lazy" decoding="async" style="object-position:55% 82%" srcset="preis-kurse-640.webp 640w, preis-kurse-1000.webp 1000w" sizes="(max-width:920px) 100vw, 380px">
         <span class="pz-mode-t"><b>Kurse</b><span>Classes im Forged Studio und PRIDE</span></span>
       </button>
-      <a class="pz-mode pz-mode-link" id="pzModeAnalyse" href="koerperanalyse.html">
+      <button type="button" class="pz-mode pz-mode-an" id="pzModeAnalyse" data-tab="analyse" aria-pressed="false">
         <img src="ka-gespraech-1000.webp" alt="Niklas erklärt im Gespräch eine Auswertung" width="1000" height="563" loading="lazy" decoding="async" srcset="ka-gespraech-640.webp 640w, ka-gespraech-1000.webp 1000w" sizes="(max-width:920px) 100vw, 380px">
-        <span class="pz-mode-t"><b>K&ouml;rperanalyse</b><span>Messung mit SECA &ndash; so funktioniert&rsquo;s &rarr;</span></span>
-      </a>
+        <span class="pz-mode-t"><b>K&ouml;rperanalyse</b><span>Messung mit SECA im Forged Studio</span></span>
+      </button>
     </div>
 
     <h3 class="pz-q" id="pzQ">Wie oft willst du trainieren?</h3>
@@ -135,7 +135,7 @@
     <div class="pz-deal" id="pzDeal" aria-live="polite">
       <div class="pz-flag" id="pzFlag">Empfohlen</div>
       <div class="pz-deal-l">
-        <div class="pz-tip">Das passt zu dir</div>
+        <div class="pz-tip" id="pzTip">Das passt zu dir</div>
         <h3 class="pz-deal-h" id="pzName">4er-Karte</h3>
         <p class="pz-deal-d" id="pzWhy">Bei einmal pro Woche reicht sie f&uuml;r vier Wochen &ndash; und eine K&ouml;rperanalyse ist dabei.</p>
         <ul class="pz-ul" id="pzBullets"><li>Termine einzeln buchen, wann es passt</li><li>12 Monate einl&ouml;sbar</li></ul>
@@ -146,17 +146,13 @@
         <div class="pz-per" id="pzPer">pro Einheit &middot; 436&nbsp;&euro; gesamt</div>
         <span class="pz-save" id="pzSave">40&nbsp;&euro; gespart gegen&uuml;ber vier Einzelstunden</span>
         <a class="btn btn-blitz" id="pzCta" href="termin-buchen.html?art=karte4">4er-Karte kaufen</a>
+        <a class="pz-more" id="pzMore" href="koerperanalyse.html" hidden>Was wird gemessen?</a>
       </div>
     </div>
     <details class="pz-all" id="pzAll">
       <summary><span class="pz-all-t"><b>Alle Preise im &Uuml;berblick</b><small>Personal Training und Kurse auf einen Blick</small></span></summary>
       <div class="pz-all-grid" id="pzAllGrid"></div>
     </details>
-    <div class="pz-inkl" id="koerperanalyse" hidden>
-      <b>K&ouml;rperanalyse &middot; <span id="pzAnalyse">39&nbsp;&euro;</span> &middot; 30 Minuten</b>
-      <span>Messung mit SECA im Forged Studio: Du siehst, wie sich dein K&ouml;rper zusammensetzt. In der 4er- und 8er-Karte ist eine Messung enthalten.</span>
-      <p style="margin:12px 0 0"><a class="btn btn-blitz" href="termin-buchen.html?art=analyse">K&ouml;rperanalyse buchen</a> <a href="koerperanalyse.html" style="margin-left:14px;text-decoration:underline">Was wird gemessen?</a></p>
-    </div>
   </div>
 </section>
 
@@ -325,7 +321,11 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
     k10: { name: '10er-Karte', flag: 'Bester Preis pro Termin', price: '140' + EUR, per: '10 Kurse nach Wahl · 14' + EUR + ' pro Kurs', cta: 'Karte kaufen', href: 'kurs-buchen.html',
       why: 'Keine festen Termine: Du buchst deine Kurse, wann es dir passt. Karten haben Vorrang vor Tageskarten.',
       save: '40' + EUR + ' gespart gegenüber zehn Einzeltickets',
-      bullets: ['10 Kurse nach freier Wahl', 'Ohne feste Termine', 'Kurse ' + STUDIO], inkl: '' }
+      bullets: ['10 Kurse nach freier Wahl', 'Ohne feste Termine', 'Kurse ' + STUDIO], inkl: '' },
+    an: { name: 'Körperanalyse', flag: '', price: '39' + EUR, per: 'einmalig · 30 Minuten', cta: 'Körperanalyse buchen', href: BASE + 'analyse',
+      why: 'Messung mit SECA: Du siehst, wie sich dein Körper zusammensetzt, und wir gehen die Werte zusammen durch.',
+      save: 'In der 4er- und 8er-Karte ist eine Messung enthalten.',
+      bullets: ['30 Minuten im Forged Studio in Ohligs', 'Muskeln, Fett und Körperwasser', 'Gespräch über deine Werte'], inkl: '' }
   };
 
   var st = { tab: 'pt', freq: 'w1', n: 0 };
@@ -334,6 +334,9 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 
   function renderFinder() {
     finder.textContent = '';
+    var an = st.tab === 'analyse';
+    finder.hidden = an; $('pzQ').hidden = an;
+    if (an) return;
     finder.classList.toggle('f3', st.tab === 'kurse');
     OPTS[st.tab].forEach(function (o) {
       var b = document.createElement('button');
@@ -350,6 +353,9 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 
   function renderDeal(animate) {
     var r = R[st.freq];
+    var an = st.tab === 'analyse';
+    $('pzTip').textContent = an ? 'Einzelmessung' : 'Das passt zu dir';
+    $('pzMore').hidden = !an;
     $('pzQ').textContent = st.tab === 'pt' ? 'Wie oft willst du trainieren?' : 'Wie oft willst du einen Kurs besuchen?';
     $('pzFlag').textContent = r.flag; $('pzFlag').hidden = !r.flag;
     $('pzName').textContent = r.name;
@@ -373,17 +379,17 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 
   function setTab(tab, freq, animate) {
     st.tab = tab; st.freq = freq;
-    document.querySelectorAll('#pzModes .pz-mode[data-tab]').forEach(function (m) {
+    document.querySelectorAll('#pzModes .pz-mode').forEach(function (m) {
       var on = m.dataset.tab === tab;
       m.classList.toggle('on', on); m.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     renderFinder(); renderDeal(animate);
   }
 
-  document.querySelectorAll('#pzModes .pz-mode[data-tab]').forEach(function (m) {
+  document.querySelectorAll('#pzModes .pz-mode').forEach(function (m) {
     m.addEventListener('click', function () {
       if (m.dataset.tab === st.tab) return;
-      setTab(m.dataset.tab, m.dataset.tab === 'pt' ? 'w1' : 'k5', true);
+      setTab(m.dataset.tab, { pt: 'w1', kurse: 'k5', analyse: 'an' }[m.dataset.tab], true);
     });
   });
 
@@ -420,6 +426,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
   /* Direkteinstieg: #kurse oder Anker der frueheren Karten */
   var h = location.hash, jump = null;
   if (h === '#kurse') { setTab('kurse', 'k5', false); jump = true; }
+  else if (h === '#koerperanalyse') { setTab('analyse', 'an', false); jump = true; }
   else {
     var map = { '#k-probe': 'probe', '#k-einzel': 'flex', '#k-4er': 'w1', '#k-8er': 'w2' };
     if (map[h]) { setTab('pt', map[h], false); jump = true; }
@@ -431,13 +438,13 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
   /* Kurspreise kommen aus dem Buchungssystem – so stimmt die Seite immer mit dem Checkout überein. */
   var API = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.dev';
   function eur(c) { var v = (c / 100).toFixed(2).replace('.', ','); return (v.slice(-3) === ',00' ? v.slice(0, -3) : v) + EUR; }
-  // Körperanalyse erst zeigen, wenn die Buchung sie anbietet (Preis kommt aus der Verwaltung)
+  // Körperanalyse: Preis kommt aus der Verwaltung, bei 0 gibt es die Kachel nicht
   fetch(API + '/api/slots').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     var c = d && d.prices && d.prices.analyse;
-    if (c === 0) $('pzModeAnalyse').hidden = true;
+    if (c === 0) { $('pzModeAnalyse').hidden = true; if (st.tab === 'analyse') setTab('pt', 'w1', false); }
     if (!(c > 0)) return;
-    $('pzAnalyse').textContent = eur(c);
-    $('koerperanalyse').hidden = false;
+    R.an.price = eur(c);
+    if (st.tab === 'analyse') renderDeal(false);
   }).catch(function () {});
 
   fetch(API + '/api/kurse?p=niklas').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
