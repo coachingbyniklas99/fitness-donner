@@ -2961,7 +2961,8 @@ async function sendMail(env, { to, subject, html, text, attachments, headers }) 
 /* ------------------------------------------------------------------ */
 
 // Apple Pay und Google Pay laufen bei Stripe über "card" und erscheinen automatisch.
-const PAY_TYPES = ['card', 'sepa_debit', 'paypal'];
+// Link (Stripe-Schnellzahlung) kommt dazu; schlägt das fehl, fällt createCheckoutSession ohne Link zurück
+const PAY_TYPES = ['card', 'link', 'sepa_debit', 'paypal'];
 // Gutscheine: Der Code geht sofort raus – ohne Lastschrift, die erst Tage später platzen kann
 const PAY_TYPES_GIFT = ['card', 'paypal'];
 

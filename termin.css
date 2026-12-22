@@ -364,3 +364,46 @@ html:not(.wahl) .slot-hero .hero-sub{display:none}
 .tk-loc-addr a{color:var(--blitz);text-decoration:underline;text-underline-offset:3px}
 .tk-loc-addr a:hover{color:var(--bone)}
 .tk-loc-addr:first-child{margin-top:0}
+
+/* ---------- Buchung: kürzere Texte, ruhigere Kästen (Dez 2026) ---------- */
+.tk-mails p.tk-mails-kurz{margin:0;font-size:14px;color:#c9cbd0}
+.tk-mehr{margin-top:8px}
+.tk-mehr summary{cursor:pointer;font-size:13px;color:var(--muted);text-decoration:underline;list-style:none}
+.tk-mehr summary::-webkit-details-marker{display:none}
+.tk-mehr[open] summary{margin-bottom:6px}
+@media(max-width:620px){
+  /* Eingabefelder: 16 px verhindert den Zoom auf dem iPhone, größere Tippfläche */
+  .gs-field input[type=text],.gs-field input[type=email],.gs-field input[type=tel],.gs-field input[type=date],.gs-field textarea{font-size:16px;min-height:50px}
+  .gs-field textarea{min-height:84px}
+  .gs-form{padding:20px 16px}
+  .gs-form h2{font-size:24px}
+  .gs-form .gs-sub{font-size:14px;margin:6px 0 16px}
+  .tk-section{padding-top:18px}
+
+  /* Auswahl-Kästen: Name links, Preis rechts, darunter eine kurze Zeile */
+  .tk-types{gap:10px}
+  .tk-type{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;row-gap:2px;
+    padding:14px 16px;border-radius:0}
+  .tk-type .tk-type-name{grid-column:1;font-size:13px}
+  .tk-type .tk-type-price{grid-column:2;grid-row:1 / span 2;margin:0;font-size:30px;text-align:right}
+  .tk-type .tk-type-desc{grid-column:1;font-size:13px;line-height:1.4;color:var(--muted)}
+  .tk-type .tk-type-desc b{color:var(--bone);font-weight:600}
+  .tk-type .tk-flag{position:static;grid-column:1 / -1;justify-self:start;margin:0 0 6px}
+  .tk-type.on{box-shadow:inset 3px 0 0 var(--blitz)}
+  .tk-ways{gap:8px}
+  .tk-way{padding:12px 14px}
+  .tk-way .h{margin-bottom:2px}
+  .tk-way .d{font-size:13px;line-height:1.4}
+  .tk-cardnote{padding:12px 14px;font-size:14px}
+
+  /* Startauswahl */
+  .wahl-kachel{padding:18px 16px}
+
+  /* Schritt 3 */
+  .tk-mails,.gs-order{padding:14px 16px;margin-top:16px}
+  .gs-order li,.tk-mails li{font-size:14px}
+  .gs-summary{margin-top:20px;padding-top:18px}
+  .tk-nav{margin-top:18px;padding-top:16px}
+}
+.tk-mehr summary{text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;display:block;padding:0;border:0}
+.tk-mehr summary::after,.tk-mehr summary::before{content:none}
