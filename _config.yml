@@ -1,0 +1,3 @@
+# GitHub Pages (Jekyll) liefert Ordner mit Punkt sonst nicht aus.
+# Gebraucht fuer /.well-known/assetlinks.json (Verknuepfung Website und Android-App).
+include: [".well-known"]

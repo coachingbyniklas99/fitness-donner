@@ -12732,6 +12732,7 @@ async function ptCodeSenden(request, env) {
   if (!p) return kursFehler('Unbekannte Anbieterin.', 404);
   const email = mcMail(body.email);
   if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return kursFehler('Bitte gib eine gültige E-Mail-Adresse an.', 400);
+  if (testZugang(env, email)) return json({ ok: true }); // fester Code, keine Mail
   if ((await mcKarten(env, p, email)).length) return mcCodeSenden(request, env);
   const antwort = () => json({ ok: true });
   const rlKey = `kurs:${p.id}:otprl:${email}`;
@@ -12751,12 +12752,35 @@ async function ptCodeSenden(request, env) {
   return antwort();
 }
 
+/**
+ * Testzugang fuer die Android-App (Google-Pruefer und Testpersonen, die keine Kunden sind).
+ * Nur aktiv, wenn das Secret TEST_LOGIN gesetzt ist, Form: "adresse@example.com|123456".
+ * Die Adresse darf keine echte Kundenadresse sein. Der Zugang hat keine Karte, kann also nichts auf Karte buchen.
+ */
+function testZugang(env, email) {
+  const [adresse, code] = String(env.TEST_LOGIN || '').split('|').map((x) => x.trim());
+  return adresse && /^\d{6}$/.test(code || '') && email === adresse.toLowerCase() ? code : '';
+}
+
+async function testZugangPruefen(request, env, p, email, code, soll) {
+  if (await kursKarteBremse(env, request, p, false)) return kursFehler('Zu viele Versuche. Bitte warte ein paar Minuten.', 429);
+  if (code !== soll) {
+    await kursKarteBremse(env, request, p, true);
+    return kursFehler('Der Code stimmt nicht oder ist abgelaufen. Du kannst unten einen neuen Code anfordern.', 401);
+  }
+  const tok = 'PT-' + Array.from(crypto.getRandomValues(new Uint8Array(12))).map((x) => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+  await env.VOUCHERS.put(`kurs:${p.id}:ptsess:${await mcSha(tok)}`, JSON.stringify({ email, t: Date.now() }), { expirationTtl: 30 * 86400 });
+  return json({ ok: true, pt_only: true, code: tok, name: 'Testzugang', profil: { name: 'Testzugang', email, phone: '' } });
+}
+
 /** Login Schritt 2: Code pruefen. Ohne Kurskarte entsteht eine PT-Sitzung. */
 async function ptCodePruefen(request, env) {
   const body = await request.clone().json().catch(() => ({}));
   const p = kursProviderAus(body.p);
   if (!p) return kursFehler('Unbekannte Anbieterin.', 404);
   const email = mcMail(body.email);
+  const test = testZugang(env, email);
+  if (test) return testZugangPruefen(request, env, p, email, String(body.code || '').replace(/\D/g, ''), test);
   if ((await mcKarten(env, p, email)).length) return mcCodePruefen(request, env);
   const code = String(body.code || '').replace(/\D/g, '');
   const FEHL = 'Der Code stimmt nicht oder ist abgelaufen. Du kannst unten einen neuen Code anfordern.';
