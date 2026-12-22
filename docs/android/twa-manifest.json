@@ -15,13 +15,14 @@
   "startUrl": "/mitglied.html?p=niklas&app=android",
   "iconUrl": "https://fitnessdonner.de/icon-512.png",
   "maskableIconUrl": "https://fitnessdonner.de/icon-maskable-512.png",
+  "monochromeIconUrl": "https://fitnessdonner.de/icon-mono-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./upload.keystore",
     "alias": "upload"
   },
-  "appVersionName": "1.0.0",
-  "appVersionCode": 1,
+  "appVersionName": "1.0.1",
+  "appVersionCode": 2,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://fitnessdonner.de/mitglied.webmanifest",
@@ -33,12 +34,12 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://fitnessdonner.de/",
+  "fullScopeUrl": "https://fitnessdonner.de/mitglied.html",
   "minSdkVersion": 24,
   "orientation": "portrait",
   "fingerprints": [],
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "displayOverride": [],
-  "appVersion": "1.0.0"
+  "appVersion": "1.0.1"
 }
