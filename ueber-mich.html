@@ -165,7 +165,7 @@
   "@type": "VideoObject",
   "name": "Niklas Donner stellt sich vor",
   "description": "Personal Trainer Niklas Donner stellt sich vor.",
-  "thumbnailUrl": "https://fitnessdonner.de/ueber-mich-2-poster.webp",
+  "thumbnailUrl": "https://fitnessdonner.de/ueber-mich-2-lachen.webp",
   "uploadDate": "2026-12-23",
   "duration": "PT35S",
   "contentUrl": "https://fitnessdonner.de/ueber-mich-2.mp4"
@@ -212,10 +212,24 @@
 .um-qualis{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;align-items:start;margin-top:22px}
 .um-q summary{padding:14px 0;min-height:56px;font-size:17px}
 .um-q p{padding:0 0 18px}
-.um-nachweis{margin-top:24px;color:var(--muted);font-size:13px;max-width:70ch}
 .um-orte{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .um-orte a{display:block;border:1px solid var(--line);padding:12px 18px;font-weight:600;font-size:15px}
 .um-orte a:hover{border-color:var(--blitz);color:var(--blitz)}
+.um-cta{position:relative;overflow:hidden;isolation:isolate}
+.um-cta-bild{position:absolute;top:0;right:0;width:68%;height:100%;object-fit:cover;object-position:50% 20%;z-index:-2;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 40%);mask-image:linear-gradient(90deg,transparent 0,#000 40%)}
+.um-cta::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#15171C 0,transparent 14%,transparent 86%,#15171C 100%)}
+@media(min-width:801px){
+  .um-cta{text-align:left}
+  .um-cta .eyebrow{justify-content:flex-start!important}
+  .um-cta p,.um-cta .cta-tel{max-width:420px;margin-left:0;margin-right:0;text-align:left}
+  .um-cta .hero-ctas{justify-content:flex-start}
+}
+@media(max-width:800px){
+  .um-cta{padding-top:250px}
+  .um-cta-bild{width:100%;height:340px;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,#000 55%,transparent 100%)}
+  .um-cta::after{background:linear-gradient(180deg,#15171C 0,transparent 40px)}
+}
+.um-cta p,.um-cta .cta-tel{color:#d7d8dc}
 @media(max-width:800px){
   .um-sec{padding:44px 0}
   .um-duo{grid-template-columns:minmax(0,1fr);gap:26px}
@@ -320,7 +334,7 @@
 
 <section class="um-sec">
   <div class="wrap um-duo um-vor">
-    <video class="um-video" controls playsinline preload="none" poster="ueber-mich-2-poster.webp" width="1280" height="720">
+    <video class="um-video" controls playsinline preload="none" poster="ueber-mich-2-lachen.webp" width="1280" height="720">
       <source src="ueber-mich-2.mp4" type="video/mp4">
       Dein Browser kann dieses Video leider nicht abspielen.
     </video>
@@ -359,6 +373,49 @@
   </div>
 </section>
 
+<section class="um-sec um-line">
+  <div class="wrap">
+    <div class="eyebrow">Meine Qualifikationen</div>
+    <h2>Studium plus<br>9 Fortbildungen.</h2>
+    <p class="um-hinweis">Antippen und sehen, was du davon hast.</p>
+    <div class="um-qualis">
+      <details class="um-q"><summary>B.A. Fitness&ouml;konomie</summary><p>Sechs Semester an der Deutschen Hochschule f&uuml;r Pr&auml;vention und Gesundheitsmanagement, 210 ECTS. Ich kann einordnen, welche Studienlage hinter einer Empfehlung steht &ndash; und welche nicht.</p></details>
+      <details class="um-q"><summary>Medizinischer Fitnesstrainer</summary><p>134-Stunden-Lizenz der KAF Akademie. Training bei Bandscheibenvorfall, Arthrose, Osteoporose, Kreuzband- und Meniskusverletzungen, Frozen Shoulder und Bluthochdruck.</p></details>
+      <details class="um-q"><summary>Trainer f&uuml;r Sportrehabilitation</summary><p>BSA-Akademie, DQR-Stufe 4. Wir arbeiten um deine Beschwerden herum und bauen dich Schritt f&uuml;r Schritt wieder belastbar auf.</p></details>
+      <details class="um-q"><summary>Official Hyrox Coach</summary><p>Seit 2023. Wettkampfvorbereitung vom ersten Start bis zur neuen Bestzeit.</p></details>
+      <details class="um-q"><summary>Athletiktrainer Leistungssport</summary><p>Zwei Aufbauqualifikationen, DQR-Stufe 4. Wann wird gesteigert, wann erholt: So bleibt Fortschritt planbar.</p></details>
+      <details class="um-q"><summary>Fitnesstrainer-B-Lizenz</summary><p>BSA-Akademie. Das Handwerk: Technik, &Uuml;bungsauswahl, Trainingsplanung.</p></details>
+      <details class="um-q"><summary>Ern&auml;hrungstrainer-B-Lizenz</summary><p>Ern&auml;hrung alltagstauglich und ohne Verbotslisten.</p></details>
+      <details class="um-q"><summary>Gesundheitstrainer &amp; DFB-Basis-Coach</summary><p>Pr&auml;ventives Gesundheitstraining, dazu der DFB-Schein aus meiner Fu&szlig;ballzeit.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="um-sec um-line">
+  <div class="wrap um-duo">
+    <img class="um-bild" width="1200" height="800" src="hyrox-finish.webp" srcset="hyrox-finish-640.webp 640w, hyrox-finish-1000.webp 1000w, hyrox-finish.webp 1200w" sizes="(max-width:800px) 100vw, 580px" alt="Niklas Donner beim Zieleinlauf eines Hyrox-Wettkampfs" loading="lazy">
+    <div>
+      <div class="eyebrow">Ich trainiere selbst</div>
+      <h2>Nicht nur Trainer,<br>auch Athlet.</h2>
+      <p class="um-text">Ich starte selbst bei Hyrox. Was auf der Strecke z&auml;hlt, gebe ich dir f&uuml;r deinen ersten Wettkampf oder deine n&auml;chste Bestzeit weiter.</p>
+      <a class="btn btn-ghost" href="hyrox.html">Hyrox-Vorbereitung</a>
+    </div>
+  </div>
+</section>
+
+<section class="um-sec um-line">
+  <div class="wrap">
+    <div class="eyebrow">Wo wir trainieren</div>
+    <ul class="um-orte">
+      <li><a href="personal-training-solingen-ohligs.html">Solingen-Ohligs</a></li>
+      <li><a href="personal-training-pride-solingen.html">PRIDE Solingen</a></li>
+      <li><a href="personal-training-koeln.html">K&ouml;ln</a></li>
+      <li><a href="personal-training-neuss.html">Neuss</a></li>
+      <li><a href="draussen.html">Drau&szlig;en</a></li>
+      <li><a href="online.html">Online</a></li>
+    </ul>
+  </div>
+</section>
 <section class="reviews" style="padding:64px 0;border-top:1px solid var(--line)">
   <div class="wrap">
     <div class="sec-head" style="margin-bottom:28px">
@@ -420,55 +477,12 @@
   </div>
 </section>
 
-<section class="um-sec um-line">
-  <div class="wrap">
-    <div class="eyebrow">Meine Qualifikationen</div>
-    <h2>Studium plus<br>9 Fortbildungen.</h2>
-    <p class="um-hinweis">Antippen und sehen, was du davon hast.</p>
-    <div class="um-qualis">
-      <details class="um-q"><summary>B.A. Fitness&ouml;konomie</summary><p>Sechs Semester an der Deutschen Hochschule f&uuml;r Pr&auml;vention und Gesundheitsmanagement, 210 ECTS. Ich kann einordnen, welche Studienlage hinter einer Empfehlung steht &ndash; und welche nicht.</p></details>
-      <details class="um-q"><summary>Medizinischer Fitnesstrainer</summary><p>134-Stunden-Lizenz der KAF Akademie. Training bei Bandscheibenvorfall, Arthrose, Osteoporose, Kreuzband- und Meniskusverletzungen, Frozen Shoulder und Bluthochdruck.</p></details>
-      <details class="um-q"><summary>Trainer f&uuml;r Sportrehabilitation</summary><p>BSA-Akademie, DQR-Stufe 4. Wir arbeiten um deine Beschwerden herum und bauen dich Schritt f&uuml;r Schritt wieder belastbar auf.</p></details>
-      <details class="um-q"><summary>Official Hyrox Coach</summary><p>Seit 2023. Wettkampfvorbereitung vom ersten Start bis zur neuen Bestzeit.</p></details>
-      <details class="um-q"><summary>Athletiktrainer Leistungssport</summary><p>Zwei Aufbauqualifikationen, DQR-Stufe 4. Wann wird gesteigert, wann erholt: So bleibt Fortschritt planbar.</p></details>
-      <details class="um-q"><summary>Fitnesstrainer-B-Lizenz</summary><p>BSA-Akademie. Das Handwerk: Technik, &Uuml;bungsauswahl, Trainingsplanung.</p></details>
-      <details class="um-q"><summary>Ern&auml;hrungstrainer-B-Lizenz</summary><p>Ern&auml;hrung alltagstauglich und ohne Verbotslisten.</p></details>
-      <details class="um-q"><summary>Gesundheitstrainer &amp; DFB-Basis-Coach</summary><p>Pr&auml;ventives Gesundheitstraining, dazu der DFB-Schein aus meiner Fu&szlig;ballzeit.</p></details>
-    </div>
-    <p class="um-nachweis">Bachelor: DHfPG Saarbr&uuml;cken. Trainerlizenzen: BSA-Akademie und KAF Akademie, ZFU-zugelassene Lehrg&auml;nge. Nachweise zeige ich dir gern.</p>
-  </div>
-</section>
-
-<section class="um-sec um-line">
-  <div class="wrap um-duo">
-    <img class="um-bild" width="1200" height="800" src="hyrox-finish.webp" srcset="hyrox-finish-640.webp 640w, hyrox-finish-1000.webp 1000w, hyrox-finish.webp 1200w" sizes="(max-width:800px) 100vw, 580px" alt="Niklas Donner beim Zieleinlauf eines Hyrox-Wettkampfs" loading="lazy">
-    <div>
-      <div class="eyebrow">Ich trainiere selbst</div>
-      <h2>Nicht nur Trainer,<br>auch Athlet.</h2>
-      <p class="um-text">Ich starte selbst bei Hyrox. Was auf der Strecke z&auml;hlt, gebe ich dir f&uuml;r deinen ersten Wettkampf oder deine n&auml;chste Bestzeit weiter.</p>
-      <a class="btn btn-ghost" href="hyrox.html">Hyrox-Vorbereitung</a>
-    </div>
-  </div>
-</section>
-
-<section class="um-sec um-line">
-  <div class="wrap">
-    <div class="eyebrow">Wo wir trainieren</div>
-    <ul class="um-orte">
-      <li><a href="personal-training-solingen-ohligs.html">Solingen-Ohligs</a></li>
-      <li><a href="personal-training-pride-solingen.html">PRIDE Solingen</a></li>
-      <li><a href="personal-training-koeln.html">K&ouml;ln</a></li>
-      <li><a href="personal-training-neuss.html">Neuss</a></li>
-      <li><a href="draussen.html">Drau&szlig;en</a></li>
-      <li><a href="online.html">Online</a></li>
-    </ul>
-  </div>
-</section>
-<section class="cta">
+<section class="cta um-cta">
+  <img class="um-cta-bild" src="abklatschen-1600.webp" srcset="abklatschen-700.webp 700w, abklatschen-1100.webp 1100w, abklatschen-1600.webp 1600w" sizes="100vw" alt="" loading="lazy">
   <div class="wrap">
     <div class="eyebrow" style="justify-content:center">Bereit?</div>
     <h2 style="margin-top:16px">Mach den<br>ersten Schritt.</h2>
-    <p>Eine volle Stunde Training f&uuml;r 39&nbsp;&euro; &ndash; kein Verkaufsgespr&auml;ch. Danach wei&szlig;t du, wie sich das anf&uuml;hlt, und die 39&nbsp;&euro; ziehe ich dir vom ersten regul&auml;ren Training wieder ab.</p>
+    <p>Eine volle Stunde f&uuml;r 39&nbsp;&euro;, beim ersten regul&auml;ren Training angerechnet.</p>
     <div class="hero-ctas">
       <a class="btn btn-blitz" href="termin-buchen.html">Termin buchen</a>
       <a class="btn btn-wa" href="https://wa.me/491776311404" target="_blank" rel="noopener" aria-label="Per WhatsApp schreiben" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.27-1.38A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.13 15.07l-.3-.18-3.13.82.84-3.05-.2-.31A8.1 8.1 0 0 1 12.04 3.8Zm-3.1 4.1c-.17 0-.45.06-.69.32-.23.26-.9.88-.9 2.15s.92 2.5 1.05 2.67c.13.17 1.8 2.86 4.45 3.9 2.2.87 2.65.7 3.13.65.48-.04 1.54-.63 1.76-1.24.22-.6.22-1.13.15-1.24-.06-.1-.23-.17-.49-.3-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.58.13-.17.26-.67.85-.82 1.02-.15.17-.3.2-.56.07-.26-.13-1.1-.4-2.09-1.29-.77-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.07-.13-.58-1.4-.8-1.92-.2-.5-.42-.43-.58-.44h-.5Z"/></svg></a>
