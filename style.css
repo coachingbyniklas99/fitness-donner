@@ -906,13 +906,18 @@ nav.n2 .n2-bar{display:flex;align-items:center;gap:20px;height:74px}
   .n2-item:hover>.n2-sub,.n2-item:focus-within>.n2-sub,.n2-item.open>.n2-sub{display:block}
 }
 .n2-cta{margin-left:12px;white-space:nowrap}
+.n2-konto{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:6px;color:var(--bone);transition:color .2s}
+.n2-konto:hover,.n2-konto:focus-visible{color:var(--blitz)}
+.n2-konto svg{width:22px;height:22px}
+.n2-konto+.n2-cta{margin-left:4px}
+@media(min-width:901px) and (max-width:1023px){.n2-top{padding-left:9px;padding-right:9px;letter-spacing:.08em}.n2-top::after{left:9px;right:9px}}
 .n2-mob{display:none}
 .n2-burger{display:none}
 
 /* Handy: Knopf oben rechts, Panel klappt unter der Leiste auf, alle Punkte erst zu */
 @media(max-width:900px){
   nav.n2 .n2-bar{height:66px}
-  .n2-cta{display:none}
+  .n2-cta,.n2-konto{display:none}
   .n2-burger{display:flex;flex-direction:column;justify-content:center;gap:5px;margin-left:auto;width:46px;height:46px;padding:0 12px;background:none;border:1px solid var(--line);cursor:pointer}
   .n2-burger span{display:block;height:2px;background:var(--bone);transition:transform .25s,opacity .2s}
   .n2-burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
@@ -934,6 +939,8 @@ nav.n2 .n2-bar{display:flex;align-items:center;gap:20px;height:74px}
   .n2-sub b{font-size:20px}
   .n2-mob{display:flex;flex-direction:column;gap:10px;margin-top:22px}
   .n2-mob .btn{width:100%;text-align:center;justify-content:center}
+  .n2-mg{display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--line);padding:14px;color:var(--bone);font-weight:600;font-size:15px}
+  .n2-mg svg{width:19px;height:19px;color:var(--blitz)}
   .n2-mob-row{display:flex;gap:10px}
   .n2-mob-row a{flex:1;text-align:center;border:1px solid var(--line);padding:14px;color:var(--bone);font-weight:600;font-size:15px}
 }

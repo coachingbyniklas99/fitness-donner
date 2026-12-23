@@ -4184,7 +4184,7 @@ function kursOrigins(env) {
  */
 
 const KURS_TEXTE = {
-  version: 'entwurf-2026-10-22',
+  version: 'entwurf-2026-12-23',
 
   // Vor dem Kauf (Kurs mit konkreten Terminen, Schalter widerruf_ausgeschlossen = an)
   widerruf_aus_vorher:
@@ -4207,7 +4207,7 @@ const KURS_TEXTE = {
   regeln: [
     'Verpasste Termine verfallen. Ein Nachholen ist nicht möglich.',
     'Sagst du selbst ab, gibt es keine Erstattung. Du kannst deinen Platz aber freigeben, damit jemand von der Warteliste nachrücken kann.',
-    'Fällt ein Termin von Seiten der Trainerin aus (z. B. Krankheit), bekommst du einen Ersatztermin oder den anteiligen Preis zurück. Passt dir der Ersatztermin nicht, kannst du stattdessen die Erstattung wählen.',
+    'Fällt ein Termin von Seiten der Anbieterin oder des Anbieters aus (z. B. Krankheit), bekommst du einen Ersatztermin oder den anteiligen Preis zurück. Passt dir der Ersatztermin nicht, kannst du stattdessen die Erstattung wählen.',
     'Karten gelten 12 Monate ab Kauf. In diesem Zeitraum liegen auch mögliche Ersatztermine.',
     'Mit einer 5er- oder 10er-Karte buchst du Kurse frei nach Wahl. Sagst du bis 24 Stunden vor Kursbeginn ab, wird die Einheit gutgeschrieben. Danach kannst du gegen eine Gebühr von 5 € absagen, die Einheit wird dann ebenfalls gutgeschrieben. Sagst du nicht ab oder kommst nicht, verfällt sie. Ausnahmen sind nach Absprache möglich.',
   ],
@@ -4216,6 +4216,13 @@ const KURS_TEXTE = {
     'Wird ein Platz frei, bekommst du eine Mail und hast dann ein festes Zeitfenster, um ihn verbindlich zu buchen. ' +
     'Danach geht das Angebot an die nächste Person. Deine Angaben auf der Warteliste löschen wir nach dem Termin.',
 };
+// KARTE-TERMIN-HOOK: Vor dem Kauf zeigt die Website nur die Regeln, die zum gewählten Angebot gehören
+KURS_TEXTE.regeln_ticket = KURS_TEXTE.regeln.slice(0, 3);
+KURS_TEXTE.regeln_karte = [
+  KURS_TEXTE.regeln[4],
+  'Fällt ein Kurs aus, den du mit der Karte gebucht hast, bekommst du die Einheit zurück oder einen Ersatztermin.',
+  KURS_TEXTE.regeln[3],
+];
 
 /* ================================================================== */
 /* Kursmodul: speicher.js                                          */
@@ -5269,6 +5276,7 @@ async function kursListe(url, env) {
     warteliste_stunden: first.s.warteliste_stunden,
     gueltig_monate: first.s.gueltig_monate,
     absage_stunden: KARTE_ABSAGE_H,
+    karte_termin: true,   // KARTE-TERMIN-HOOK: Beim Kartenkauf lässt sich der erste Kurs gleich mitbuchen (erster_termin)
     inklusiv,
     kurse: out,
   });
@@ -7375,6 +7383,23 @@ async function kursKarteCheckout(env, p, body) {
   const stamp = new Date(now).toISOString();
   const preis = c.cents;
 
+  // KARTE-TERMIN-HOOK: gewünschter erster Kurs, wird nach der Zahlung mit einer Einheit gebucht
+  let erster = null;
+  if (body.erster_termin) {
+    const w = body.erster_termin;
+    const datum = String(w.datum || '').slice(0, 10);
+    const kurs = await kursFind(env, p.id, clean(w.kurs, 40));
+    const t = kurs && kurs.aktiv ? kursTerminAm(kurs, datum) : null;
+    if (!t || t.ausfall || !kursBuchbar(t, s.buchungsschluss_min, now)) {
+      return json({ error: 'Diesen Kurstermin kann man nicht mehr buchen. Du kannst die Karte ohne Termin kaufen oder einen anderen wählen.', termin_weg: true }, 409);
+    }
+    const doc = await kursGetTermin(env, p.id, kurs.id, datum);
+    if (doc.absage || kursBelegung(doc, kurs, kursEffektiv(kurs, s), now).frei < 1) {
+      return json({ error: 'Dieser Kurstermin ist inzwischen ausgebucht. Du kannst die Karte ohne Termin kaufen oder einen anderen wählen.', termin_weg: true }, 409);
+    }
+    erster = { kurs: kurs.id, kurs_titel: kurs.titel, ort: kurs.ort || '', datum, start: t.start, ende: t.ende, status: 'offen' };
+  }
+
   let gutschein = null;
   if (body.gutschein) {
     const g = await kursGutscheinPruefen(env, p, body.gutschein, preis);
@@ -7391,6 +7416,7 @@ async function kursKarteCheckout(env, p, body) {
     gueltig_bis: addMonths(kursHeute(now), s.gueltig_monate),
     widerruf_ausgeschlossen: false, vorzeitig_at: stamp, texte_version: KURS_TEXTE.version, hold: '', erstattungen: [],
   };
+  if (erster) o.erster = erster;
 
   if (offen <= 0) {
     await kursPutBestellung(env, p.id, o);
@@ -7423,6 +7449,7 @@ function kursStripeParamsKarte(p, o, s) {
   q.set('line_items[0][price_data][product_data][name]', `${o.label} für Kurse · ${p.name}`);
   q.set('line_items[0][price_data][product_data][description]',
     (`${o.anzahl} Kurstermine nach freier Wahl, ${s.gueltig_monate} Monate gültig` +
+      (o.erster ? ` · Erster Termin (Wunsch): ${o.erster.kurs_titel}, ${kursDatumLang(o.erster.datum)} ${o.erster.start} Uhr` : '') +
       (o.gutschein ? ` · Gutschein ${o.gutschein.code} über ${fmtEur(o.gutschein.cents)} angerechnet` : '')).slice(0, 900));
   q.set('payment_intent_data[description]', `Kurskarte ${o.label} (${p.name})`);
   if (p.kontoauszug) q.set('payment_intent_data[statement_descriptor_suffix]', p.kontoauszug.slice(0, 22));
@@ -7470,6 +7497,21 @@ async function kursKarteBezahlt(env, p, o, session) {
     o.pay_status = session.payment_status || 'paid';
   }
   await kursPutBestellung(env, p.id, o);
+  let ersteBuchung = null;
+  if (o.erster) {
+    // KARTE-TERMIN-HOOK: Klappt das Buchen nicht, bleibt die Einheit auf der Karte und der Kunde erfährt es
+    try {
+      const b = await kursKarteBuchenIntern(env, p, norm, o.erster.kurs, o.erster.datum, card);
+      if (b.fehler) { o.erster.status = b.voll ? 'voll' : 'fehler'; console.error('Erster Kurs zur Karte', b.fehler); }
+      else {
+        ersteBuchung = b;
+        o.erster.status = 'gebucht';
+        o.erster.bestellung = b.o.id;
+        o.erster.token = b.o.token;
+      }
+    } catch (err) { o.erster.status = 'fehler'; console.error('Erster Kurs zur Karte', err); }
+    await kursPutBestellung(env, p.id, o);
+  }
   if (session) await kursPut(env, K.session(p.id, session.id), o.id, { expirationTtl: 60 * 60 * 24 * 90 });
   try {
     const g = await kursGutscheinBelasten(env, o);
@@ -7478,6 +7520,16 @@ async function kursKarteBezahlt(env, p, o, session) {
   try { await kursKundeMerken(env, p.id, o.kunde, o.id); } catch (err) { console.error('Kundenprofil', err); }
   try { await kursMailKarte(env, p, o, card); } catch (err) { console.error('Karten-Mail', err); }
   try { await kursMailKarteInhaber(env, p, o, card); } catch (err) { console.error('Karten-Inhabermail', err); }
+  if (ersteBuchung) await kursNachKauf(env, p, ersteBuchung.kurs, ersteBuchung.o);   // Bestätigung mit Kalenderdatei
+}
+
+/** KARTE-TERMIN-HOOK: ein Satz zum mitgebuchten ersten Kurs für die Karten-Mail (HTML). */
+function kursKarteErsterSatz(o) {
+  if (!o.erster) return '';
+  const wann = `${esc(o.erster.kurs_titel)} am ${esc(kursDatumLang(o.erster.datum))} um ${esc(o.erster.start)} Uhr`;
+  return o.erster.status === 'gebucht'
+    ? `Dein erster Kurs ist schon gebucht: ${wann}. Die Bestätigung mit Kalenderdatei kommt in einer eigenen Mail.`
+    : `Dein Wunschtermin ${wann} ließ sich leider nicht mehr buchen. Es wurde keine Einheit abgezogen, such dir einfach einen anderen Kurs aus.`;
 }
 
 function kursPortalLink(p, card) {
@@ -7494,6 +7546,7 @@ async function kursMailKarteAlt(env, p, o, card) {
   const inner = `
     <p style="margin:0 0 18px">Hallo ${esc(firstName(o.kunde.name))},</p>
     <p style="margin:0 0 20px">deine ${esc(o.label)} ist da. Du hast keine festen Termine: Du suchst dir die Kurse aus, wann es dir passt.</p>
+    ${o.erster ? `<p style="margin:0 0 20px"><b>${kursKarteErsterSatz(o)}</b></p>` : ''}
     <div style="border:1px solid #EFB92E;background:#1B1D24;padding:18px;text-align:center;margin:0 0 22px">
       <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9AA0AB;margin-bottom:6px">Dein Kartencode</div>
       <div style="font-size:28px;font-weight:700;letter-spacing:.08em;color:#EFB92E">${esc(card.code)}</div>
@@ -7518,7 +7571,8 @@ async function kursMailKarteInhaber(env, p, o, card) {
     (o.kunde.phone ? row('Telefon', esc(o.kunde.phone)) : '') +
     row('Bezahlt', o.offen_cents > 0 ? fmtEur(o.offen_cents) + (o.pay_status === 'unpaid' ? ' · Lastschrift läuft' : '') : '0 €') +
     (o.gutschein && o.gutschein.cents ? row('Gutschein', `${esc(o.gutschein.code)} · ${fmtEur(o.gutschein.cents)}`) : '') +
-    row('Gültig bis', fmtDate(card.bis));
+    row('Gültig bis', fmtDate(card.bis)) +
+    (o.erster ? row('Erster Kurs', `${esc(o.erster.kurs_titel)}, ${esc(kursDatumLang(o.erster.datum))} ${esc(o.erster.start)} Uhr · ${o.erster.status === 'gebucht' ? 'gebucht' : 'NICHT gebucht, Kunde weiß Bescheid'}`) : '');
   await kursSendMail(env, p, {
     to: p.email || config(env).ownerEmail,
     subject: `Kurskarte verkauft: ${o.label} – ${o.kunde.name}`,
@@ -7612,19 +7666,27 @@ async function kursKarteBuchen(request, env, ctx) {
   if (!p) return kursFehler('Unbekannte Anbieterin.', 404);
   const r = await kursKarteOeffnen(env, request, p, body);
   if (r.error) return kursFehler(r.error, r.status);
-  const norm = r.card.norm;
-  const s = await kursSettings(env, p.id);
-  const kurs = await kursFind(env, p.id, clean(body.kurs, 40));
-  if (!kurs || !kurs.aktiv) return kursFehler('Diesen Kurs gibt es nicht (mehr).', 404);
-  const eff = kursEffektiv(kurs, s);
-  const datum = String(body.datum || '').slice(0, 10);
-  const t = kursTerminAm(kurs, datum);
-  if (!t || t.ausfall || !kursBuchbar(t, s.buchungsschluss_min)) return kursFehler('Diesen Termin kann man nicht (mehr) buchen.');
+  const ergebnis = await kursKarteBuchenIntern(env, p, r.card.norm, clean(body.kurs, 40), String(body.datum || '').slice(0, 10));
+  if (ergebnis.fehler) return kursFehler(ergebnis.fehler, ergebnis.status || 400);
+  ctx.waitUntil(kursNachKauf(env, p, ergebnis.kurs, ergebnis.o).catch((e) => console.error('Karten-Nachkauf', e)));
+  return json(await kursKarteSicht(env, p, ergebnis.card));
+}
 
-  let ergebnis;
+/** Einen Kurs mit einer Kurskarte buchen (Mitgliederbereich und erster Termin beim Kartenkauf).
+ *  Liefert { o, card, kurs } oder { fehler, status, voll }. Mails verschickt der Aufrufer (kursNachKauf).
+ *  frisch: gerade angelegte Karte, falls das KV sie noch nicht liefert. */
+async function kursKarteBuchenIntern(env, p, norm, kursId, datum, frisch) {
+  const s = await kursSettings(env, p.id);
+  const kurs = await kursFind(env, p.id, kursId);
+  if (!kurs || !kurs.aktiv) return { fehler: 'Diesen Kurs gibt es nicht (mehr).', status: 404 };
+  const eff = kursEffektiv(kurs, s);
+  const t = kursTerminAm(kurs, datum);
+  if (!t || t.ausfall || !kursBuchbar(t, s.buchungsschluss_min)) return { fehler: 'Diesen Termin kann man nicht (mehr) buchen.', status: 400 };
+
   try {
-    ergebnis = await kursMitSperre(env, p.id, 'kk-' + norm, async () => {
-      const card = await kursKarteLesen(env, p, norm);
+    return await kursMitSperre(env, p.id, 'kk-' + norm, async () => {
+      const card = (await kursKarteLesen(env, p, norm)) || frisch;
+      if (!card) return { fehler: KARTE_FEHLER, status: 404 };
       const st = kursKarteStand(card);
       if (card.bis < kursHeute()) return { fehler: `Deine ${card.label} ist am ${fmtDate(card.bis)} abgelaufen.` };
       if (datum > card.bis) return { fehler: `Deine ${card.label} gilt bis ${fmtDate(card.bis)}. Dieser Termin liegt danach.` };
@@ -7652,12 +7714,9 @@ async function kursKarteBuchen(request, env, ctx) {
       card.genutzt.push({ bestellung: o.id, kurs: kurs.id, kurs_titel: kurs.titel, datum, start: t.start, ende: t.ende, at: now, status: 'gebucht' });
       await kursKarteSpeichern(env, p, card);
       await kursPutBestellung(env, p.id, o);
-      return { o, card };
+      return { o, card, kurs };
     });
-  } catch (err) { return kursFehler(err.message, err.status || 500); }
-  if (ergebnis.fehler) return kursFehler(ergebnis.fehler, ergebnis.status || 400);
-  ctx.waitUntil(kursNachKauf(env, p, kurs, ergebnis.o).catch((e) => console.error('Karten-Nachkauf', e)));
-  return json(await kursKarteSicht(env, p, ergebnis.card));
+  } catch (err) { return { fehler: err.message, status: err.status || 500 }; }
 }
 
 /* ---------------- Absagen mit Karte ---------------- */
@@ -7817,6 +7876,10 @@ function kursKarteBestellSicht(p, o) {
     gutschein: o.gutschein ? { code: o.gutschein.code, cents: o.gutschein.cents } : null,
     gueltig_bis: o.gueltig_bis, widerruf_ausgeschlossen: false, anbieterin: kursProviderPublic(p),
     portal: `${p.site}/mitglied.html?p=${p.id}&code=${encodeURIComponent(o.karte_code || '')}`,
+    erster: o.erster ? {
+      kurs: o.erster.kurs, kurs_titel: o.erster.kurs_titel, ort: o.erster.ort, datum: o.erster.datum, start: o.erster.start, ende: o.erster.ende,
+      status: o.erster.status, o: o.erster.bestellung || '', t: o.erster.token || '',
+    } : null,
   };
 }
 
@@ -12504,7 +12567,7 @@ async function kursMailKarte(env, p, o, card) {
   const html = mnShell(env, {
     kicker: 'KURSKARTE',
     titel: `Deine ${esc(o.label)} ist da, ${vor}.`,
-    intro: 'Du buchst Kurse frei nach Wahl, ohne feste Termine. Das geht im Mitgliederbereich: Melde dich dort mit deiner E-Mail-Adresse an.',
+    intro: `${o.erster ? `<b style="color:#15171C">${kursKarteErsterSatz(o)}</b><br><br>` : ''}Du buchst Kurse frei nach Wahl, ohne feste Termine. Das geht im Mitgliederbereich: Melde dich dort mit deiner E-Mail-Adresse an.`,
     box,
     button: { text: 'Zum Mitgliederbereich', href: kursPortalLink(p, card) },
     zusatz: 'Bewahre diese Mail auf. Die Kartennummer brauchst du, wenn du uns wegen deiner Karte schreibst.',

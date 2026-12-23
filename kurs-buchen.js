@@ -10,7 +10,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   var EMBED = Q.get('embed') === '1';
   var el = function (id) { return document.getElementById(id); };
   var WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-  var S = { data: null, kurs: null, termin: null, art: '', gutschein: null, angebot: Q.get('angebot') || '', step: 1 };
+  var S = { data: null, kurs: null, termin: null, art: '', mitTermin: true, gutschein: null, angebot: Q.get('angebot') || '', step: 1 };
   if (EMBED) document.body.classList.add('ku-embed');
 
   /* ---------- Hilfen ---------- */
@@ -36,7 +36,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
 
   function saveDraft() {
     store(function (s) {
-      s.setItem('fd_kurs', JSON.stringify({ k: S.kurs && S.kurs.id, d: S.termin && S.termin.datum, art: S.art,
+      s.setItem('fd_kurs', JSON.stringify({ k: S.kurs && S.kurs.id, d: S.termin && S.termin.datum, art: S.art, mit: S.mitTermin,
         name: el('name').value, email: el('email').value, phone: el('phone').value, gutschein: el('gutschein').value }));
     });
   }
@@ -73,11 +73,14 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var k = S.data.kurse.filter(function (x) { return x.id === kursId; })[0];
     var t = k && k.termine.filter(function (x) { return x.datum === datum; })[0];
     if (!k || !t) return false;
-    S.kurs = k; S.termin = t; S.art = ''; S.gutschein = null;
+    S.kurs = k; S.termin = t; S.art = ''; S.gutschein = null; S.mitTermin = true;
     el('wlBox').hidden = true;
     return true;
   }
   function startdatum(datum) { return (S.kurs.startdaten || []).filter(function (x) { return x.datum === datum; })[0]; }
+
+  /** Lässt sich der gewählte Termin beim Kartenkauf gleich mitbuchen? (karte_termin: der Server kann es) */
+  function terminDazu() { return !!(S.data.karte_termin && S.termin && !S.termin.abgesagt && S.termin.buchbar !== false && S.termin.frei > 0); }
 
   /* ---------- Schritt 2: Angebot ---------- */
   function pill(t) {
@@ -114,8 +117,8 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var n = pr.termine;
     return karte({ name: pr.label, tag: 'Ohne feste Termine', icon: ICO_KARTE, cents: pr.cents, einheit: eur(Math.round(pr.cents / n)) + ' pro Kurs', erstes: art === 'karte10',
       flag: art === 'karte10' ? 'Bester Preis' : '',
-      punkte: [n + ' Kurse frei wählbar, ' + S.data.gueltig_monate + ' Monate gültig', 'Vorrang vor Einzeltickets',
-        'Absage bis ' + (S.data.absage_stunden || 24) + ' Std. vorher: wird gutgeschrieben'],
+      punkte: (terminDazu() ? ['Dein Termin am ' + dk(S.termin.datum) + ' ist gleich dabei'] : []).concat([n + ' Kurse frei wählbar, ' + S.data.gueltig_monate + ' Monate gültig', 'Vorrang vor Einzeltickets',
+        'Absage bis ' + (S.data.absage_stunden || 24) + ' Std. vorher: wird gutgeschrieben']),
       aktion: '<button type="button" class="btn ' + (art === 'karte10' ? 'btn-blitz' : 'btn-ghost') + '" data-art="' + art + '">' + esc(pr.label) + ' wählen</button>' });
   }
   function einzelAngebot() {
@@ -198,9 +201,22 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var istKarte = S.art !== 'tageskarte';
     el('s3Sub').innerHTML = istKarte ? esc(p.label) + ' · ' + p.termine + ' Kurse frei wählbar'
       : esc(k.titel) + ' · ' + esc(dl(ts[0]));
+    var dazu = istKarte && terminDazu();
+    var wann = dl(S.termin.datum) + ', ' + S.termin.start + ' Uhr';
+    el('mitBox').hidden = !istKarte;
+    el('mitWahl').hidden = !dazu;
+    el('mitOhne').hidden = dazu;
+    if (dazu) {
+      el('mitTermin').checked = S.mitTermin;
+      el('mitLabel').innerHTML = '<b>' + esc(k.titel) + ' am ' + esc(wann) + ' gleich mitbuchen.</b> Dafür nutzt du 1 von ' + p.termine + ' Einheiten.';
+    } else if (istKarte) {
+      el('mitOhne').innerHTML = '<b>Dein Termin am ' + esc(dk(S.termin.datum)) + ' ist mit dem Kauf noch nicht gebucht.</b> Deine Kurse buchst du danach im Mitgliederbereich.';
+    }
     var items = istKarte ? [
       '<b style="color:var(--bone)">' + esc(p.label) + '</b> · ' + eur(p.cents),
-      p.termine + ' Kurse nach freier Wahl, ohne feste Termine – du buchst nach dem Kauf im Mitgliederbereich',
+      dazu && S.mitTermin ? 'Erster Kurs: ' + esc(k.titel) + ', ' + esc(wann) + ' – wird gleich mitgebucht'
+        : 'Noch kein Termin gebucht',
+      p.termine + ' Kurse nach freier Wahl' + (dazu && S.mitTermin ? ', die weiteren buchst du' : ' – du buchst sie nach dem Kauf') + ' im Mitgliederbereich',
       'Gilt für alle Kurse von ' + esc(k.anbieterin),
       'Gültig ' + S.data.gueltig_monate + ' Monate',
       'Absage bis ' + (S.data.absage_stunden || 24) + ' Stunden vor Kursbeginn: Einheit wird gutgeschrieben, danach verfällt sie'
@@ -213,7 +229,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     ];
     if (rabatt()) items.push('Gutschein ' + esc(S.gutschein.code) + ': −' + eur(rabatt()));
     el('orderList').innerHTML = items.map(function (x) { return '<li>' + x + '</li>'; }).join('');
-    el('regeln').innerHTML = '<b>So läuft es</b><ul>' + S.data.texte.regeln.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>';
+    el('regeln').innerHTML = '<b>So läuft es</b><ul>' + ((istKarte ? S.data.texte.regeln_karte : S.data.texte.regeln_ticket) || S.data.texte.regeln).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>';
     var aus = istKarte ? false : p.widerruf_ausgeschlossen;
     el('widerrufText').textContent = aus ? S.data.texte.widerruf_aus_vorher : '';
     el('widerrufText').hidden = !aus;
@@ -229,6 +245,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     }
     groesse();
   }
+  el('mitTermin').onchange = function () { S.mitTermin = el('mitTermin').checked; renderDaten(); };
   el('gsBtn').onclick = function () {
     var code = el('gutschein').value.trim();
     if (!code) { S.gutschein = null; el('gsMsg').textContent = ''; renderDaten(); return; }
@@ -253,6 +270,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var p = produkt();
     var body = { p: P, kurs: S.kurs.id, art: S.art, name: el('name').value, email: el('email').value, phone: el('phone').value, hold: HOLD };
     if (S.art === 'tageskarte') body.datum = S.termin.datum;
+    else if (S.mitTermin && terminDazu()) body.erster_termin = { kurs: S.kurs.id, datum: S.termin.datum };
     if (S.gutschein) body.gutschein = S.gutschein.code;
     if (S.angebot) body.angebot = S.angebot;
     if (S.art !== 'tageskarte' || !p.widerruf_ausgeschlossen) body.vorzeitig = true; else body.widerruf_ok = true;
@@ -271,6 +289,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       }
       fail(r.d.error || 'Das hat nicht geklappt. Bitte versuch es noch einmal.');
       if (r.d.voll) neuLaden(function () { goStep(2); });
+      else if (r.d.termin_weg) { var art = S.art; neuLaden(function () { S.art = art; S.mitTermin = false; if (S.termin) S.termin.frei = 0; renderDaten(); }); }
     }).catch(function () { btn.disabled = false; btn.textContent = alt; fail('Keine Verbindung. Bitte prüfe dein Internet und versuch es noch einmal.'); });
   };
 
@@ -297,7 +316,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   function start() {
     api('?p=' + encodeURIComponent(P)).then(function (r) {
       el('loading').hidden = true;
-      S.data = r.s === 200 ? r.d : { kurse: [] };
+      S.data = r.s === 200 ? r.d : { kurse: [], stoerung: true };
       var draft = loadDraft();
       if (draft) { el('name').value = draft.name || ''; el('email').value = draft.email || ''; el('phone').value = draft.phone || ''; el('gutschein').value = draft.gutschein || ''; }
       var k = Q.get('k'), d = Q.get('d');
@@ -316,7 +335,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
         }
         goStep(2);
       }
-    }).catch(function () { el('loading').hidden = true; S.data = { kurse: [] }; planZeigen(''); goStep(1); fail('Der Kursplan konnte nicht geladen werden. Bitte lade die Seite neu.'); });
+    }).catch(function () { el('loading').hidden = true; S.data = { kurse: [], stoerung: true }; planZeigen(''); goStep(1); });
   }
 
   // Wer von der Zahlseite zurückkommt (auch per Zurück-Taste), gibt zuerst seine Reservierung frei

@@ -11,7 +11,7 @@
 <title>Kurs buchen | Fitness Donner</title>
 <meta name="description" content="Kursplatz in Solingen sichern (Forged Studio, PRIDE): Einzelticket oder 5er- und 10er-Karte ohne feste Termine: Kurse nach freier Wahl buchen.">
 <link rel="canonical" href="https://fitnessdonner.de/kurs-buchen.html">
-<link rel="stylesheet" href="style.css?v=59">
+<link rel="stylesheet" href="style.css?v=60">
 <link rel="stylesheet" href="gutschein.css?v=5">
 <link rel="stylesheet" href="termin.css?v=17">
 <link rel="stylesheet" href="kursplan.css?v=6">
@@ -67,9 +67,11 @@
         <li class="n2-item"><a class="n2-top" href="preise.html">Preise</a></li>
         <li class="n2-item"><a class="n2-top" href="gutschein.html">Gutscheine</a></li>
       </ul>
+      <a class="n2-konto" href="mitglied.html" aria-label="Mitgliederbereich" title="Mitgliederbereich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
       <a class="btn btn-blitz btn-sm n2-cta" href="termin-buchen.html">Termin buchen</a>
       <div class="n2-mob">
         <a class="btn btn-blitz" href="termin-buchen.html">Termin buchen &middot; Probetraining 39&nbsp;€</a>
+        <a class="n2-mg" href="mitglied.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Mitgliederbereich</a>
         <div class="n2-mob-row"><a href="tel:+491776311404">Anrufen</a><a href="https://wa.me/491776311404" target="_blank" rel="noopener">WhatsApp</a></div>
       </div>
     </div>
@@ -154,6 +156,11 @@
         <div class="small" id="gsMsg"></div>
       </div>
 
+      <div class="ku-box" id="mitBox" hidden>
+        <div class="gs-check" id="mitWahl" style="margin:0"><input type="checkbox" id="mitTermin" checked><label for="mitTermin" id="mitLabel"></label></div>
+        <p id="mitOhne" style="margin:0" hidden></p>
+      </div>
+
       <div class="gs-order">
         <div class="gs-order-title">Deine Buchung</div>
         <ul id="orderList"></ul>
@@ -209,6 +216,7 @@
       </ul></div>
       <div><h4>Hilfe</h4><ul>
         <li><a href="faq.html">FAQ</a></li>
+        <li><a href="mitglied.html">Mitgliederbereich</a></li>
         <li><a href="kanal.html">WhatsApp-Kanal</a></li>
         <li><a href="termin-buchen.html">Termin buchen</a></li>
         <li><a href="widerruf.html" style="color:var(--blitz);font-weight:600">Vertrag widerrufen</a></li>
@@ -229,8 +237,8 @@
 (function(){var n=document.getElementById('navLinks'),b=document.querySelector('.menu-btn');
 if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&!a.classList.contains('sub-toggle')){n.classList.remove('open');b.textContent='☰';}});}})();
 </script>
-<script src="kursplan.js?v=9"></script>
-<script src="kurs-buchen.js?v=5"></script>
+<script src="kursplan.js?v=10"></script>
+<script src="kurs-buchen.js?v=6"></script>
 <script src="kontakt-merken.js?v=2" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="menue.js?v=1" defer></script>
