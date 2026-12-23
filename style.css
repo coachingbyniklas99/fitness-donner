@@ -174,6 +174,14 @@ h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size
 .ort ul li{border:1px solid var(--line);padding:6px 12px;font-size:12px;color:var(--muted);letter-spacing:.04em}
 .ort-note{border-left:2px solid var(--blitz);padding:14px 0 14px 18px;color:var(--muted);font-size:14px;max-width:760px}
 
+/* Trainingsorte: Hauptstudio gross mit Foto, Logo-Feld als Platzhalter bis es ein eigenes Foto gibt */
+.ort-haupt{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);padding:0;margin-bottom:20px;overflow:hidden}
+.ort-haupt>img{display:block;width:100%;height:100%;min-height:380px;object-fit:cover}
+.ort-t{padding:40px 38px;align-self:center}
+.ort-haupt h3{font-size:clamp(32px,3.4vw,44px);line-height:1.1}
+.ort-logo{display:flex;align-items:center;justify-content:center;width:calc(100% + 64px);margin:-34px -32px 24px;aspect-ratio:16/10;background:linear-gradient(160deg,#23262E,#15171C)}
+.ort-logo img{width:36%;height:auto;opacity:.92}
+@media(max-width:760px){.ort-haupt{grid-template-columns:minmax(0,1fr);margin-bottom:14px}.ort-haupt>img{min-height:0;aspect-ratio:16/10}.ort-t{padding:26px 24px 28px}}
 /* Standortkarten Solingen: drei Spalten, auf dem Handy Slider */
 .orte-3{grid-template-columns:repeat(auto-fit,minmax(268px,1fr))}
 @media(max-width:760px){
