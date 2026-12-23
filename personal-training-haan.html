@@ -128,19 +128,11 @@
         "@type": "Answer",
         "text": "Wenn du willst, ja – mit der richtigen Kleidung ist das gut machbar und tut den meisten sogar gut. Wer das nicht möchte, trainiert die kalten Monate einfach drinnen. Wir entscheiden das pro Einheit, nicht pro Vertrag."
       }
-    },
-    {
-      "@type": "Question",
-      "name": "Aus welchen Orten kommen deine Kunden?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Aus Haan (Haan-Mitte und Gruiten) und aus ganz Solingen, außerdem aus Hilden, Remscheid, Wuppertal, Leichlingen, Burscheid und Langenfeld. Das Studio liegt an der Prinzenstraße in Ohligs, direkt an der Bahnstrecke. Fürs Training draußen suchen wir eine Strecke, die für dich gut liegt. Wenn du in Solingen selbst wohnst, findest du alles auf der Seite Personal Training in Solingen."
-      }
     }
   ]
 }
 </script>
-<link rel="stylesheet" href="style.css?v=60">
+<link rel="stylesheet" href="style.css?v=61">
 <style>
 /* WhatsApp als runder Knopf neben "Termin buchen" */
 .btn.btn-wa{background:#25D366;border-color:#25D366;color:#fff;padding:0;width:52px;min-width:52px;height:52px;border-radius:999px}
@@ -433,6 +425,24 @@
   .rvA-btn{width:46px;height:46px}
 }
 @media(prefers-reduced-motion:reduce){.rvA-track{transition:none!important}}
+/* Kompakter am Handy: Kacheln "Mehr von" zu zweit, Hilfe-Kasten weg (Kontakt folgt direkt darunter) */
+@media(max-width:700px){
+  .snb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:30px}
+  .snb-c{aspect-ratio:1/1}
+  .snb-c:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:2/1}
+  .snb-c div{padding:16px 14px 15px}
+  .snb-c small{font-size:10px;letter-spacing:.14em}
+  .snb-c b{font-size:clamp(17px,5.6vw,22px);margin-top:5px;hyphens:manual}
+  .snb-c p,.snb-c em{display:none}
+  .fq-help{display:none}
+  .fq-q{padding:18px 0}
+  .sez-chips{gap:7px}
+  .sez-chips span{padding:7px 11px;font-size:13px}
+  .sez-chips+.sez-k{margin-top:24px}
+  .sez-grid{gap:28px}
+  .sab-pull{margin-top:34px}
+}
+@media(max-width:700px){.szw-c{min-height:320px}.szw-grid{margin-top:30px;gap:14px}}
 </style>
 <script src="xmas.js?v=5"></script>
 <script src="consent.js?v=3" defer></script>
@@ -518,7 +528,6 @@
   </div>
 </header>
 <section class="std" aria-label="Der Standort in Zahlen"><div class="wrap"><div class="std-i"><b>1:1</b><span>privater Trainingsraum, nur für uns</span></div><div class="std-i"><b>Ohligs</b><span>direkt an der Bahnstrecke</span></div><div class="std-i"><b>Duschen</b><span>und Umkleiden im Haus</span></div><div class="std-i"><b>SECA</b><span>Körperanalyse im Studio</span></div></div></section>
-<section class="swf" id="vorteile"><div class="wrap"><div class="eyebrow">Das bekommst du</div><h2>Training, das<br><em>passt.</em></h2><div class="swf-grid"><div class="swf-c"><div class="n">01</div><h3>Alles im Haus</h3><p>Geräte, freie Fläche, Duschen und Umkleiden – du kommst zum Termin und gehst danach direkt weiter zur Arbeit oder nach Hause.</p></div><div class="swf-c"><div class="n">02</div><h3>Volle Betreuung</h3><p>Jede Einheit 1:1. Ich plane, korrigiere und passe an – du konzentrierst dich aufs Training.</p></div><div class="swf-c"><div class="n">03</div><h3>Auch mit Beschwerden</h3><p>Rücken, Nacken, Knie, alte Verletzungen: Wir trainieren nicht einfach darüber hinweg, sondern passen Übungen und Belastung gezielt an – in einem Tempo, das dein Körper mitgeht.</p></div></div></div></section>
 <section class="sgl" id="studio">
   <div class="wrap">
     <div class="sgl-head">
@@ -533,22 +542,19 @@
   <div class="wrap">
     <div class="eyebrow">Der Trainingsort</div>
     <h2>Zwei Orte<br>nahe <em>Haan.</em></h2>
-    <p class="swf-note" style="margin-top:26px">Studio oder frische Luft. Du musst dich nicht dauerhaft festlegen – wir entscheiden das pro Einheit, je nachdem, was ansteht.</p>
+    <p class="swf-note" style="margin-top:26px">Studio oder frische Luft: Das entscheiden wir pro Einheit.</p>
     <div class="szw-grid">
       <article class="szw-c"><img width="1600" height="1000" src="newforge-studio.webp" alt="Trainingsfläche mit Hantelbereich im Forged Studio, Solingen-Ohligs" loading="lazy" srcset="newforge-studio-640.webp 640w, newforge-studio-1000.webp 1000w, newforge-studio.webp 1600w" sizes="(max-width:700px) 330px, 620px"><div>
         <small>Der Standard</small><h3>Forged Studio, Ohligs</h3><div class="ad">Prinzenstraße 2a, 42697 Solingen</div>
-        <ul><li>Privater Trainingsraum</li><li>Kraft- und Cardiogeräte</li><li>Duschen und Umkleiden</li><li>SECA-Körperanalyse</li></ul>
-        <p>Der Normalfall. Kein Warten am Gerät, niemand schaut zu – und danach duschst du und gehst weiter. Wie eine Einheit im Studio abläuft, steht auf der <a class="in" href="studio.html">Seite zum Studiotraining</a>.</p>
+        <p>Der Normalfall: kein Warten am Gerät, niemand schaut zu, danach duschst du und gehst weiter. <a class="in" href="personal-training-solingen-ohligs.html">Mehr zum Studio</a></p>
       </div></article>
       <article class="szw-c"><img width="1050" height="921" src="coaching-sled.webp" alt="Schlitten-Training mit Trainer" loading="lazy" srcset="coaching-sled-640.webp 640w, coaching-sled.webp 1050w" sizes="(max-width:700px) 330px, 570px"><div>
         <small>Wenn du raus willst</small><h3>Draußen bei Haan &amp; Solingen</h3><div class="ad">Ittertal, Korkenziehertrasse, Brückenpark Müngsten</div>
-        <ul><li>Ausdauer in deinem Tempo</li><li>Rücken &amp; Beweglichkeit</li><li>Alles, was Platz braucht</li><li>Auch im Park bei dir um die Ecke</li></ul>
-        <p>Gehen, Laufen, Kraftausdauer und Mobilität funktionieren draußen oft besser als in jedem Studio. Wer auf einen Wettkampf hinarbeitet, findet hier die nötige Strecke. Mehr dazu auf der <a class="in" href="draussen.html">Seite zum Training draußen</a>.</p>
+        <p>Laufen, Kraftausdauer und Mobilität, auch im Park bei dir um die Ecke. <a class="in" href="draussen.html">Mehr zum Training draußen</a></p>
       </div></article>
     </div>
-    <div class="szw-notes">
+    <div class="szw-notes" style="grid-template-columns:minmax(0,1fr)">
       <p><b style="color:var(--bone)">Rücken, Nacken oder eine alte Verletzung?</b> Genau dafür ist der private Raum gemacht – wie ich dabei vorgehe, steht auf der <a href="personal-training-rueckenschmerzen.html">Seite zum Gesundheitstraining</a>.</p>
-      <p><b style="color:var(--bone)">Lieber ortsunabhängig?</b> Mit dem <a href="online.html">Online-Coaching</a> trainierst du nach Plan – mit Technikkontrolle per Video.</p>
     </div>
   </div>
 </section>
@@ -558,7 +564,7 @@
     <h2>60 Minuten,<br>die <em>sitzen.</em></h2>
     <div class="sab-bar" id="sabBar" aria-hidden="true"><div class="sab-seg" style="--w:1;--i:0"><i></i><span>Check-in</span></div><div class="sab-seg" style="--w:2.4;--i:1"><i></i><span>Aufwärmen</span></div><div class="sab-seg" style="--w:4.2;--i:2"><i></i><span>Hauptteil</span></div><div class="sab-seg" style="--w:1.6;--i:3"><i></i><span>Anpassen</span></div></div>
     <div class="sab-ax" aria-hidden="true"><span>Start</span><b>60 Min.</b></div>
-    <div class="sab-cols"><div class="sab-c"><div class="n">01</div><h3>Check-in</h3><p>Ich bin vor dir da und habe alles bereitstehen. Dann: Wie ist die Woche gelaufen, wie hast du geschlafen, zwickt irgendwo etwas? Zwei Minuten, die entscheiden, wie die nächste Stunde aussieht.</p></div><div class="sab-c"><div class="n">02</div><h3>Aufwärmen</h3><p>Ein Aufwärmen, das gezielt auf den Hauptteil vorbereitet.</p></div><div class="sab-c"><div class="n">03</div><h3>Hauptteil</h3><p>Wir arbeiten an dem, was dich deinem Ziel näherbringt – saubere Technik bei den Grundübungen, ergänzt um das, was bei dir konkret hakt.</p></div><div class="sab-c"><div class="n">04</div><h3>Anpassen</h3><p>Der Rahmen bleibt gleich, die Intensität nicht: Bist du gut drauf, gehen wir ran. Bist du ausgelaugt oder verspannt, verschieben wir den Schwerpunkt Richtung Mobilität – und du hast trotzdem etwas für dich getan.</p></div></div>
+    <div class="sab-cols"><div class="sab-c"><div class="n">01</div><h3>Check-in</h3><p>Wie ist die Woche gelaufen, wie hast du geschlafen, zwickt irgendwo etwas? Zwei Minuten, die entscheiden, wie die Stunde aussieht.</p></div><div class="sab-c"><div class="n">02</div><h3>Aufwärmen</h3><p>Ein Aufwärmen, das gezielt auf den Hauptteil vorbereitet.</p></div><div class="sab-c"><div class="n">03</div><h3>Hauptteil</h3><p>Wir arbeiten an dem, was dich deinem Ziel näherbringt – saubere Technik bei den Grundübungen, ergänzt um das, was bei dir konkret hakt.</p></div><div class="sab-c"><div class="n">04</div><h3>Anpassen</h3><p>Bist du gut drauf, gehen wir ran. Bist du ausgelaugt oder verspannt, geht es mehr Richtung Mobilität.</p></div></div>
     <p class="sab-pull">Am Ende räumen wir gemeinsam auf, und du gehst duschen.</p>
   </div>
 </section>
@@ -567,14 +573,13 @@
     <div>
       <div class="eyebrow">Direkt nebenan</div>
       <h2>Personal Training<br>in <em>Haan.</em></h2>
-      <p>Von Haan aus bist du in gut zehn Minuten in Ohligs – und wenn wir draußen trainieren, liegt das Ittertal genau dazwischen. Das Training selbst läuft identisch. Alles zum Studio und zum Ablauf findest du auch auf der Seite <a href="index.html" style="color:var(--blitz);text-decoration:underline">Personal Training in Solingen</a>.</p>
+      <p>Von Haan aus bist du in gut zehn Minuten in Ohligs, das Studio liegt direkt an der Bahnstrecke. Trainieren wir draußen, liegt das Ittertal genau dazwischen. Du wohnst in Solingen? Dann findest du alles auf der Seite <a href="index.html" style="color:var(--blitz);text-decoration:underline">Personal Training in Solingen</a>.</p>
     </div>
     <div>
       <div class="sez-k">Einzugsgebiet · Aus diesen Stadtteilen kommen meine Kunden</div>
       <div class="sez-chips"><span>Solingen-Mitte</span><span>Ohligs</span><span>Wald</span><span>Gräfrath</span><span>Höhscheid</span><span>Merscheid</span><span>Aufderhöhe</span><span>Vogelsang</span><span>Widdert</span><span>Burg an der Wupper</span><span>Haan-Mitte</span><span>Gruiten</span></div>
       <div class="sez-k">In der direkten Nachbarschaft</div>
       <div class="sez-chips soft"><span>Hilden</span><span>Remscheid</span><span>Wuppertal</span><span>Leichlingen</span><span>Burscheid</span><span>Langenfeld</span></div>
-      <p style="font-size:15px">Das Studio liegt an der Prinzenstraße in Ohligs, direkt an der Bahnstrecke – aus dem ganzen Bergischen gut zu erreichen. Fürs Training draußen suchen wir eine Strecke, die für dich gut liegt.</p>
     </div>
   </div>
 </section>
@@ -638,7 +643,6 @@
         <div class="fq-i"><button class="fq-q" type="button" aria-expanded="false"><span class="fq-n">06</span><span class="fq-t">Was muss ich mitbringen?</span><span class="fq-pl" aria-hidden="true"></span></button><div class="fq-b"><div><p>Sportsachen und Hallenschuhe, mehr nicht. Geräte, Hanteln und Kleingerät sind im Studio vorhanden, fürs Training draußen bringe ich das Nötige mit. Duschen und Umkleiden sind im Haus, ein Handtuch schadet also nicht.</p></div></div></div>
         <div class="fq-i"><button class="fq-q" type="button" aria-expanded="false"><span class="fq-n">07</span><span class="fq-t">Kommst du auch zu mir nach Hause in Haan?</span><span class="fq-pl" aria-hidden="true"></span></button><div class="fq-b"><div><p><b>Hausbesuche biete ich nicht mehr an.</b> Ich trainiere im <a href="https://www.google.com/maps/search/?api=1&amp;query=Prinzenstra%C3%9Fe+2a%2C+42697+Solingen" target="_blank" rel="noopener" title="Adresse in Karten öffnen">Forged Studio</a> in Solingen-Ohligs – dort steht deutlich mehr Equipment als in jedem Wohnzimmer, und der Trainingsraum ist trotzdem privat. Wer lieber an der Luft ist, trainiert mit mir draußen.</p></div></div></div>
         <div class="fq-i"><button class="fq-q" type="button" aria-expanded="false"><span class="fq-n">08</span><span class="fq-t">Trainierst du auch im Winter draußen?</span><span class="fq-pl" aria-hidden="true"></span></button><div class="fq-b"><div><p>Wenn du willst, ja – mit der richtigen Kleidung ist das gut machbar und tut den meisten sogar gut. Wer das nicht möchte, trainiert die kalten Monate einfach drinnen. Wir entscheiden das pro Einheit, nicht pro Vertrag.</p></div></div></div>
-        <div class="fq-i"><button class="fq-q" type="button" aria-expanded="false"><span class="fq-n">09</span><span class="fq-t">Aus welchen Orten kommen deine Kunden?</span><span class="fq-pl" aria-hidden="true"></span></button><div class="fq-b"><div><p>Aus Haan (Haan-Mitte und Gruiten) und aus ganz Solingen, außerdem aus Hilden, Remscheid, Wuppertal, Leichlingen, Burscheid und Langenfeld. Das Studio liegt an der Prinzenstraße in Ohligs, direkt an der Bahnstrecke. Fürs Training draußen suchen wir eine Strecke, die für dich gut liegt. Wenn du in Solingen selbst wohnst, findest du alles auf der Seite <a href="index.html">Personal Training in Solingen</a>.</p></div></div></div>
       </div>
     </div>
   </div>
