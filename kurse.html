@@ -280,7 +280,7 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
 @media(prefers-reduced-motion:reduce){.nx{transition:none}}
 </style>
 <script src="xmas.js?v=5"></script>
-<script src="consent.js?v=2" defer></script>
+<script src="consent.js?v=3" defer></script>
 </head>
 <body>
 <nav class="n2" aria-label="Hauptmenü">
@@ -660,7 +660,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
       html.push('<div class="price' + (a === 'karte10' ? ' featured' : '') + '">' + (a === 'karte10' ? '<span class="pop">Empfohlen &middot; bester Preis pro Termin</span>' : '')
         + '<h3>' + esc(p.label) + '</h3><div class="amount">' + eur(p.cents) + '</div>'
         + '<div class="per">' + (karte ? p.termine + ' Kurse nach freier Wahl &middot; ' + eur(Math.round(p.cents / p.termine)) + ' pro Kurs' : 'ein einzelner Termin') + '</div>'
-        + '<p class="desc">' + (karte ? 'Ohne feste Termine, mit Vorrang vor Tageskarten. ' + d.gueltig_monate + ' Monate g&uuml;ltig.' : 'Wird ' + p.freischalt_tage + (Number(p.freischalt_tage) === 1 ? ' Tag' : ' Tage') + ' vor Kursbeginn freigeschaltet, falls noch Restpl&auml;tze da sind.') + '</p>'
+        + '<p class="desc">' + (karte ? 'Ohne feste Termine, mit Vorrang vor Einzeltickets. ' + d.gueltig_monate + ' Monate g&uuml;ltig.' : 'Wird ' + p.freischalt_tage + (Number(p.freischalt_tage) === 1 ? ' Tag' : ' Tage') + ' vor Kursbeginn freigeschaltet, falls noch Restpl&auml;tze da sind.') + '</p>'
         + '<a class="btn ' + (a === 'karte10' ? 'btn-blitz' : 'btn-ghost') + '" href="kurs-buchen.html">' + (karte ? 'Karte kaufen' : 'Termin aussuchen') + '</a></div>');
     });
     var kp = document.getElementById('kursPreise');
