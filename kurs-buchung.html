@@ -11,7 +11,7 @@
 <title>Deine Kursbuchung | Fitness Donner</title>
 <meta name="description" content="Deine Kursbuchung bei Fitness Donner.">
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="style.css?v=59">
+<link rel="stylesheet" href="style.css?v=60">
 <link rel="stylesheet" href="gutschein.css?v=3">
 <link rel="stylesheet" href="termin.css?v=17">
 
@@ -67,9 +67,11 @@
         <li class="n2-item"><a class="n2-top" href="preise.html">Preise</a></li>
         <li class="n2-item"><a class="n2-top" href="gutschein.html">Gutscheine</a></li>
       </ul>
+      <a class="n2-konto" href="mitglied.html" aria-label="Mitgliederbereich" title="Mitgliederbereich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
       <a class="btn btn-blitz btn-sm n2-cta" href="termin-buchen.html">Termin buchen</a>
       <div class="n2-mob">
         <a class="btn btn-blitz" href="termin-buchen.html">Termin buchen &middot; Probetraining 39&nbsp;€</a>
+        <a class="n2-mg" href="mitglied.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Mitgliederbereich</a>
         <div class="n2-mob-row"><a href="tel:+491776311404">Anrufen</a><a href="https://wa.me/491776311404" target="_blank" rel="noopener">WhatsApp</a></div>
       </div>
     </div>
@@ -181,12 +183,21 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     el('vEyebrow').textContent = 'Deine Karte';
     el('vTitel').textContent = d.label;
     el('vMeta').innerHTML = esc(d.anzahl) + ' Kurse nach freier Wahl &middot; g&uuml;ltig bis ' + esc(dl(d.gueltig_bis)) + ' &middot; ' + esc(d.anbieterin.name);
-    var link = d.portal + (DRAFT && DRAFT.k && DRAFT.d ? '&k=' + encodeURIComponent(DRAFT.k) + '&d=' + encodeURIComponent(DRAFT.d) : '');
+    var e = d.erster, fest = !!e && e.status === 'gebucht';
+    var link = d.portal + (!e && DRAFT && DRAFT.k && DRAFT.d ? '&k=' + encodeURIComponent(DRAFT.k) + '&d=' + encodeURIComponent(DRAFT.d) : '');
     el('vKal').hidden = true;
-    el('vTermine').innerHTML = '<li style="display:block"><div class="z" style="letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--muted)">Dein Kartencode</div>'
+    var erster = '';
+    if (e) {
+      var wann = esc(dl(e.datum)) + ', ' + esc(e.start) + '&ndash;' + esc(e.ende) + ' Uhr';
+      erster = fest
+        ? '<li><div><div class="d">' + wann + '</div><div class="z">' + esc(e.kurs_titel) + (e.ort ? ' &middot; ' + esc(e.ort) : '') + '</div></div><div><span class="ku-badge ok">gebucht</span></div>'
+          + '<div class="ku-act" style="flex-basis:100%"><a class="btn btn-ghost" href="' + API_BASE + '/api/kurse/bestellung.ics?p=' + encodeURIComponent(P) + '&amp;o=' + encodeURIComponent(e.o) + '&amp;t=' + encodeURIComponent(e.t) + '">In den Kalender</a></div></li>'
+        : '<li style="display:block"><div class="d">Dein Wunschtermin hat leider nicht geklappt</div><div class="z">' + esc(e.kurs_titel) + ' am ' + wann + (e.status === 'voll' ? ' war inzwischen ausgebucht' : ' lie&szlig; sich nicht buchen') + '. Es wurde keine Einheit abgezogen. Such dir einfach einen anderen Kurs aus.</div></li>';
+    }
+    el('vTermine').innerHTML = erster + '<li style="display:block"><div class="z" style="letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--muted)">Dein Kartencode</div>'
       + '<div class="d" style="font-family:var(--display);font-size:34px;letter-spacing:.08em;color:var(--blitz);margin:6px 0 4px">' + esc(d.code) + '</div>'
       + '<div class="z">Den Code und deine E-Mail-Adresse brauchst du zum Buchen. Beides steht auch in deiner Best&auml;tigungsmail.</div>'
-      + '<div class="ku-act" style="margin-top:16px"><a class="btn btn-blitz" href="' + esc(link) + '">' + (DRAFT && DRAFT.d ? 'Gew&auml;hlten Kurs jetzt buchen' : 'Jetzt Kurse buchen') + '</a></div>'
+      + '<div class="ku-act" style="margin-top:16px"><a class="btn btn-blitz" href="' + esc(link) + '">' + (fest ? 'Weitere Kurse buchen' : !e && DRAFT && DRAFT.d ? 'Gew&auml;hlten Kurs jetzt buchen' : 'Jetzt Kurse buchen') + '</a></div>'
       + '<div class="z" style="margin-top:14px"><b>Tipp:</b> Leg dir den Mitgliederbereich als App auf den Startbildschirm. Die Anleitung steht in deiner Mail und im Mitgliederbereich unter &bdquo;App &amp; Sicherheit&ldquo;. Dort kannst du auch Face&nbsp;ID und Mitteilungen einschalten.</div></li>';
     el('vInfo').innerHTML = [
       'Karte: ' + esc(d.label) + ' (' + esc(d.anzahl) + ' Einheiten)',
@@ -309,6 +320,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       </ul></div>
       <div><h4>Hilfe</h4><ul>
         <li><a href="faq.html">FAQ</a></li>
+        <li><a href="mitglied.html">Mitgliederbereich</a></li>
         <li><a href="kanal.html">WhatsApp-Kanal</a></li>
         <li><a href="termin-buchen.html">Termin buchen</a></li>
         <li><a href="widerruf.html" style="color:var(--blitz);font-weight:600">Vertrag widerrufen</a></li>

@@ -39,7 +39,7 @@
   "description": "Classes in Solingen, im Forged Studio in Ohligs und ab Januar im PRIDE Solingen: kleine Gruppen, saubere Technik, jede \u00dcbung in mehreren St\u00e4rken."
 }
 </script>
-<link rel="stylesheet" href="style.css?v=59">
+<link rel="stylesheet" href="style.css?v=60">
 <style>
 /* Kopfbereich, Marquee, Zeitleiste und Bewertungen wie auf den Training-Seiten */
 .hxh{position:relative;overflow:hidden;min-height:min(calc(100svh - 113px),820px);display:flex;flex-direction:column;justify-content:flex-end;padding:0;background:var(--bg)}
@@ -331,9 +331,11 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
         <li class="n2-item"><a class="n2-top" href="preise.html">Preise</a></li>
         <li class="n2-item"><a class="n2-top" href="gutschein.html">Gutscheine</a></li>
       </ul>
+      <a class="n2-konto" href="mitglied.html" aria-label="Mitgliederbereich" title="Mitgliederbereich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
       <a class="btn btn-blitz btn-sm n2-cta" href="termin-buchen.html">Termin buchen</a>
       <div class="n2-mob">
         <a class="btn btn-blitz" href="termin-buchen.html">Termin buchen &middot; Probetraining 39&nbsp;€</a>
+        <a class="n2-mg" href="mitglied.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Mitgliederbereich</a>
         <div class="n2-mob-row"><a href="tel:+491776311404">Anrufen</a><a href="https://wa.me/491776311404" target="_blank" rel="noopener">WhatsApp</a></div>
       </div>
     </div>
@@ -363,8 +365,8 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
     <div class="eyebrow">Kursplan</div>
     <h2>Die <em>Termine.</em></h2>
     <div id="kursplanApp">
-      <div class="kc-leer"><h3>Der Kursplan steht bald.</h3>
-        <p>Die festen Kurszeiten stimme ich gerade ab. Sobald sie stehen, findest du hier jeden Termin mit freien Pl&auml;tzen &ndash; direkt buchbar.</p></div>
+      <div class="kc-leer"><h3>Kursplan wird geladen &hellip;</h3></div>
+      <noscript><p>F&uuml;r den Kursplan braucht dein Browser JavaScript. Du kannst mir auch <a href="https://wa.me/491776311404">per WhatsApp schreiben</a>.</p></noscript>
     </div>
     <div class="ort-note"><b>Du hast schon eine Karte?</b> Im <a href="mitglied.html" style="color:var(--blitz);text-decoration:underline">Mitgliederbereich</a> buchst und sagst du deine Kurse ab.</div>
   </div>
@@ -483,6 +485,7 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
       </ul></div>
       <div><h4>Hilfe</h4><ul>
         <li><a href="faq.html">FAQ</a></li>
+        <li><a href="mitglied.html">Mitgliederbereich</a></li>
         <li><a href="kanal.html">WhatsApp-Kanal</a></li>
         <li><a href="termin-buchen.html">Termin buchen</a></li>
         <li><a href="widerruf.html" style="color:var(--blitz);font-weight:600">Vertrag widerrufen</a></li>
@@ -562,7 +565,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 </script>
 <script>
 /* Kursplan, Kurspreise und "Als Naechstes" kommen live aus dem Buchungssystem.
-   Ohne aktive Kurse steht dort "Der Kursplan steht bald". */
+   Ohne aktive Kurse steht dort "Der Kursplan steht bald", bei einer Störung "gerade nicht erreichbar". */
 (function () {
   var API = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.dev';
   var box = document.getElementById('kursplanApp');
@@ -622,6 +625,11 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
       + '<div class="kc-act">' + cta + '</div></div></article>';
   }
   function plan(d) {
+    if (!d) {
+      box.innerHTML = '<div class="kc-leer"><h3>Kursplan gerade nicht erreichbar.</h3><p>Das liegt nicht an dir. Lade die Seite in ein paar Minuten neu oder schreib mir kurz, dann trage ich dich ein.</p>'
+        + '<a class="btn btn-blitz" href="https://wa.me/491776311404" target="_blank" rel="noopener">Per WhatsApp schreiben</a></div>';
+      return;
+    }
     var ks = ((d && d.kurse) || []).filter(function (k) { return termine(k).length; });
     if (!ks.length) {
       box.innerHTML = '<div class="kc-leer"><h3>Der Kursplan steht bald.</h3><p>' + (d && d.kurse && d.kurse.length ? 'Gerade sind keine Termine online. Im WhatsApp-Kanal steht zuerst, wenn neue dazukommen.' : 'Die festen Kurszeiten stimme ich gerade ab. Sobald sie stehen, findest du hier jeden Termin mit freien Pl&auml;tzen &ndash; direkt buchbar.')
