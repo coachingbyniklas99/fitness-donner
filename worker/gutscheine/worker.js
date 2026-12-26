@@ -300,6 +300,8 @@ export default {
     }
 
     try {
+      const testGesperrt = await testZugangSperre(url, request, env);
+      if (testGesperrt) return testGesperrt;
       // KURSE-HOOK: neues Kursmodul, eigene Endpunkte
       if (url.pathname === '/api/kurse' || url.pathname.startsWith('/api/kurse/')) {
         return await kursRoute(url, request, env, ctx);
@@ -12728,7 +12730,7 @@ async function ptAuth(env, request, p, body) {
     if (await kursKarteBremse(env, request, p, false)) return { error: 'Zu viele Versuche. Bitte warte ein paar Minuten.', status: 429 };
     const raw = email ? await env.VOUCHERS.get(`kurs:${p.id}:ptsess:${await mcSha(code)}`) : null;
     let ok = false;
-    try { ok = !!raw && String(JSON.parse(raw).email || '').toLowerCase() === email; } catch (e) { ok = false; }
+    try { const s = JSON.parse(raw || 'null'); ok = !!s && String(s.email || '').toLowerCase() === email && (!s.test || !!testZugang(env, email)); } catch (e) { ok = false; }
     if (!ok) {
       await kursKarteBremse(env, request, p, true);
       return { error: 'Bitte melde dich neu an.', status: 401 };
@@ -12800,6 +12802,7 @@ async function ptCodeSenden(request, env) {
   if (!p) return kursFehler('Unbekannte Anbieterin.', 404);
   const email = mcMail(body.email);
   if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return kursFehler('Bitte gib eine gültige E-Mail-Adresse an.', 400);
+  if (testZugang(env, email)) return json({ ok: true }); // fester Code, keine Mail
   if ((await mcKarten(env, p, email)).length) return mcCodeSenden(request, env);
   const antwort = () => json({ ok: true });
   const rlKey = `kurs:${p.id}:otprl:${email}`;
@@ -12819,12 +12822,47 @@ async function ptCodeSenden(request, env) {
   return antwort();
 }
 
+/**
+ * Testzugang fuer die Android-App (Google-Pruefer und Testpersonen, die keine Kunden sind).
+ * Nur aktiv, wenn das Secret TEST_LOGIN gesetzt ist, Form: "adresse@example.com|123456".
+ * Die Adresse darf keine echte Kundenadresse sein. Buchen und Kaufen ist gesperrt (testZugangSperre).
+ * Wird das Secret geloescht, enden auch laufende Testsitzungen (ptAuth).
+ */
+function testZugang(env, email) {
+  const [adresse, code] = String(env.TEST_LOGIN || '').split('|').map((x) => x.trim());
+  return adresse && /^\d{6}$/.test(code || '') && email === adresse.toLowerCase() ? code : '';
+}
+
+/** Mit dem Testzugang wird nie echt gebucht, gekauft oder reserviert. Liefert sonst null. */
+async function testZugangSperre(url, request, env) {
+  if (!env.TEST_LOGIN || request.method !== 'POST') return null;
+  const kurse = /^\/api\/kurse\/(checkout|inklusiv|praemie|warteliste)$/.test(url.pathname);
+  if (!kurse && !/^\/api\/(book|karte|checkout)$/.test(url.pathname)) return null;
+  const b = (await request.clone().json().catch(() => null)) || {};
+  if (![b.email, b.buyerEmail].some((x) => testZugang(env, String(x || '').trim().toLowerCase()))) return null;
+  const res = json({ error: 'Das ist der Testzugang: Hier wird nichts gebucht oder bezahlt.' }, 403);
+  return kurse ? kursCors(res, request, env) : cors(res, request);
+}
+
+async function testZugangPruefen(request, env, p, email, code, soll) {
+  if (await kursKarteBremse(env, request, p, false)) return kursFehler('Zu viele Versuche. Bitte warte ein paar Minuten.', 429);
+  if (code !== soll) {
+    await kursKarteBremse(env, request, p, true);
+    return kursFehler('Der Code stimmt nicht oder ist abgelaufen. Du kannst unten einen neuen Code anfordern.', 401);
+  }
+  const tok = 'PT-' + Array.from(crypto.getRandomValues(new Uint8Array(12))).map((x) => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+  await env.VOUCHERS.put(`kurs:${p.id}:ptsess:${await mcSha(tok)}`, JSON.stringify({ email, t: Date.now(), test: true }), { expirationTtl: 30 * 86400 });
+  return json({ ok: true, pt_only: true, code: tok, name: 'Testzugang', profil: { name: 'Testzugang', email, phone: '' } });
+}
+
 /** Login Schritt 2: Code pruefen. Ohne Kurskarte entsteht eine PT-Sitzung. */
 async function ptCodePruefen(request, env) {
   const body = await request.clone().json().catch(() => ({}));
   const p = kursProviderAus(body.p);
   if (!p) return kursFehler('Unbekannte Anbieterin.', 404);
   const email = mcMail(body.email);
+  const test = testZugang(env, email);
+  if (test) return testZugangPruefen(request, env, p, email, String(body.code || '').replace(/\D/g, ''), test);
   if ((await mcKarten(env, p, email)).length) return mcCodePruefen(request, env);
   const code = String(body.code || '').replace(/\D/g, '');
   const FEHL = 'Der Code stimmt nicht oder ist abgelaufen. Du kannst unten einen neuen Code anfordern.';

@@ -5,6 +5,11 @@
 (function () {
   'use strict';
 
+  /* In der Android-App (Play Store, siehe mitglied.html) wird das Google-Ads-Tag nie geladen: kein Banner, keine Werbe-Cookies */
+  try {
+    if (sessionStorage.getItem('fd_play_app')) { window.fdConversion = function () {}; window.fdCookieEinstellungen = function () {}; return; }
+  } catch (e) {}
+
   /* ---- Konfiguration: Google-Ads-Tag und Conversion-Labels ---- */
   var GADS_ID = 'AW-16913333109';            // z. B. 'AW-123456789' – solange leer, ist alles aus und es erscheint kein Banner
   var LABELS = {               // Conversion-Label „Kauf Website (Gutschein, Termin, Karte, Kurs)“ – für alle Kaufarten dasselbe
