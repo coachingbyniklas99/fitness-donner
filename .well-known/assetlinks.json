@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "de.fitnessdonner.mitglied",
+      "sha256_cert_fingerprints": [
+        "D0:AA:0F:3A:E3:BB:DA:73:E3:AC:89:78:2F:CB:7C:69:36:15:FD:21:45:83:B0:22:D1:84:57:82:37:7F:47:6F"
+      ]
+    }
+  }
+]
