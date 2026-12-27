@@ -33,7 +33,7 @@
     h.classList.add('mg-app');
     try { if (!localStorage.getItem('fd_mitglied')) h.classList.add('mg-wel'); } catch (e) { h.classList.add('mg-wel'); }
   } else {
-    var c = document.createElement('script'); c.src = 'consent.js?v=3'; c.defer = true; document.head.appendChild(c);
+    var c = document.createElement('script'); c.src = 'consent.js?v=4'; c.defer = true; document.head.appendChild(c);
     /* Im Browser am Handy: erst die App zum Startbildschirm hinzufuegen, dann geht es weiter (Testweg: ?ohne-app=1) */
     var mob = /iPad|iPhone|iPod|Android/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), frei = false;
     try { if (/[?&]ohne-app=1/.test(location.search)) sessionStorage.setItem('fd_ohne_app', '1'); frei = !!sessionStorage.getItem('fd_ohne_app'); } catch (e) {}

@@ -1,4 +1,4 @@
-/* Fitness Donner – Cookie-Einwilligung + Google-Ads-Conversion-Messung
+/* Fitness Donner – Cookie-Einwilligung + Conversion-Messung für Google Ads und Meta (Instagram/Facebook)
    Basis-Variante des Google Consent Mode: Das Google-Tag wird erst NACH der Zustimmung geladen.
    Ohne Zustimmung geht nichts an Google, es werden keine Cookies gesetzt.
    Gespeichert wird nur die Entscheidung selbst (localStorage "fd_consent"), das ist technisch notwendig. */
@@ -18,17 +18,22 @@
     karte: '16BfCKzd9L0dEPX284A_',                 // PT-Karte gekauft
     kurs: '16BfCKzd9L0dEPX284A_'                    // Kurs gebucht
   };
+  /* Meta-Pixel (Instagram/Facebook-Werbung). Solange leer, bleibt alles wie bisher (nur Google). */
+  var META_PIXEL_ID = '1683386443275459';
+  /* Einwilligungs-Version: Mit Meta ändert sich der Banner-Text, deshalb wird dann jeder einmal neu gefragt. */
+  var VERSION = META_PIXEL_ID ? 2 : 1;
   var KEY = 'fd_consent', MAX_AGE_DAYS = 365;
 
   function lesen() {
     try {
       var v = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (!v || !v.t || (Date.now() - v.t) > MAX_AGE_DAYS * 864e5) return null;
+      if ((v.v || 1) < VERSION) return null;
       return v.ads === true ? 'ja' : 'nein';
     } catch (e) { return null; }
   }
   function speichern(ja) {
-    try { localStorage.setItem(KEY, JSON.stringify({ ads: !!ja, t: Date.now(), v: 1 })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ ads: !!ja, t: Date.now(), v: VERSION })); } catch (e) {}
   }
 
   /* ---- Google-Tag (nur nach Zustimmung) ---- */
@@ -45,7 +50,25 @@
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GADS_ID);
     document.head.appendChild(s);
+    ladeMeta();
     warteschlange.splice(0).forEach(function (f) { f(); });
+  }
+
+  /* ---- Meta-Pixel (nur nach Zustimmung, wird zusammen mit dem Google-Tag geladen) ---- */
+  var metaGeladen = false;
+  function ladeMeta() {
+    if (metaGeladen || !META_PIXEL_ID) return;
+    metaGeladen = true;
+    /* Offizieller Meta-Basiscode, lesbar ausgeschrieben */
+    if (!window.fbq) {
+      var n = window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      if (!window._fbq) window._fbq = n;
+      n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+      var t = document.createElement('script'); t.async = true; t.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      document.head.appendChild(t);
+    }
+    window.fbq('init', META_PIXEL_ID);
+    window.fbq('track', 'PageView');
   }
 
   /* Conversion melden: fdConversion('gutschein', '119,00 €' | 119 | {cents:11900}, 'Transaktions-ID') */
@@ -58,11 +81,18 @@
   }
   window.fdConversion = function (art, wert, id) {
     if (!GADS_ID || !LABELS[art] || lesen() !== 'ja') return;
+    /* Neu laden der Bestätigungsseite zählt nicht doppelt */
+    if (id) { try { var k = 'fd_conv_' + art + '_' + id; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {} }
     var f = function () {
       var p = { send_to: GADS_ID + '/' + LABELS[art], currency: 'EUR' };
       var w = betrag(wert); if (w != null) p.value = w;
       if (id) p.transaction_id = String(id);
       gtag('event', 'conversion', p);
+      if (metaGeladen && window.fbq) {
+        var m = { currency: 'EUR', content_type: 'product', content_category: art };
+        if (w != null) m.value = w;
+        window.fbq('track', 'Purchase', m, id ? { eventID: art + '-' + id } : undefined);
+      }
     };
     if (geladen) f(); else { warteschlange.push(f); ladeTag(); }
   };
@@ -85,7 +115,10 @@
     }
     var d = document.createElement('div');
     d.id = 'fdcb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-live', 'polite'); d.setAttribute('aria-label', 'Cookie-Hinweis');
-    d.innerHTML = '<p>Ich nutze Google-Ads-Cookies, um den Erfolg meiner Werbung zu messen. <a href="datenschutz.html#cookies">Mehr erfahren</a></p>'
+    var text = META_PIXEL_ID
+      ? 'Ich nutze Cookies von Google und Meta (Instagram/Facebook), um den Erfolg meiner Werbung zu messen und sie passenden Menschen zu zeigen.'
+      : 'Ich nutze Google-Ads-Cookies, um den Erfolg meiner Werbung zu messen.';
+    d.innerHTML = '<p>' + text + ' <a href="datenschutz.html#cookies">Mehr erfahren</a></p>'
       + '<div class="fdcb-b"><button type="button" data-w="nein">Ablehnen</button><button type="button" data-w="ja">Akzeptieren</button></div>';
     d.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-w]'); if (!b) return;
