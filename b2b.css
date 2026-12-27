@@ -252,3 +252,31 @@
 .bf-cta .btn{width:100%;justify-content:center;padding:22px 26px;font-size:15px;text-align:center}
 .bf-cta .btn.btn-mailsend{display:inline-flex;align-items:center}
 .bf-cta .bf-note{margin-top:6px}
+
+/* Kompakter am Handy: Kacheln "Mehr von" zu zweit, Hilfe-Kasten auf der Firmenfitness-Seite weg (die Anfrage folgt direkt darunter) */
+@media(max-width:700px){
+  .snb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:30px}
+  .snb-c{aspect-ratio:1/1}
+  .snb-c:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:2/1}
+  .snb-c div{padding:16px 14px 15px}
+  .snb-c small{font-size:10px;letter-spacing:.14em}
+  .snb-c b{font-size:clamp(17px,5.6vw,22px);margin-top:5px;hyphens:manual}
+  .snb-c p,.snb-c em{display:none}
+  .ff .fq-help{display:none}
+  .fq-q{padding:18px 0}
+  .sez-chips{gap:7px}
+  .sez-chips span{padding:7px 11px;font-size:13px}
+  .sez-chips+.sez-k{margin-top:24px}
+  .sez-grid{gap:28px}
+  .sab-pull{margin-top:34px}
+}
+@media(max-width:700px){
+  .bfm-grid,.swf-grid{gap:12px;margin-top:30px}
+  .bfm-c{padding:20px 20px 19px}
+  .bfm-c h3{margin-top:8px}
+  .bfm-c p,.swf-c p{font-size:15px;line-height:1.55;margin-top:8px}
+  .bfm-c.own a.go{padding-top:14px}
+  .swf-c{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:14px;padding:20px}
+  .swf-c .n{grid-row:1/3;font-size:42px}
+  .swf-c h3{margin-top:4px}
+}

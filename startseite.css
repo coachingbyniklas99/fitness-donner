@@ -55,12 +55,14 @@ a.zb-i:focus-visible{outline:2px solid var(--blitz);outline-offset:2px}
   .h3-photo{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;min-width:0}
   .h3-photo img{object-position:55% 0%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 5%,#000 94%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 5%,#000 94%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}
   .h3-grid{display:block;padding-top:min(60vw,236px)}
+  /* Auf niedrigen Bildschirmen rückt der Text höher, damit der Cookie-Hinweis den Knopf nicht verdeckt */
+  .h3-grid{padding-top:clamp(92px,100svh - 462px,min(60vw,236px))}
   .h3-copy{padding:0 0 20px;max-width:none}
   .h3 .eyebrow{font-size:11px;letter-spacing:.18em;margin-bottom:8px;gap:8px}
   .h3 .eb-ort{display:none}
-  .h3 h1{margin-top:0}
+  .h3 h1{margin-top:0;font-size:min(46px,12.2vw)}
   .h3-more,.h3-sub{display:none}
-  .h3-lead{max-width:none;margin:14px 0 20px}
+  .h3-lead{max-width:none;margin:14px 0 20px;font-size:min(17px,4.3vw)}
   .h3-btns .btn-blitz{flex:1 1 auto}
   .h3 .zb{position:relative;z-index:2;background:none;border:0;padding:0 0 20px}
   .h3 .zb-grid{gap:8px}
@@ -88,10 +90,7 @@ a.zb-i:focus-visible{outline:2px solid var(--blitz);outline-offset:2px}
 .sw-b svg{width:20px;height:20px}
 .sw-track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px max(24px,calc((100vw - 1200px)/2 + 24px)) 6px;scroll-padding:0 max(24px,calc((100vw - 1200px)/2 + 24px));overscroll-behavior-x:contain}
 .sw-track::-webkit-scrollbar{display:none}
-.sw-track.pre{scroll-snap-type:none}
-.sw-card{flex:0 0 min(340px,78vw);scroll-snap-align:start;position:relative;display:block;background:var(--panel);border:1px solid var(--line);overflow:hidden;
-  opacity:0;transform:translate3d(56px,0,0) scale(.97);will-change:opacity,transform;transition:opacity .9s ease-out,transform 1.2s cubic-bezier(.22,1,.36,1),border-color .2s}
-.sw-card.in{opacity:1;transform:none;will-change:auto}
+.sw-card{flex:0 0 min(340px,78vw);scroll-snap-align:start;position:relative;display:block;background:var(--panel);border:1px solid var(--line);overflow:hidden;transition:border-color .2s}
 .sw-card:hover{border-color:var(--blitz)}
 .sw-img{aspect-ratio:4/3;overflow:hidden}
 .sw-img img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
@@ -104,7 +103,9 @@ a.zb-i:focus-visible{outline:2px solid var(--blitz);outline-offset:2px}
 .sw-dots{display:flex;gap:8px;justify-content:center;margin-top:22px}
 .sw-dots button{width:26px;height:4px;border:0;background:rgba(236,233,226,.22);cursor:pointer;padding:0}
 .sw-dots button[aria-current="true"]{background:var(--blitz)}
-@media(prefers-reduced-motion:reduce){.sw-card{opacity:1;transform:none;transition:none}}
+@media(prefers-reduced-motion:reduce){.sw-card,.sw-img img{transition:none}}
+/* Computer: alle vier nebeneinander, kein Slider */
+@media(min-width:1001px){.sw-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}.sw-ctl,.sw-dots{display:none}.sw-body h3{font-size:clamp(24px,2.1vw,30px)}}
 
 /* Studios */
 .st{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}

@@ -223,12 +223,14 @@ section.pz-galsec{padding:0 0 20px}
 /* Handy: Wandbild wie am Desktop, nur Ueberschrift und drei Zahlen-Kacheln (Stil Startseite) */
 .pz-zb{display:none}
 @media(max-width:700px){
-  .pz-hero.hero-top-m>.fade-img{height:470px}
+  .pz-hero.hero-top-m>.fade-img{height:250px}
   .pz-hero.hero-top-m>.fade-img::after{background:linear-gradient(180deg,var(--bg) 0,rgba(21,23,28,0) 8%),linear-gradient(0deg,var(--bg) 0,rgba(21,23,28,.85) 12%,rgba(21,23,28,.45) 30%,rgba(21,23,28,.08) 52%,rgba(21,23,28,0) 72%)}
   .pz-hero.hero-top-m>.wrap{margin-top:-100px;width:100%}
-  .pz-hero .hero-sub,.pz-hero .pz-hero-ctas,.pz-facts-hero{display:none}
-  .pz-zb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:26px}
+  .pz-hero .hero-sub,.pz-facts-hero,.pz-hero .pz-hero-ctas .btn-ghost{display:none}
+  .pz-hero .pz-hero-ctas{margin-top:20px}
+  .pz-hero .pz-hero-ctas .btn-blitz{width:100%}
+  .pz-zb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
   .pz-zb .zb-i{padding:12px 6px 10px;text-align:center;border:1px solid rgba(255,255,255,.09);border-radius:4px;background:rgba(21,23,28,.58);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-  .pz-zb .zb-n{font-family:var(--display);font-size:36px;line-height:1;color:var(--bone);text-transform:uppercase}
+  .pz-zb .zb-n{font-family:var(--display);font-size:28px;line-height:1;color:var(--bone);text-transform:uppercase}
   .pz-zb .zb-l{margin-top:5px;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blitz)}
 }

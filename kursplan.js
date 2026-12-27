@@ -121,7 +121,11 @@
       html += '<div class="kp-kopf"><b>' + WDL[dS.getDay()] + ', ' + dS.getDate() + '. ' + MON[dS.getMonth()] + '</b><span>'
         + (leer ? '' : liste.length ? liste.length + (liste.length === 1 ? ' Kurs' : ' Kurse') : 'keine Kurse') + '</span></div>';
 
-      if (leer) {
+      if (opts.daten && opts.daten.stoerung) {
+        html += '<div class="kp-bald"><div class="kp-bald-titel">Kursplan gerade nicht erreichbar.</div>'
+          + '<p>Das liegt nicht an dir. Lade die Seite in ein paar Minuten neu oder schreib mir kurz, dann trage ich dich ein.</p>'
+          + '<a class="btn btn-blitz btn-sm" href="https://wa.me/491776311404" target="_blank" rel="noopener">Per WhatsApp schreiben</a></div>';
+      } else if (leer) {
         html += '<div class="kp-bald"><div class="kp-bald-titel">Der Kursplan steht bald.</div>'
           + '<p>Die festen Kurszeiten im <a href="https://www.google.com/maps/search/?api=1&amp;query=Prinzenstra%C3%9Fe+2a%2C+42697+Solingen" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline dotted;text-underline-offset:3px" title="Adresse in Karten öffnen">Forged Studio</a> stimme ich gerade ab. Sobald sie stehen, findest du hier jeden Tag die Kurse mit freien Plätzen &ndash; direkt buchbar, als Einzelticket oder 5er- und 10er-Karte.</p>'
           + (document.querySelector('.kanal-header') ? '</div>' : '<p>Erhalte die neuesten Infos inklusive Early-Bird-Angebote im WhatsApp-Kanal.</p>'
