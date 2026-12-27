@@ -5447,64 +5447,71 @@ async function kursEarlybirdInfo(url, env) {
 /* ================================================================== */
 
 /**
- * Feste Prämien-Aktionen (z. B. für Mitglieder eines Coworking-Space). Gebucht wird ein einzelner
- * Termin aus der Liste, kostenlos, einmal pro E-Mail-Adresse. Der Platz zählt als
+ * Feste Gratis-Aktionen (z. B. für Mitglieder eines Coworking-Space). Gebucht wird ein einzelner
+ * Termin, kostenlos, einmal pro E-Mail-Adresse und Aktion. Der Platz zählt als
  * „Einzelticket (kostenlos)“ und erscheint so in der Verwaltung.
+ * Zur Auswahl stehen alle aktiven Kurse, deren Ort zu „ort“ passt, mit ihren Terminen von „von“ bis „bis“.
  */
 const KURS_PRAEMIEN = {
-  'nf-cowork': {
-    titel: 'New Forge Coworking',
-    label: 'Gratis-Training New Forge Coworking',
-    kurs: 'kq9fx3n8',
-    termine: ['2026-12-02', '2026-12-09', '2026-12-16'],
-    bis: '2026-12-16',
+  'nf-januar': {
+    titel: 'New Forge',
+    label: 'Gratis-Kurs New Forge im Januar',
+    ort: /forged studio/i,
+    von: '2027-01-01',
+    bis: '2027-01-31',
   },
 };
 
 function kursPraemieAus(code) {
   const c = String(code || '').trim().toLowerCase();
-  return KURS_PRAEMIEN[c] ? { code: c, ...KURS_PRAEMIEN[c] } : null;
+  return Object.prototype.hasOwnProperty.call(KURS_PRAEMIEN, c) ? { code: c, ...KURS_PRAEMIEN[c] } : null;
 }
 
-async function kursPraemieTermine(env, p, pr, kurs, eff, s, now) {
+async function kursPraemieKurse(env, p, pr) {
+  return (await kursLoadKurse(env, p.id)).filter((k) => k.aktiv && pr.ort.test(String(k.ort || '')));
+}
+
+async function kursPraemieTermine(env, p, pr, kurse, s, now) {
+  const heute = kursHeute(now);
+  const von = heute > pr.von ? heute : pr.von;
   const termine = [];
-  for (const d of pr.termine) {
-    const t = kursTerminAm(kurs, d);
-    if (!t) { termine.push({ datum: d, buchbar: false, frei: 0, abgesagt: true }); continue; }
-    const st = kursTerminStatus(t, await kursGetTermin(env, p.id, kurs.id, d), kurs, eff, s.buchungsschluss_min, now);
-    termine.push({ datum: d, start: t.start, ende: t.ende, abgesagt: st.abgesagt, buchbar: st.buchbar, frei: st.buchbar ? st.frei : 0 });
+  for (const kurs of kurse) {
+    const eff = kursEffektiv(kurs, s);
+    for (const t of kursTermine(kurs, von, pr.bis)) {
+      const st = kursTerminStatus(t, await kursGetTermin(env, p.id, kurs.id, t.datum), kurs, eff, s.buchungsschluss_min, now);
+      termine.push({
+        kurs: kurs.id, titel: kurs.titel, datum: t.datum, start: t.start, ende: t.ende,
+        abgesagt: st.abgesagt, buchbar: st.buchbar, frei: st.buchbar ? st.frei : 0,
+      });
+    }
   }
-  return termine;
+  return termine.sort((a, b) => (a.datum + a.start < b.datum + b.start ? -1 : 1));
 }
 
-/** GET /api/kurse/praemie?p=…&c=… – Infos und freie Plätze für die Prämien-Seite. */
+/** GET /api/kurse/praemie?p=…&c=… – Infos und freie Plätze für die Gratis-Kurs-Seite. */
 async function kursPraemieInfo(url, env) {
   const p = kursProviderAus(url.searchParams.get('p'));
   if (!p) return kursFehler('Unbekannte Anbieterin.', 404);
   const pr = kursPraemieAus(url.searchParams.get('c'));
   if (!pr) return kursFehler('Dieser Link ist nicht gültig.', 404);
-  const kurs = await kursFind(env, p.id, pr.kurs);
-  if (!kurs || !kurs.aktiv) return json({ offen: false, titel: pr.titel });
   const now = Date.now();
   const s = await kursSettings(env, p.id);
-  const eff = kursEffektiv(kurs, s);
-  const termine = await kursPraemieTermine(env, p, pr, kurs, eff, s, now);
-  const abgelaufen = !!(pr.bis && kursHeute(now) > pr.bis);
+  const kurse = await kursPraemieKurse(env, p, pr);
+  const termine = await kursPraemieTermine(env, p, pr, kurse, s, now);
+  const abgelaufen = kursHeute(now) > pr.bis;
   return json({
     offen: !abgelaufen && termine.some((t) => t.buchbar && t.frei > 0),
     abgelaufen,
     titel: pr.titel,
-    regulaer_cents: eff.tageskarte_cents,
-    anbieterin: p.name,
-    kurs: {
-      id: kurs.id, titel: kurs.titel, kurz: kurs.kurz || '', beschreibung: kurs.beschreibung || '', raum: kurs.raum || '',
-      ort: kurs.ort || '', adresse: kurs.adresse || '', minuten: Number(kurs.minuten || 60), bild: kurs.bild || '',
-    },
+    kurse: kurse.map((k) => ({
+      id: k.id, titel: k.titel, raum: k.raum || '', ort: k.ort || '', adresse: k.adresse || '',
+      minuten: Number(k.minuten || 60), regulaer_cents: kursEffektiv(k, s).tageskarte_cents,
+    })),
     termine,
   });
 }
 
-/** POST /api/kurse/praemie {p, c, datum, name, email, phone} – kostenlosen Platz direkt buchen. */
+/** POST /api/kurse/praemie {p, c, kurs, datum, name, email} – kostenlosen Platz direkt buchen. */
 async function kursPraemieBuchen(request, env) {
   const body = await request.json().catch(() => ({}));
   if (body.website) return json({ ok: true });   // Honeypot für Bots
@@ -5513,15 +5520,15 @@ async function kursPraemieBuchen(request, env) {
   const pr = kursPraemieAus(body.c);
   if (!pr) return kursFehler('Dieser Link ist nicht gültig.', 404);
   const now = Date.now();
-  if (pr.bis && kursHeute(now) > pr.bis) return kursFehler('Dieses Angebot ist leider abgelaufen.', 410);
+  if (kursHeute(now) > pr.bis) return kursFehler('Dieses Angebot ist leider abgelaufen.', 410);
   const datum = String(body.datum || '');
-  if (pr.termine.indexOf(datum) === -1) return kursFehler('Bitte wähle einen der angebotenen Termine.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || datum < pr.von || datum > pr.bis) return kursFehler('Bitte wähle einen der angebotenen Termine.');
   const name = clean(body.name, 80);
   const email = String(body.email || '').trim().toLowerCase();
   if (!name) return kursFehler('Bitte gib deinen Namen an.');
   if (!isEmail(email)) return kursFehler('Bitte gib eine gültige E-Mail-Adresse an.');
-  const kurs = await kursFind(env, p.id, pr.kurs);
-  if (!kurs || !kurs.aktiv) return kursFehler('Diesen Kurs gibt es nicht (mehr).', 404);
+  const kurs = (await kursPraemieKurse(env, p, pr)).find((k) => k.id === String(body.kurs || ''));
+  if (!kurs) return kursFehler('Diesen Kurs gibt es nicht (mehr).', 404);
   const t = kursTerminAm(kurs, datum);
   if (!t || t.ausfall) return kursFehler('An diesem Tag findet der Kurs nicht statt.', 409);
   const s = await kursSettings(env, p.id);
@@ -5531,12 +5538,16 @@ async function kursPraemieBuchen(request, env) {
     id: randomToken(16), token: randomToken(24), provider: p.id, art: 'manuell', label: pr.label,
     kurs: kurs.id, kurs_titel: kurs.titel, termine: [datum], preis_cents: 0, gutschein: null, offen_cents: 0,
     status: 'bestaetigt', kunde: { name, email, phone: clean(body.phone, 40) }, created: jetzt, bezahlt_at: jetzt,
-    gueltig_bis: datum, widerruf_ausgeschlossen: true, notiz: 'Gratis-Training ' + pr.titel, erstattungen: [], praemie: pr.code,
+    gueltig_bis: datum, widerruf_ausgeschlossen: true, notiz: pr.label, erstattungen: [], praemie: pr.code,
   };
   const key = K.praemie(p.id, pr.code, email);
   let fehler = '';
   await kursMitSperre(env, p.id, 'praemie-' + pr.code, async () => {
-    if (await env.VOUCHERS.get(key)) { fehler = 'Mit dieser E-Mail-Adresse wurde das Gratis-Training schon eingelöst.'; return; }
+    // Einmal pro Adresse. Wer seinen Platz wieder freigegeben hat (oder dessen Termin abgesagt wurde), darf neu wählen.
+    const alt = JSON.parse((await env.VOUCHERS.get(key)) || 'null');
+    if (alt && (!alt.kurs || kursSitzDerBestellung(await kursGetTermin(env, p.id, alt.kurs, alt.datum), alt.order, true))) {
+      fehler = 'Mit dieser E-Mail-Adresse ist der Gratis-Kurs schon gebucht.'; return;
+    }
     await kursMitSperre(env, p.id, kurs.id, async () => {
       const doc = await kursGetTermin(env, p.id, kurs.id, datum);
       const st = kursTerminStatus(t, doc, kurs, eff, s.buchungsschluss_min, now);
@@ -5549,13 +5560,15 @@ async function kursPraemieBuchen(request, env) {
       doc.plaetze.push(kursNeuerSitz({ order: o.id, quelle: 'tageskarte_gratis', status: 'gebucht', bis: 0, name, email, phone: o.kunde.phone, wert_cents: 0, wert_gutschein_cents: 0, notiz: o.notiz }));
       await kursPutTermin(env, p.id, doc);
     });
-    if (!fehler) await kursPut(env, key, JSON.stringify({ order: o.id, datum, at: jetzt }));
+    if (!fehler) await kursPut(env, key, JSON.stringify({ order: o.id, kurs: kurs.id, datum, at: jetzt }));
   });
   if (fehler) return kursFehler(fehler, 409);
   await kursPutBestellung(env, p.id, o);
   await kursKundeMerken(env, p.id, o.kunde, o.id);
+  // Zugang zum Mitgliederbereich (Anmeldung per E-Mail-Code, siehe ptKundeFinden)
+  await env.VOUCHERS.put(`kurs:${p.id}:mitglied:${email}`, JSON.stringify({ name, at: jetzt }), { expirationTtl: 365 * 86400 });
   try { await kursMailBestaetigung(env, p, kurs, o); } catch (err) { console.error('Prämie: Bestätigung', err); }
-  try { await kursMailInhaber(env, p, kurs, o, 'Gratis-Training gebucht'); } catch (err) { console.error('Prämie: Inhaber-Mail', err); }
+  try { await kursMailInhaber(env, p, kurs, o, 'Gratis-Kurs gebucht'); } catch (err) { console.error('Prämie: Inhaber-Mail', err); }
   return json({ ok: true, datum, start: t.start, ende: t.ende, kurs: kurs.titel, link: kursLink(p, o) });
 }
 
@@ -12520,7 +12533,9 @@ async function kursMailBestaetigung(env, p, kurs, o) {
   const karte = o.art === 'karte5' || o.art === 'karte10';
   const vor = esc(firstName(o.kunde.name));
   const viele = termine.length > 1;
-  const bezahlt = o.art === 'kartebuchung' ? `Bezahlt mit Karte ${esc(o.karte_code)}`
+  const gratis = !!o.praemie;
+  const bezahlt = gratis ? `Kostenlos &middot; ${esc(o.label)}`
+    : o.art === 'kartebuchung' ? `Bezahlt mit Karte ${esc(o.karte_code)}`
     : o.art === 'inklusiv' ? 'Inklusive (Personal-Training-Karte)'
     : o.offen_cents > 0 ? `${esc(o.label || KURS_LABEL[o.art] || o.art)} &middot; ${fmtEur(o.offen_cents)} bezahlt`
     : `${esc(o.label || KURS_LABEL[o.art] || o.art)} &middot; bereits beglichen`;
@@ -12546,7 +12561,8 @@ async function kursMailBestaetigung(env, p, kurs, o) {
     box,
     button: { text: 'Termin verwalten', href: kursLink(p, o) },
     zusatz: 'Die Kalenderdatei hängt an dieser Mail: einmal antippen, dann steht der Termin im Kalender.',
-    hinweise: `${absage}<br><b>Am Vortag</b> bekommst du eine kurze Erinnerung.`,
+    hinweise: `${absage}<br><b>Am Vortag</b> bekommst du eine kurze Erinnerung.`
+      + (gratis ? `<br><br><b>Dein Mitgliederbereich:</b> Unter <a href="${esc(p.site)}/mitglied.html" style="color:#15171C">fitnessdonner.de/mitglied.html</a> meldest du dich mit dieser E-Mail-Adresse an (du bekommst einen Code) und kannst auch andere Kurse buchen.` : ''),
     klein: mnKlein(env, p, o, o.art !== 'kartebuchung'),
     vorschau: `${kurs.titel} · ${kursDatumLang(termine[0].datum)} ${termine[0].start} Uhr`,
   });
@@ -12790,6 +12806,10 @@ async function ptKundeFinden(env, email) {
       } while (c2 && rr < 4);
     }
   }
+  if (!hat || !name) {
+    const m = JSON.parse((await env.VOUCHERS.get(`kurs:niklas:mitglied:${email}`)) || 'null');   // Gratis-Kurs
+    if (m) { hat = true; if (!name) name = m.name || ''; }
+  }
   if (!hat && (await env.VOUCHERS.get(`once:probe:${email}`))) hat = true;
   if (!hat && (await kaEinwilligung(env, email))) hat = true;   // KOERPER-PDF-HOOK: wer eine Auswertung bekommt, kann sich anmelden
   return hat ? { name, phone, heute } : null;
@@ -13007,7 +13027,31 @@ async function ptMitgliedRoute(request, env) {
   termine.sort((a, b) => (a.datum + a.start < b.datum + b.start ? -1 : 1));
 
   const probeVergeben = !!(await env.VOUCHERS.get(`once:probe:${email}`));
-  return json({ ok: true, karten: kartenOut, termine, vergangen, probe_moeglich: !probeVergeben, person });
+  const kurse = await ptKursTermine(env, p, email, person);
+
+  return json({ ok: true, karten: kartenOut, termine, kurse, vergangen, probe_moeglich: !probeVergeben, person });
+}
+
+/** Kommende Kurstermine ohne Kurskarte (Einzelticket, Gratis-Kurs …) zu dieser Adresse. Kartenbuchungen zeigt die Karte selbst. */
+async function ptKursTermine(env, p, email, person) {
+  const kunde = JSON.parse((await env.VOUCHERS.get(K.kunde(p.id, email))) || 'null');
+  if (!kunde) return [];
+  if (!person.name && kunde.name) person.name = kunde.name;
+  const heute = kursHeute();
+  const out = [];
+  for (const id of (kunde.bestellungen || []).slice(-20)) {
+    const o = await kursGetBestellung(env, p.id, id);
+    if (!o || o.status !== 'bestaetigt' || o.karte_code) continue;
+    const kurs = await kursFind(env, p.id, o.kurs);
+    if (!kurs) continue;
+    for (const datum of o.termine || []) {
+      if (datum < heute) continue;
+      const t = kursTerminAm(kurs, datum);
+      if (!t || t.ausfall || !kursSitzDerBestellung(await kursGetTermin(env, p.id, kurs.id, datum), o.id, true)) continue;
+      out.push({ titel: kurs.titel, datum, start: t.start, ende: t.ende, ort: kurs.ort || '', link: kursLink(p, o) });
+    }
+  }
+  return out.sort((a, b) => (a.datum + a.start < b.datum + b.start ? -1 : 1));
 }
 
 async function ptTerminSicht(b, env, heute) {

@@ -447,7 +447,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       /* Nur Personal Training, keine Kurskarte: Startseite ohne Kartenzeile */
       el('mKarte').hidden = true; el('mHinweis').hidden = true;
       el('mListe').innerHTML = ''; el('mListe').hidden = true; el('mAbsNote').hidden = true; el('mAlt').innerHTML = ''; el('mAltBox').hidden = true;
-      el('mGeb').hidden = !(S.pt && (S.pt.termine || []).length);
+      el('mGeb').hidden = !(S.pt && ((S.pt.termine || []).length || (S.pt.kurse || []).length));
       var v0 = vorname(c); el('mGruss').textContent = 'Hi' + (v0 ? ' ' + v0 : '') + ','; el('mSub').textContent = 'Such dir deine n\u00e4chste Session aus.';
       angebot(); return;
     }
@@ -647,12 +647,14 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   /* Personal-Training-Termine auch unter &bdquo;Meine Termine&ldquo; auf der Startseite */
   function ptStartListe() {
     var box = el('mPtListe'); if (!box) return;
-    var t = (S.pt && S.pt.termine) || [];
-    box.innerHTML = t.map(function (x) {
+    var t = (S.pt && S.pt.termine) || [], kt = (S.pt && S.pt.kurse) || [];
+    box.innerHTML = kt.map(function (x) {
+      return '<li><div><div class="d">' + esc(x.titel) + '</div><div class="z">' + ptZeit(x) + (x.ort ? ', ' + esc(x.ort) : '') + ' <a class="ku-glink" href="' + esc(x.link) + '">Verwalten</a></div></div><div><span class="ku-badge ok">gebucht</span></div></li>';
+    }).join('') + t.map(function (x) {
       return '<li><div><div class="d">' + esc(x.label || 'Personal Training') + '</div><div class="z">' + ptZeit(x) + (ptOrt(x) ? ', ' + ptOrt(x) : '') + ' <a class="ku-glink" href="#training" data-v="training">Details</a></div></div><div><span class="ku-badge ok">gebucht</span></div></li>';
     }).join('');
-    box.hidden = !t.length;
-    if (t.length) el('mGeb').hidden = false;
+    box.hidden = !(t.length || kt.length);
+    if (t.length || kt.length) el('mGeb').hidden = false;
     var an = el('mAnalyse');
     if (an) { an.innerHTML = analyseHtml(); an.hidden = !an.innerHTML; analyseKnopf(an); }
     /* Mit freier PT-Karte: Termin direkt von der Startseite buchen */
@@ -874,7 +876,8 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     if (c.abgelaufen || c.frei < 1) {
       var einzel = tk && tk.aktiv && t.frei > 0 && t.tageskarte_offen;
       hinweis = '<b>' + (c.abgelaufen ? 'Deine Karte ist abgelaufen.' : 'Alle Einheiten deiner Karte sind gebucht.') + '</b> ' + (c.abgelaufen ? 'Mit einer neuen Karte oder einem Einzelticket kannst du trotzdem buchen.' : 'Sag einen Kurs ab oder kauf eine neue Karte.');
-      aktion = '<button type="button" class="btn btn-blitz" id="cKauf">Neue Karte kaufen</button>' + (einzel ? '<a class="btn btn-ghost" href="' + wl + '">Einzelticket ' + euro(tk.cents) + '</a>' : '');
+      if (c.pt_only) hinweis = '<b>Du hast noch keine Kurskarte.</b> Buch mit einer Karte oder einem Einzelticket.';
+      aktion = '<button type="button" class="btn btn-blitz" id="cKauf">' + (c.pt_only ? 'Kurskarte kaufen' : 'Neue Karte kaufen') + '</button>' + (einzel ? '<a class="btn btn-ghost" href="' + wl + '">Einzelticket ' + euro(tk.cents) + '</a>' : '');
     } else if (t.frei < 1) {
       hinweis = 'Dieser Termin ist ausgebucht. Auf die Warteliste kommst du &uuml;ber die Kursbuchung.';
       aktion = '<a class="btn btn-blitz" href="' + wl + '">Zur Warteliste</a>';
