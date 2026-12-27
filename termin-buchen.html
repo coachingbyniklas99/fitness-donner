@@ -23,9 +23,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=61">
 <link rel="stylesheet" href="gutschein.css?v=5">
-<link rel="stylesheet" href="termin.css?v=17">
+<link rel="stylesheet" href="termin.css?v=18">
 <script>
-/* Auswahl "Personal Training oder Kurse" bei jedem neuen Aufruf zeigen. Ausnahmen: Vorauswahl (?art=, ?code=), Rückkehr von der
+/* Auswahl "Kurse, Personal Training oder Körperanalyse" bei jedem neuen Aufruf zeigen. Ausnahmen: Vorauswahl (?art=, ?code=), Rückkehr von der
    Zahlung (?abgebrochen) sowie Neuladen oder Zurück-Taste mitten in einer laufenden Buchung. */
 (function () {
   try {
@@ -136,23 +136,29 @@
   </div>
 </header>
 
-<!-- Auswahl: Personal Training oder Kurse -->
+<!-- Auswahl: Kurse, Personal Training oder Körperanalyse -->
 <section class="wahl-section" id="wahl">
   <div class="wrap">
-    <h2>Wobei m&ouml;chtest du dabei sein?</h2>
+    <h2>Was darf es sein?</h2>
     <div class="wahl-grid">
-      <button type="button" class="wahl-kachel" id="wahlPt">
-        <span class="tk-type-name">Personal Training</span>
-        <span class="wahl-preis">ab 39&nbsp;&euro;</span>
-        <span class="tk-type-desc">60 Minuten 1:1 mit mir, mit Probetraining. Solingen, K&ouml;ln oder Neuss.</span>
-        <span class="wahl-go">Termin aussuchen &rarr;</span>
-      </button>
       <a class="wahl-kachel" href="kurse.html" id="wahlKurse">
         <span class="tk-type-name">Kurse</span>
         <span class="wahl-preis">ab 14&nbsp;&euro; <small>pro Termin</small></span>
         <span class="tk-type-desc">Gemeinsam trainieren in Solingen. Einzelticket oder Karte, mit Karte zahlst du weniger.</span>
         <span class="wahl-go">Zum Kursplan &rarr;</span>
       </a>
+      <button type="button" class="wahl-kachel" id="wahlPt">
+        <span class="tk-type-name">Personal Training</span>
+        <span class="wahl-preis">ab 39&nbsp;&euro;</span>
+        <span class="tk-type-desc">60 Minuten 1:1 mit mir, mit Probetraining. Solingen, K&ouml;ln oder Neuss.</span>
+        <span class="wahl-go">Termin aussuchen &rarr;</span>
+      </button>
+      <button type="button" class="wahl-kachel" id="wahlAnalyse">
+        <span class="tk-type-name">K&ouml;rperanalyse</span>
+        <span class="wahl-preis" id="wahlAnalysePreis">39&nbsp;&euro;</span>
+        <span class="tk-type-desc">30 Minuten Messung mit SECA: Muskeln, Fett und Wasser. Im Forged Studio Solingen.</span>
+        <span class="wahl-go">Termin aussuchen &rarr;</span>
+      </button>
     </div>
   </div>
 </section>
@@ -189,7 +195,7 @@
 
     <!-- ---------- Schritt 1 ---------- -->
     <div class="gs-form tk-panel" data-panel="1">
-      <a href="#" class="tk-zurwahl" id="zurWahl">&larr; Personal Training oder Kurse</a>
+      <a href="#" class="tk-zurwahl" id="zurWahl">&larr; Zur &Uuml;bersicht</a>
       <h2>Was m&ouml;chtest du buchen?</h2>
       <p class="gs-sub">Neu hier? Starte mit dem Probetraining &ndash; die 39&nbsp;&euro; ziehe ich dir vom ersten Training ab.</p>
 
@@ -725,6 +731,10 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       if (state.prices.analyse > 0) {
         document.querySelector('[data-price="analyse"]').textContent = eur(state.prices.analyse);
         document.querySelector('.tk-type[data-type="analyse"]').hidden = false;
+        el('wahlAnalysePreis').textContent = eur(state.prices.analyse);
+      } else {
+        el('wahlAnalyse').hidden = true;
+        if (state.type === 'analyse') { state.nachLaden = null; typKlick('probe'); goStep(1); }
       }
       Object.keys(state.cards).forEach(function (k) {
         var e = document.querySelector('[data-price="' + k + '"]');
@@ -741,6 +751,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       renderCalendar();
       if (draft) finishRestore(draft);
       else if (state.directStep) goStep(state.directStep);
+      state.geladen = true;
+      if (state.nachLaden && state.prices.analyse > 0) state.nachLaden();
     })
     .catch(function () {
       el('slotLoading').hidden = true;
@@ -1513,7 +1525,18 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     document.documentElement.classList.remove('wahl');
     window.scrollTo({ top: 0, behavior: 'smooth' });     // Foto und Überschrift bleiben bei der Kartenauswahl sichtbar
   }
-  el('wahlPt').onclick = wahlSchliessen;
+  // Termine evtl. noch nicht geladen: dann die Wahl nach dem Laden noch einmal anwenden (ein alter Entwurf würde sie sonst überschreiben)
+  function waehle(fn) { fn(); if (!state.geladen) state.nachLaden = fn; }
+  function typKlick(t) { document.querySelector('.tk-type[data-type="' + t + '"]').click(); }
+  el('wahlPt').onclick = function () {
+    wahlSchliessen();
+    waehle(function () { if (state.type === 'analyse') { typKlick('probe'); goStep(1); } });
+  };
+  // Körperanalyse ist mit der Kachel schon gewählt: direkt zur Terminwahl
+  el('wahlAnalyse').onclick = function () {
+    wahlSchliessen();
+    waehle(function () { typKlick('analyse'); goStep(2); });
+  };
   el('zurWahl').onclick = function (e) {
     e.preventDefault();
     document.documentElement.classList.add('wahl');
