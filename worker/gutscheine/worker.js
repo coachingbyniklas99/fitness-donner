@@ -2839,67 +2839,8 @@ async function xmPdfAlt(v, env) { const cfg = config(env), d = v.design, c = d ?
 }
 
 function mailShell(headline, inner, env, vorschau, opt) {
-  const cfg = config(env);
-  const host = cfg.siteOrigin.replace('https://', '');
-  /* Fuer E-Mail-Clients gelten andere Regeln als fuers Web:
-     - keine rgba()-Farben, Outlook rendert sie nicht (deshalb ueberall Hex)
-     - Tabellen brauchen width/cellpadding/cellspacing als Attribut, nicht nur im CSS
-     - die Vorschauzeile steht versteckt ganz oben, sonst zieht sich der Client
-       den ersten sichtbaren Text aus dem Layout. */
-  return `<!DOCTYPE html>
-<html lang="de" xmlns:v="urn:schemas-microsoft-com:vml">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<meta name="supported-color-schemes" content="dark light">
-<title>${esc(headline)}</title>
-</head>
-<body style="margin:0;padding:0;background-color:#15171C;-webkit-text-size-adjust:100%">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px">${esc(vorschau || headline)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#15171C">
-  <tr><td align="center" style="padding:28px 14px">
-    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#ECE9E2;font-size:16px;line-height:1.6">
-
-      <tr><td style="padding:0 0 24px">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-          <tr><td>
-            <div style="font-size:11px;letter-spacing:.46em;color:#ECE9E2;font-weight:600">FITNESS</div>
-            <div style="font-size:30px;letter-spacing:.04em;color:#ECE9E2;font-weight:800;line-height:1.1">DONNER</div>
-            <div style="font-size:0;line-height:0">&nbsp;</div>
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-              <td height="4" width="118" style="background-color:#EFB92E;font-size:0;line-height:0">&nbsp;</td>
-            </tr></table>
-          </td></tr>
-        </table>
-      </td></tr>
-
-      <tr><td style="background-color:#1C1F26;border-top:3px solid #EFB92E;padding:28px 26px 30px">
-        <h1 style="margin:0 0 16px;font-size:21px;line-height:1.3;font-weight:800;color:#ECE9E2">${headline}</h1>
-        ${inner}
-      </td></tr>
-
-      ${opt && opt.ohneFragen ? '' : `<tr><td style="padding:22px 26px 0;color:#9AA0AB;font-size:13px;line-height:1.7">
-        Fragen? Ruf einfach an: <a href="tel:+491776311404" style="color:#EFB92E;text-decoration:none">${esc(cfg.ownerPhone)}</a>
-        &nbsp;oder antworte direkt auf diese Mail.
-      </td></tr>`}
-
-      <tr><td style="padding:20px 26px 0">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-          <tr><td height="1" style="background-color:#2E323B;font-size:0;line-height:0">&nbsp;</td></tr>
-        </table>
-      </td></tr>
-
-      <tr><td style="padding:16px 26px 0;color:#767C87;font-size:12px;line-height:1.8">
-        ${esc(cfg.ownerName)} &middot; <a href="${cfg.siteOrigin}" style="color:#767C87">${esc(host)}</a><br>
-        <a href="${cfg.siteOrigin}/impressum.html" style="color:#767C87">Impressum</a> &middot;
-        <a href="${cfg.siteOrigin}/datenschutz.html" style="color:#767C87">Datenschutz</a>
-      </td></tr>
-
-    </table>
-  </td></tr>
-</table>
-</body></html>`;
+  // Alle Mails im hellen Design, auch die an den Inhaber (mnHell2 passt die Farben im Inhalt an).
+  return mailShellNeu(headline, inner, env, vorschau, opt);
 }
 
 /* Die Vorlagen sind mit Entitaeten geschrieben (&auml; und Co.), damit sie in jedem
@@ -13296,7 +13237,7 @@ async function kursMailErstattungBestaetigung(env, p, kurs, o, e) {
 
 /* ===== MAIL-PT-GUTSCHEIN-NEU: heller Rahmen fuer Personal-Training-, Gutschein- und Karten-Mails =====
    Die alten Funktionen rufen weiter mailShell(...) auf; apply-pt.js tauscht den Aufruf
-   in den Kundenmails gegen mailShellNeu(...) aus. Mails an Niklas selbst bleiben dunkel. */
+   in den Kundenmails gegen mailShellNeu(...) aus. Seit 27.12.2026 ist auch mailShell hell. */
 
 /** Dunkle Mail-Teile hell umfaerben. Dunkle Gutschein-Karten (mit Goldrand) bleiben unberuehrt. */
 function mnHell2(html) {
