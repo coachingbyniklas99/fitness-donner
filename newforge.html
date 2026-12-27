@@ -9,11 +9,11 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#15171C">
-<title>1 Training geschenkt | Fitness Donner</title>
-<meta name="description" content="Für Mitglieder des New Forge Coworking: ein kostenloses Training bei Pulse &amp; Power im Forged Studio.">
+<title>1 Kurs geschenkt | Fitness Donner</title>
+<meta name="description" content="Für alle aus dem New Forge: im Januar ein Kurs im Forged Studio kostenlos.">
 <link rel="stylesheet" href="style.css?v=61">
 <link rel="stylesheet" href="early-bird.css?v=3">
-<link rel="stylesheet" href="praemie.css?v=1">
+<link rel="stylesheet" href="praemie.css?v=2">
 <script src="consent.js?v=3" defer></script>
 </head>
 <body>
@@ -29,14 +29,16 @@
 </nav>
 
 <main>
-<header class="eb-hero">
-  <img class="eb-bg" id="prBg" src="newforge-kursraum.webp" width="1600" height="1000" alt="" fetchpriority="high">
+<header class="eb-hero pr-hero">
   <div class="wrap eb-in">
     <div class="eb-text">
-      <div class="eyebrow" id="prEye">Exklusiv für New Forge Coworking</div>
-      <h1>1 Training.<br><em>Geschenkt.</em></h1>
-      <p class="hero-sub" id="prSub">Ein kostenloses Training im Forged Studio.</p>
-      <ul class="eb-facts" id="prFacts" hidden></ul>
+      <div class="eyebrow">Nur f&uuml;r alle aus dem New Forge</div>
+      <h1>1 Kurs.<br><em>Geschenkt.</em></h1>
+      <p class="hero-sub">Komm im Januar einmal kostenlos in meinen Kurs im Forged Studio. Such dir einen Termin aus, fertig.</p>
+      <figure class="pr-foto">
+        <img src="abklatschen-1100.webp" srcset="abklatschen-700.webp 700w, abklatschen-1100.webp 1100w, abklatschen-1600.webp 1600w" sizes="(max-width:980px) 100vw, 560px" width="1100" height="791" alt="Niklas klatscht nach dem Training lachend ab" fetchpriority="high">
+        <figcaption>Ich freu mich auf dich. Niklas</figcaption>
+      </figure>
     </div>
 
     <div class="eb-card" id="prCard" aria-live="polite">
@@ -51,8 +53,9 @@
       <div id="prOk" hidden>
         <div class="pr-ok-t">Du bist dabei!</div>
         <p id="prOkP"></p>
-        <a class="btn btn-blitz" id="prOkLink" href="#">Meine Kursbuchung</a>
-        <p class="eb-klein">Die Best&auml;tigung mit Kalenderdatei ist unterwegs in dein Postfach. Schau notfalls im Spam-Ordner nach.</p>
+        <p>Die Best&auml;tigung mit Kalenderdatei ist unterwegs in dein Postfach. Schau notfalls im Spam-Ordner nach.</p>
+        <a class="btn btn-blitz" href="mitglied.html">Zum Mitgliederbereich</a>
+        <p class="eb-klein">Dort meldest du dich mit derselben E-Mail-Adresse an und kannst auch andere Kurse buchen. <a id="prOkLink" href="#">Diesen Termin verwalten</a></p>
       </div>
 
       <div id="prAn" hidden>
@@ -70,17 +73,13 @@
         <p class="pr-wahl">W&auml;hl deinen Termin:</p>
         <div class="pr-termine" id="prTermine" role="radiogroup" aria-label="Termin"></div>
         <form id="prForm" novalidate>
-          <div class="eb-row">
-            <div class="eb-field"><label for="prName">Name <span>*</span></label><input type="text" id="prName" autocomplete="name" required></div>
-            <div class="eb-field"><label for="prMail">E-Mail <span>*</span></label><input type="email" id="prMail" autocomplete="email" required></div>
-          </div>
-          <div class="eb-field"><label for="prTel">Telefon <em>(optional)</em></label><input type="tel" id="prTel" autocomplete="tel"><small>Falls ein Termin kurzfristig ausf&auml;llt.</small></div>
+          <div class="eb-field"><label for="prName">Name</label><input type="text" id="prName" autocomplete="name" required></div>
+          <div class="eb-field"><label for="prMail">E-Mail</label><input type="email" id="prMail" autocomplete="email" required></div>
           <input type="text" id="prWeb" name="website" tabindex="-1" autocomplete="off" class="pr-hp" aria-hidden="true">
-          <div class="eb-err" id="prErr" hidden></div>
+          <div class="eb-err" id="prErr" role="alert" hidden></div>
           <button type="submit" class="btn btn-blitz eb-btn" id="prBtn">Kostenlos anmelden</button>
-          <p class="eb-klein">Ohne Bezahlung, ohne Abo. Ein kostenloses Training pro Person. Es gelten die <a href="buchungsbedingungen.html" target="_blank" rel="noopener">Buchungsbedingungen</a> und der <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a>.</p>
+          <p class="eb-klein">Ohne Bezahlung, ohne Abo. Ein Kurs pro Person. Es gelten die <a href="buchungsbedingungen.html" target="_blank" rel="noopener">Buchungsbedingungen</a> und der <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a>.</p>
         </form>
-        <div class="pr-wa">Lieber per WhatsApp? <a id="prWa" href="https://wa.me/491776311404" target="_blank" rel="noopener">Schick mir Name, E-Mail und Wunschtermin</a> an 0177&nbsp;6311404.</div>
       </div>
     </div>
   </div>
@@ -89,17 +88,16 @@
 <section class="eb-info">
   <div class="wrap">
     <div class="eb-steps">
-      <div class="eb-step"><span>1</span><h3>Termin w&auml;hlen</h3><p>Such dir einen der Termine aus und trag Name und E-Mail ein. Dein Platz ist sofort reserviert.</p></div>
-      <div class="eb-step"><span>2</span><h3>Mail mit Kalenderdatei</h3><p>Du bekommst gleich eine Best&auml;tigung mit dem Termin zum Antippen in deinen Kalender.</p></div>
-      <div class="eb-step"><span>3</span><h3>Losgehen</h3><p>Komm in bequemer Kleidung, mit Wasser und Handtuch. Einsteiger sind genauso willkommen wie Ge&uuml;bte.</p></div>
+      <div class="eb-step"><span>1</span><h3>Termin w&auml;hlen</h3><p>Such dir einen Termin aus und trag Name und E-Mail ein. Dein Platz ist sofort reserviert.</p></div>
+      <div class="eb-step"><span>2</span><h3>Mail bekommen</h3><p>Du bekommst gleich die Best&auml;tigung mit Kalenderdatei.</p></div>
+      <div class="eb-step"><span>3</span><h3>Mittrainieren</h3><p>Bring bequeme Kleidung, Wasser und Handtuch mit. Einsteiger sind genauso willkommen wie Ge&uuml;bte.</p></div>
     </div>
     <div class="eb-gut">
       <h2>Gut zu wissen</h2>
       <ul>
-        <li><b>Ein Training geschenkt.</b> Normalerweise kostet ein Training <span class="pr-preis-txt">18 &euro;</span>. F&uuml;r dich ist es kostenlos, einmal pro Person.</li>
-        <li><b>Du kannst doch nicht?</b> &Uuml;ber &bdquo;Meine Kursbuchung&ldquo; in der Best&auml;tigungsmail gibst du deinen Platz frei, damit jemand anderes nachr&uuml;cken kann.</li>
-        <li><b>Kleine Gruppe.</b> H&ouml;chstens 12 Pl&auml;tze pro Termin. Ist ein Termin voll, steht es hier.</li>
-        <li><b>Lust auf mehr?</b> Alle weiteren Termine, Einzeltickets und Karten findest du auf der <a href="kurse.html">Kursseite</a>.</li>
+        <li><b>Du kannst doch nicht?</b> Gib deinen Platz &uuml;ber &bdquo;Termin verwalten&ldquo; in der Mail frei. Dann kannst du dir hier einen neuen Termin aussuchen.</li>
+        <li><b>Kleine Gruppe.</b> Die Pl&auml;tze sind begrenzt. Ist ein Termin voll, steht es oben.</li>
+        <li><b>Lust auf mehr?</b> Im <a href="mitglied.html">Mitgliederbereich</a> buchst du weitere Kurse.</li>
       </ul>
     </div>
   </div>
@@ -148,7 +146,7 @@
     </div>
   </div>
 </footer>
-<script>window.FD_PRAEMIE_CODE = 'nf-cowork';</script>
-<script src="praemie.js?v=2"></script>
+<script>window.FD_PRAEMIE_CODE = 'nf-januar';</script>
+<script src="praemie.js?v=3"></script>
 </body>
 </html>
