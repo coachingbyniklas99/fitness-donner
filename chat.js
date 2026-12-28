@@ -176,7 +176,7 @@
     '<div class="hinweis" role="status" hidden><button class="hx" type="button" aria-label="Hinweis schließen">&times;</button>' +
     '<b>Hi, ich bin ' + NAME + '.</b><p>Ich bin der KI-Assistent von Fitness Donner und beantworte dir Fragen zu Preisen, Probetraining und Kursen.</p></div>' +
     '<section class="fenster" role="dialog" aria-label="Chat mit ' + NAME + ', dem KI-Assistenten von Fitness Donner" hidden>' +
-    '<div class="kopf"><div class="logo" aria-hidden="true">FD</div>' +
+    '<div class="kopf"><div class="logo" aria-hidden="true"><svg viewBox="27.216 45 138.821 110" width="25" height="20"><path fill="currentColor" d="M42.676 45L126.676 45C160.676 45 169.443 68 164.946 100C164.444 103.574 163.807 107.037 163.026 110.367L127.079 123.205C131.761 118.234 134.505 110.252 135.946 100C138.476 82 134.881 72 120.881 72L66.881 72L64.492 89L104.492 89L101.119 113L61.119 113L57.982 135.318L28.445 146.258ZM158.712 123.88C150.749 142.831 135.948 155 111.216 155L81.216 155L83.312 140.091L110.839 133.973L98.657 153.908L158.712 123.88ZM56.473 146.055L55.216 155L27.216 155L27.571 152.478L56.473 146.055Z"/></svg></div>' +
     '<div class="titel"><b>' + NAME + '</b><small>KI-Assistent von Fitness Donner</small></div>' +
     '<button class="neu" type="button" title="Neues Gespräch" aria-label="Neues Gespräch beginnen" hidden>' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>' +
