@@ -185,7 +185,7 @@ html.xmas .newsbar::after{right:max(16px,calc(50% - 620px));background-position:
 /* Menue: gleiche Farbfamilie, direkt anschliessend */
 html.xmas nav{background:linear-gradient(180deg,var(--h2),var(--h3));backdrop-filter:none;border-bottom:0}
 html.xmas nav::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(243,238,227,.22)}
-html.xmas nav svg polyline{stroke:#F3EEE3}
+html.xmas nav svg .fd-k{fill:#F3EEE3}
 html.xmas .nav-links a{color:rgba(243,238,227,.78)}
 html.xmas .nav-links a:hover,html.xmas .nav-links a.active{color:#fff}
 html.xmas .nav-links a.active{box-shadow:0 2px 0 #F3EEE3}
@@ -256,8 +256,8 @@ html.xmas nav{
 html.xmas.xm-pre nav{--vA:rgba(21,23,28,.9);--vB:rgba(21,23,28,.9);border-bottom-color:var(--line);backdrop-filter:blur(12px)}
 html.xmas nav::after{transition:opacity calc(var(--xs)*1s) ease calc(var(--xs)*.25s)}
 html.xmas.xm-pre nav::after{opacity:0}
-html.xmas nav svg polyline{transition:stroke calc(var(--xs)*1s) ease calc(var(--xs)*.3s)}
-html.xmas.xm-pre nav svg polyline{stroke:#EFB92E}
+html.xmas nav svg .fd-k{transition:fill calc(var(--xs)*1s) ease calc(var(--xs)*.3s)}
+html.xmas.xm-pre nav svg .fd-k{fill:#EFB92E}
 html.xmas .nav-links a{transition:color calc(var(--xs)*1s) ease calc(var(--xs)*.3s),box-shadow calc(var(--xs)*.8s) ease calc(var(--xs)*.5s)}
 html.xmas.xm-pre .nav-links a{color:var(--muted)}
 html.xmas.xm-pre .nav-links a.active{color:var(--bone);box-shadow:0 2px 0 rgba(236,233,226,0)}
