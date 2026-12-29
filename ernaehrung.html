@@ -19,8 +19,8 @@
 <meta property="og:description" content="Persönlicher Ernährungsplan, App und Begleitung durch Niklas Donner. Ernährungscoaching mit Foodiary, online oder in Solingen.">
 <meta property="og:image" content="https://fitnessdonner.de/og-start-sled.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=61">
-<link rel="stylesheet" href="ernaehrung.css?v=1">
+<link rel="stylesheet" href="style.css?v=62">
+<link rel="stylesheet" href="ernaehrung.css?v=2">
 <script src="consent.js?v=4" defer></script>
 </head>
 <body>
@@ -49,9 +49,9 @@
             <a href="personal-training-abnehmen.html"><b>Abnehmen</b><small>Kraft &amp; Alltag, ohne Crashdiät</small></a>
             <a href="hyrox.html"><b>Hyrox</b><small>Wettkampf-Vorbereitung</small></a>
             <a href="koerperanalyse.html"><b>Körperanalyse</b><small>Messung mit SECA</small></a>
-            <a href="ernaehrung.html"><b>Ernährung</b><small>Coaching mit Foodiary</small></a>
           </div>
         </li>
+        <li class="n2-item"><a class="n2-top" href="ernaehrung.html">Ernährung</a></li>
         <li class="n2-item"><a class="n2-top" href="preise.html">Preise</a></li>
         <li class="n2-item"><a class="n2-top" href="gutschein.html">Gutscheine</a></li>
       </ul>
@@ -66,7 +66,7 @@
   </div>
 </nav>
 <main class="fy">
-<!-- VOR DEM LIVEGANG: Foodiary-Bilder selbst hosten (jetzt noch vom Foodiary-Server geladen), Buchungslink prüfen -->
+<!-- VOR DEM LIVEGANG: Buchungslink prüfen (geht nur, wenn die Foodiary-Website eingeschaltet ist) -->
 <section class="fy-hero"><div class="wrap">
   <div class="fy-hl">
     <div class="fy-co"><span class="fd"><svg width="40" viewBox="27.216 45 138.821 110" role="img" aria-label="Fitness Donner"><path class="fd-k" fill="#EFB92E" d="M42.676 45L126.676 45C160.676 45 169.443 68 164.946 100C164.444 103.574 163.807 107.037 163.026 110.367L127.079 123.205C131.761 118.234 134.505 110.252 135.946 100C138.476 82 134.881 72 120.881 72L66.881 72L64.492 89L104.492 89L101.119 113L61.119 113L57.982 135.318L28.445 146.258ZM158.712 123.88C150.749 142.831 135.948 155 111.216 155L81.216 155L83.312 140.091L110.839 133.973L98.657 153.908L158.712 123.88ZM56.473 146.055L55.216 155L27.216 155L27.571 152.478L56.473 146.055Z"/></svg></span><i aria-hidden="true">+</i><img src="foodiary-logo-forest.svg" alt="Foodiary"></div>
@@ -113,7 +113,28 @@
       <ul><li>Alles aus Coaching PLUS</li><li>Persönliche Check-ins mit Niklas</li><li>Anpassung deines Plans</li><li>Fragen per Chat, Antwort werktags innerhalb von 48 Stunden</li></ul>
       <a class="fy-btn" href="https://niklas-fci48037.foodiary.app/termin/erstgespraech">Erstgespräch buchen</a></div>
   </div>
-  <div class="fy-kurs"><div><h3>Online-Kurs für gesunde Ernährung</h3><p>Acht Einheiten zum Selbstlernen von Foodiary, zertifiziert nach §&nbsp;20 SGB&nbsp;V. Viele gesetzliche Krankenkassen bezuschussen den Kurs. Ob und wie viel deine Kasse zahlt, entscheidet sie selbst. Frag dort bitte vor dem Kauf nach.</p></div><div class="fy-price">150&nbsp;€</div></div>
+  <div class="fy-kurs"><div><h3>Online-Kurs für gesunde Ernährung</h3><p>Acht Einheiten zum Selbstlernen von Foodiary, zertifiziert nach §&nbsp;20 SGB&nbsp;V. Viele gesetzliche Krankenkassen bezuschussen den Kurs. <a href="#kassenrechner">Zuschuss deiner Kasse ansehen</a></p></div><div class="fy-price">150&nbsp;€</div></div>
+</div></section>
+<section class="fy-kr" id="kassenrechner"><div class="wrap">
+  <div class="kr-l">
+    <h2>Was zahlt deine Krankenkasse?</h2>
+    <p class="fy-lead">Gib deine Kasse ein und sieh, wie viel du vom Online-Kurs zurückbekommen kannst.</p>
+    <form autocomplete="off">
+      <label for="krName">Deine Krankenkasse</label>
+      <input id="krName" type="text" placeholder="Zum Beispiel AOK oder TK">
+      <p id="krHinweis" class="kr-hint" aria-live="polite"></p>
+      <div id="krListe" class="kr-liste"></div>
+    </form>
+  </div>
+  <div class="kr-r">
+    <div id="krErgebnis" class="kr-erg" aria-live="polite"><p class="kr-text">Wähle deine Kasse, dann steht hier dein möglicher Zuschuss.</p></div>
+    <ol class="kr-weg">
+      <li>Du bezahlst den Kurs zuerst selbst.</li>
+      <li>Du schließt alle acht Einheiten ab und bekommst eine Bescheinigung.</li>
+      <li>Du reichst sie bei deiner Kasse ein und bekommst den Zuschuss.</li>
+    </ol>
+    <p class="kr-klein">Der Zuschuss gilt für den Online-Kurs, nicht für Coaching PLUS und PRO. Meist fördern Kassen zwei Kurse im Jahr. Frag vor dem Kauf bei deiner Kasse nach, sie entscheidet.</p>
+  </div>
 </div></section>
 <section class="fy-faq"><div class="wrap">
   <h2>Häufige Fragen</h2>
@@ -121,7 +142,7 @@
     <details open><summary>Muss ich bei Fitness Donner trainieren?</summary><p>Nein. Das Ernährungscoaching kannst du einzeln buchen.</p></details>
     <details><summary>Findet das Coaching online statt?</summary><p>Ja, per Video und Chat. Das Erstgespräch geht nach Absprache auch vor Ort in Solingen.</p></details>
     <details><summary>Muss ich auf Lieblingsgerichte verzichten?</summary><p>Nein. Der Plan richtet sich nach dem, was du gern isst, und nach deinen Unverträglichkeiten.</p></details>
-    <details><summary>Zahlt meine Krankenkasse das Coaching?</summary><p>Ein Zuschuss ist nur für den zertifizierten Online-Kurs vorgesehen, nicht für die persönliche Begleitung. Die Entscheidung trifft deine Kasse.</p></details>
+    <details><summary>Zahlt meine Krankenkasse das Coaching?</summary><p>Rechne beim Coaching nicht damit. Bezuschusst wird der zertifizierte Online-Kurs. Für persönliche Ernährungsberatung verlangen Kassen besondere Berufsabschlüsse und oft eine ärztliche Bescheinigung. <a href="#kassenrechner">Zum Kassenrechner</a></p></details>
     <details><summary>Ich habe eine Erkrankung. Ist das etwas für mich?</summary><p>Das Coaching richtet sich an gesunde Menschen und ersetzt keine ärztliche Behandlung. Sprich bei einer Erkrankung oder wenn dich Essen stark belastet zuerst mit deiner Ärztin oder deinem Arzt.</p></details>
     <details><summary>Bei wem schließe ich den Vertrag ab?</summary><p>Vertrag und Zahlung laufen über die Foodiary GmbH. Niklas betreut dich als Foodiary-Coach.</p></details>
   </div>
@@ -196,5 +217,6 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 <script src="menue.js?v=1" defer></script>
 <script src="chat.js?v=5" defer></script>
 <script src="nav2.js?v=2" defer></script>
+<script src="kassenrechner.js?v=1" defer></script>
 </body>
 </html>

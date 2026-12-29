@@ -30,7 +30,7 @@ section.pz-sec{padding:96px 0}
 .pz-mode.on .pz-mode-t b{color:var(--blitz)}
 .pz-mode-t span{font-size:15.5px;color:#D5D6DA}
 .pz-mode-an img{object-position:26% 20%}
-.pz-mode[hidden],.pz-q[hidden],.pz-finder[hidden],.pz-more[hidden]{display:none}
+.pz-modes[hidden],.pz-mode[hidden],.pz-q[hidden],.pz-finder[hidden],.pz-more[hidden]{display:none}
 .pz-more{align-self:center;color:var(--bone);font-size:15px;text-decoration:underline}
 .pz-q{margin:44px 0 16px;font-size:clamp(24px,3vw,32px)}
 .pz-finder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -40,6 +40,18 @@ section.pz-sec{padding:96px 0}
 .pz-fopt span{font-size:14px;color:var(--muted);line-height:1.4}
 .pz-fopt:hover{border-color:rgba(239,185,46,.6)}
 .pz-fopt.on{border-color:var(--blitz);background:rgba(239,185,46,.1);box-shadow:inset 0 0 0 1px var(--blitz)}
+
+/* Umschalter Fitness / Ernährung */
+.pz-area{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px;border:1px solid rgba(236,233,226,.18);background:#15171C}
+.pz-area button{display:flex;flex-direction:column;gap:4px;padding:18px 26px;background:none;border:0;border-bottom:3px solid transparent;color:var(--bone);text-align:left;font-family:var(--body);cursor:pointer;transition:background .15s,border-color .15s}
+.pz-area button+button{border-left:1px solid rgba(236,233,226,.18)}
+.pz-area b{font-family:var(--display);font-weight:400;font-size:clamp(24px,2.6vw,32px);letter-spacing:.02em;text-transform:uppercase;line-height:1.1}
+.pz-area span{font-size:14.5px;color:var(--muted)}
+.pz-area button:hover{background:rgba(239,185,46,.06)}
+.pz-area button.on{border-bottom-color:var(--blitz);background:rgba(239,185,46,.1)}
+.pz-area button.on b{color:var(--blitz)}
+
+.pz-ern #pzSticky{display:none}
 
 /* Die eine Preiskachel */
 .pz-deal{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);margin-top:30px;border:1px solid var(--blitz);background:linear-gradient(135deg,#272B34,#1B1E25);box-shadow:0 30px 90px rgba(239,185,46,.16)}
@@ -72,9 +84,10 @@ section.pz-sec{padding:96px 0}
 .pz-all-t small{font-size:14px;color:var(--muted);font-weight:400}
 .pz-all[open]{border-color:rgba(239,185,46,.5)}
 .pz-all[open] summary{border-bottom:1px solid rgba(236,233,226,.14)}
-.pz-all-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0}
+.pz-all-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
 .pz-all-col{padding:8px 26px 18px}
-.pz-all-col+.pz-all-col{border-left:1px solid rgba(236,233,226,.14)}
+.pz-all-col:nth-child(even){border-left:1px solid rgba(236,233,226,.14)}
+.pz-all-col:nth-child(n+3){border-top:1px solid rgba(236,233,226,.14)}
 .pz-all-h{font-size:11.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--blitz);padding:16px 0 6px}
 .pz-all-row{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:14px 0;background:none;border:0;border-bottom:1px solid rgba(236,233,226,.1);color:var(--bone);text-align:left;cursor:pointer;font-family:var(--body)}
 .pz-all-row:last-child{border-bottom:0}
@@ -154,7 +167,9 @@ section.pz-galsec{padding:0 0 20px}
   .pz-deal{grid-template-columns:minmax(0,1fr);margin-top:24px}
   .pz-all-grid{grid-template-columns:minmax(0,1fr)}
   .pz-all-col{padding:4px 18px 12px}
-  .pz-all-col+.pz-all-col{border-left:0;border-top:1px solid rgba(236,233,226,.14)}
+  .pz-area button{padding:14px 16px}
+  .pz-area span{font-size:13px;line-height:1.35}
+  .pz-all-col:nth-child(n+2){border-left:0;border-top:1px solid rgba(236,233,226,.14)}
   .pz-all summary{padding:18px}
   .pz-deal-l{padding:34px 22px 26px}
   .pz-deal-d{font-size:16.5px}

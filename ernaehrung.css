@@ -61,6 +61,35 @@
 .fy-kurs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:center;margin-top:24px;background:#fff;border-radius:24px;padding:36px}
 .fy-kurs p{margin-top:8px;max-width:64ch}
 .fy-kurs .fy-price{margin:0;font-size:40px;white-space:nowrap}
+/* Kassenrechner */
+.fy-kurs a{color:var(--teal-d);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.fy-kr{scroll-margin-top:72px}
+.fy-kr .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:start}
+.fy-kr form{margin-top:30px}
+.fy-kr label{display:block;font-weight:700;margin-bottom:8px}
+.fy-kr input{width:100%;min-height:58px;padding:0 20px;border:2px solid var(--mint-h);border-radius:16px;background:#fff;color:var(--forest);font:500 18px 'DM Sans',Arial,sans-serif}
+.fy-kr input::placeholder{color:#6B7280;opacity:1}
+.fy-kr input:focus{outline:none;border-color:var(--teal-d);box-shadow:0 0 0 3px var(--mint-h)}
+.kr-hint{margin:18px 0 10px;font-size:15px}
+.kr-liste{display:flex;flex-wrap:wrap;gap:10px}
+.kr-chip{min-height:46px;padding:8px 18px;border:0;border-radius:999px;background:var(--mint-b);color:var(--forest);font:600 16px 'DM Sans',Arial,sans-serif;cursor:pointer;text-align:left;transition:background .15s}
+.kr-chip:hover{background:var(--mint-h)}
+.kr-chip.neben{background:#fff;box-shadow:inset 0 0 0 1.5px var(--mint-h)}
+.kr-chip[aria-pressed="true"]{background:var(--teal-d);color:#fff}
+.kr-chip:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.kr-erg{scroll-margin:90px 0 24px;display:flex;flex-direction:column;justify-content:center;min-height:300px;padding:36px;border-radius:24px;background:var(--forest)}
+.fy .kr-erg p{color:#D6EAE3}
+.fy .kr-erg .kr-kasse{font-family:'Plus Jakarta Sans',Arial,sans-serif;font-weight:700;font-size:20px;line-height:1.3;color:#fff}
+.kr-label{margin-top:18px}
+.fy .kr-erg .kr-betrag{font-family:'Plus Jakarta Sans',Arial,sans-serif;font-weight:800;font-size:clamp(56px,8vw,84px);line-height:1.05;letter-spacing:-.03em;color:var(--mint)}
+.kr-bar{height:10px;margin:18px 0;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.kr-bar i{display:block;height:100%;border-radius:99px;background:var(--mint)}
+.kr-kasse+.kr-text{margin-top:14px}
+.kr-quelle{margin-top:14px;font-size:14.5px}
+.kr-quelle a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.kr-weg{margin:28px 0 0;padding-left:22px;display:grid;gap:8px;color:var(--forest)}
+.kr-weg li::marker{color:var(--teal-d);font-weight:700}
+.kr-klein{margin-top:18px;font-size:15px}
 /* Fragen */
 .fy-faq .wrap{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:64px;align-items:start}
 .fy-faq details{border-top:1.5px solid var(--mint-h)}.fy-faq details:last-child{border-bottom:1.5px solid var(--mint-h)}
@@ -79,7 +108,8 @@
 @media(max-width:900px){
   .fy section{padding:64px 0}
   .fy .fy-hero{padding-top:36px}
-  .fy-hero .wrap,.fy-coach .wrap,.fy-faq .wrap{grid-template-columns:minmax(0,1fr);gap:36px}
+  .fy-hero .wrap,.fy-coach .wrap,.fy-faq .wrap,.fy-kr .wrap{grid-template-columns:minmax(0,1fr);gap:36px}
+  .kr-erg{padding:28px 24px;min-height:0}
   .fy-hl{padding-bottom:0}
   .fy-co{margin-bottom:24px}
   .fy-ph{height:400px}

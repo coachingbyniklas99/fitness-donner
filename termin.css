@@ -244,7 +244,8 @@
 html.wahl .wahl-section{display:block}
 html.wahl .tk-steps,html.wahl .tk-section{display:none}
 .wahl-section h2{font-family:var(--display);font-size:clamp(28px,4vw,40px);text-transform:uppercase;margin-bottom:24px}
-.wahl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.wahl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+@media(min-width:861px) and (max-width:1139px){.wahl-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:860px){.wahl-grid{grid-template-columns:1fr}}
 .wahl-kachel[hidden]{display:none}
 .wahl-kachel{display:flex;flex-direction:column;gap:10px;text-align:left;text-decoration:none;cursor:pointer;
