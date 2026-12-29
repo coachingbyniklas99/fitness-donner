@@ -31,16 +31,34 @@
 .fy-ph img{position:absolute;width:auto;max-width:none}
 .fy-ph .p1{height:680px;left:50%;top:24px;margin-left:-250px;z-index:2}
 .fy-ph .p2{height:600px;left:50%;top:128px;margin-left:10px;z-index:1}
-/* Ablauf */
-.fy-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:48px;list-style:none;padding:0}
-.fy-num{display:block;font-size:44px;color:var(--teal);padding-bottom:16px;margin-bottom:18px;border-bottom:2px solid var(--mint-h)}
-.fy-steps p{margin-top:8px}
-/* App */
-.fy .fy-app{background:linear-gradient(135deg,#12705F,#1A8572);overflow:hidden}
-.fy-app h2,.fy-app h3{color:#fff}.fy-app p{color:#E8F7F4}
-.fy-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:52px;list-style:none;padding:0}
-.fy-row img{width:100%;height:auto}
-.fy-row h3{margin-top:22px}.fy-row p{margin-top:6px;font-size:16px}
+/* Ablauf: drei Schritte mit App-Bildern, der Balken füllt sich beim Wischen (wischen.js) */
+.fy .fy-weg{--tel:280px;background:linear-gradient(135deg,#12705F,#1A8572);overflow:hidden}
+.fy-weg h2,.fy-weg h3{color:#fff}.fy-weg p{color:#E8F7F4}
+.wg-balken{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start;margin-top:40px}
+.wg-balken button{padding:10px 0 4px;border:0;background:none;color:#fff;font:600 17px/1.3 'DM Sans',Arial,sans-serif;text-align:left;cursor:pointer}
+.wg-balken i{display:block;height:10px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+.wg-balken b{display:block;height:100%;width:100%;border-radius:99px;background:var(--mint);transform:translateX(-100%)}
+.wg-balken span{display:flex;align-items:baseline;gap:10px;margin-top:12px;opacity:.72}
+.wg-balken .an span{opacity:1}
+.fy .wg-balken em{color:#fff;font:800 30px/1 'Plus Jakarta Sans',Arial,sans-serif}
+.wg-balken button:focus-visible,.wg-spur:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:8px}
+.wg-buehne{position:relative;margin-top:36px}
+.wg-spur{position:relative;display:flex;gap:32px;margin:0;padding:0;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
+.wg-spur::-webkit-scrollbar{display:none}
+.wg-spur::after{content:"";flex:0 0 calc(100% - 720px - 32px)}
+.wg-spur li{flex:0 0 720px;scroll-snap-align:start;display:grid;grid-template-columns:var(--tel) minmax(0,1fr);gap:48px;align-items:center}
+.wg-spur li>img{width:var(--tel);height:auto}
+.wg-t h3{font-size:32px;line-height:1.15}
+.wg-t p{margin-top:14px;font-size:18px}
+.wg-tel{position:relative;width:var(--tel);aspect-ratio:800/1633;border:8px solid #0D1512;border-radius:42px;overflow:hidden;background:#0D1512}
+.wg-tel img{width:100%;height:100%;object-fit:cover;object-position:46% 50%}
+.fy .wg-tel p{position:absolute;left:10px;right:10px;bottom:12px;padding:12px 14px;border-radius:20px;background:#fff;color:var(--forest);font-size:15px;line-height:1.35}
+.wg-tel p b{display:block;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:17px}
+.wg-pf{position:absolute;top:calc(var(--tel)*1.02);z-index:2;display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin-top:-28px;border:0;border-radius:50%;background:#fff;color:var(--teal-d);box-shadow:0 8px 28px rgba(10,40,32,.35);cursor:pointer;transition:opacity .2s}
+.wg-pf svg{width:26px;height:26px}
+.wg-pf.zur{left:-20px}.wg-pf.vor{right:-8px}
+.wg-pf:disabled{opacity:0;pointer-events:none}
+.wg-pf:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 /* Coach */
 .fy-coach .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
 .fy-coach img{width:100%;aspect-ratio:5/4;object-fit:cover;object-position:62% 40%;border-radius:24px}
@@ -62,7 +80,6 @@
 .fy-kurs ol{list-style:none;counter-reset:z;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 32px;margin:20px 0 0;padding:0;color:var(--forest)}
 .fy-kurs li{counter-increment:z;position:relative;padding-left:32px}
 .fy-kurs li::before{content:counter(z);position:absolute;left:0;top:0;font-weight:800;color:var(--teal-d);font-size:20px;line-height:1.36}
-.fy-kurs p{margin-top:20px;font-size:15px;max-width:90ch}
 /* Störer an der Kurs-Kachel */
 .fy-card{position:relative}
 .fy-card.kasse{box-shadow:0 0 0 3px var(--mint)}
@@ -81,8 +98,6 @@
 .ws-pkt{display:flex;gap:8px}
 .ws-pkt i{width:10px;height:10px;border-radius:99px;background:#8CCDBF;transition:width .2s}
 .ws-pkt i.an{width:30px;background:var(--teal-d)}
-.fy-app .ws-nav button{background:#fff;color:var(--teal-d)}
-.fy-app .ws-pkt i{background:rgba(255,255,255,.45)}.fy-app .ws-pkt i.an{background:#fff}
 /* Kassenzuschuss in der Kurs-Kachel */
 #kassenrechner{scroll-margin-top:96px}
 .fy-card h3+p{margin-top:8px}
@@ -117,10 +132,19 @@
   .fy-ph{height:400px}
   .fy-ph::before{width:460px;height:460px;margin-left:-230px;bottom:-150px}
   .fy-ph .p1{height:500px;margin-left:-172px;top:10px}.fy-ph .p2{height:440px;margin-left:0;top:84px}
-  .fy-steps{grid-template-columns:minmax(0,1fr);gap:30px}
-  .fy-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:22px calc(-1*var(--rand)) 0;padding:0 var(--rand) 10px;gap:20px;scrollbar-width:none}
-  .fy-row::-webkit-scrollbar{display:none}
-  .fy-row li{flex:0 0 62%;scroll-snap-align:center}
+  .fy .fy-weg{--tel:216px}
+  .wg-balken{margin-top:28px;gap:8px}
+  .wg-balken button{font-size:14px}
+  .wg-balken span{display:block;margin-top:10px}
+  .fy .wg-balken em{display:block;margin-bottom:4px;font-size:24px}
+  .wg-buehne{margin-top:26px}
+  .wg-spur{gap:16px;margin:0 calc(-1*var(--rand));padding:0 var(--rand);scroll-padding:0 var(--rand);-webkit-mask-image:none;mask-image:none}
+  .wg-spur::after{flex-basis:calc(100% - min(76%,330px) - 16px)}
+  .wg-spur li{flex:0 0 min(76%,330px);grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;align-content:start}
+  .wg-t h3{font-size:23px}.wg-t p{margin-top:8px;font-size:17px}
+  .wg-tel{border-width:6px;border-radius:33px}
+  .fy .wg-tel p{padding:9px 11px;font-size:14px;border-radius:16px}.wg-tel p b{font-size:15.5px}
+  .wg-pf.zur{left:-8px}.wg-pf.vor{right:0}
   .fy-kurs ol{grid-template-columns:minmax(0,1fr)}
   .fy-cards{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--rand);margin:6px calc(-1*var(--rand)) 0;padding:24px var(--rand) 10px;scrollbar-width:none}
   .fy-cards::-webkit-scrollbar{display:none}

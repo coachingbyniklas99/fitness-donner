@@ -35,3 +35,37 @@
     stand();
   });
 })();
+
+/* Ablauf mit Balken: jeder Abschnitt füllt sich so weit, wie seine Bilder schon gewischt sind */
+(function () {
+  document.querySelectorAll('[data-weg]').forEach(function (w) {
+    var t = w.querySelector('.wg-spur'), ks = [].slice.call(t.children), kn = [].slice.call(w.querySelectorAll('.wg-balken button'));
+    var zur = w.querySelector('.zur'), vor = w.querySelector('.vor'), jetzt = 0, wartet = false;
+    /* gruppe[s] = Nummern der Bilder in Schritt s */
+    var gruppe = kn.map(function (_, s) { return ks.map(function (k, i) { return +k.dataset.schritt === s ? i : -1; }).filter(function (i) { return i >= 0; }); });
+    function links(i) { return ks[i].offsetLeft - ks[0].offsetLeft; }
+    function zu(i) {
+      i = Math.max(0, Math.min(ks.length - 1, i));
+      t.scrollTo({ left: links(i), behavior: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    }
+    function male() {
+      wartet = false;
+      var breite = links(1) || 1, pos = Math.max(0, Math.min(ks.length - 1, t.scrollLeft / breite));
+      jetzt = Math.round(pos);
+      kn.forEach(function (b, s) {
+        var g = gruppe[s], voll = Math.max(0, Math.min(1, (pos - g[0] + 1) / g.length)), an = g.indexOf(jetzt) >= 0;
+        b.querySelector('b').style.transform = 'translateX(' + (voll * 100 - 100) + '%)';
+        b.className = an ? 'an' : '';
+        if (an) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+      zur.disabled = jetzt === 0; vor.disabled = jetzt === ks.length - 1;
+    }
+    function plane() { if (!wartet) { wartet = true; requestAnimationFrame(male); } }
+    t.addEventListener('scroll', plane, { passive: true });
+    window.addEventListener('resize', plane); window.addEventListener('load', plane);
+    zur.addEventListener('click', function () { zu(jetzt - 1); });
+    vor.addEventListener('click', function () { zu(jetzt + 1); });
+    kn.forEach(function (b) { b.addEventListener('click', function () { zu(+b.dataset.zu); }); });
+    male();
+  });
+})();
