@@ -22,6 +22,7 @@ section.pz-sec{padding:96px 0}
 .pz-mode{position:relative;height:210px;padding:0;text-align:left;overflow:hidden;background:#15171C;color:var(--bone);border:1px solid rgba(236,233,226,.18);cursor:pointer;font-family:var(--body);transition:border-color .15s}
 .pz-mode img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5;filter:grayscale(.35);transition:opacity .2s,transform .4s}
 .pz-mode::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(21,23,28,.92) 0%,rgba(21,23,28,.35) 55%,rgba(21,23,28,.1) 100%)}
+#pzModesE .pz-mode::after{background:linear-gradient(0deg,rgba(21,23,28,.97) 0%,rgba(21,23,28,.86) 46%,rgba(21,23,28,.15) 100%)}
 .pz-mode:hover img{opacity:.7;transform:scale(1.03)}
 .pz-mode.on{border-color:var(--blitz);box-shadow:inset 0 0 0 2px var(--blitz)}
 .pz-mode.on img{opacity:.85;filter:none}
@@ -74,6 +75,16 @@ section.pz-sec{padding:96px 0}
 .pz-per{font-size:16px;color:#C9CBD0;margin-top:-4px}
 .pz-save{align-self:flex-start;padding:8px 14px;background:rgba(239,185,46,.15);border:1px solid rgba(239,185,46,.5);font-size:14px;font-weight:600;color:#F5C94E}
 .pz-deal-r .btn{margin-top:10px;width:100%;min-height:60px;font-size:16px}
+
+/* Online-Kurs: Kassenzuschuss in der Preiskachel */
+.kz[hidden]{display:none}
+.kz label{display:block;margin-bottom:8px;font-size:15px;font-weight:700}
+.kz select{width:100%;min-height:54px;padding:0 40px 0 14px;border:1px solid rgba(239,185,46,.6);border-radius:0;color:var(--bone);font:500 16px var(--body);text-overflow:ellipsis;cursor:pointer;appearance:none;-webkit-appearance:none;background:#15171C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23EFB92E' stroke-width='2.4'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E") no-repeat right 16px center}
+.kz select option,.kz select optgroup{background:#fff;color:#15171C}
+.kz select:focus-visible{outline:3px solid var(--blitz);outline-offset:2px}
+.kz-out p{margin-top:10px;font-size:14.5px;line-height:1.5;color:#C9CBD0}
+.kz-out .kz-z{font-size:17px;color:#F5C94E}
+.kz-q a{color:var(--bone);text-decoration:underline;text-underline-offset:3px}
 
 /* Kachel: Alle Preise im Ueberblick */
 .pz-all{margin-top:30px;border:1px solid rgba(236,233,226,.18);background:#15171C}

@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=62">
-<link rel="stylesheet" href="preise.css?v=24">
+<link rel="stylesheet" href="preise.css?v=25">
 <link rel="stylesheet" href="stimmen.css?v=1">
 <script src="xmas.js?v=5"></script>
 <script src="consent.js?v=4" defer></script>
@@ -118,6 +118,10 @@
       </button>
     </div>
     <div class="pz-modes" id="pzModesE" hidden>
+      <button type="button" class="pz-mode" data-tab="ekurs" aria-pressed="false">
+        <img src="foodiary-rezeptbuch-800.webp" alt="" width="800" height="1633" loading="lazy" decoding="async" style="object-position:50% 42%">
+        <span class="pz-mode-t"><b>Online-Kurs</b><span>Acht Wochen, Zuschuss der Krankenkasse möglich</span></span>
+      </button>
       <button type="button" class="pz-mode" data-tab="eplus" aria-pressed="false">
         <img src="foodiary-rezept-details-800.webp" alt="" width="800" height="1633" loading="lazy" decoding="async" style="object-position:50% 9%">
         <span class="pz-mode-t"><b>Coaching PLUS</b><span>Ernährungsplan und App für zwölf Wochen</span></span>
@@ -125,10 +129,6 @@
       <button type="button" class="pz-mode" data-tab="epro" aria-pressed="false">
         <img src="ueber-mich-2-lachen.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" style="object-position:50% 20%">
         <span class="pz-mode-t"><b>Coaching PRO</b><span>Plan, App und Check-ins mit mir</span></span>
-      </button>
-      <button type="button" class="pz-mode" data-tab="ekurs" aria-pressed="false">
-        <img src="foodiary-rezeptbuch-800.webp" alt="" width="800" height="1633" loading="lazy" decoding="async" style="object-position:50% 42%">
-        <span class="pz-mode-t"><b>Online-Kurs</b><span>Acht Wochen, Zuschuss der Krankenkasse möglich</span></span>
       </button>
     </div>
 
@@ -148,6 +148,7 @@
         <div class="pz-amt" id="pzAmt">109&nbsp;&euro;</div>
         <div class="pz-per" id="pzPer">pro Einheit &middot; 436&nbsp;&euro; gesamt</div>
         <span class="pz-save" id="pzSave">40&nbsp;&euro; gespart gegen&uuml;ber vier Einzelstunden</span>
+        <div class="kz" id="pzKasse" data-kasse="preise" hidden></div>
         <a class="btn btn-blitz" id="pzCta" href="termin-buchen.html?art=karte4">4er-Karte kaufen</a>
         <a class="pz-more" id="pzMore" href="koerperanalyse.html" hidden>Was wird gemessen?</a>
       </div>
@@ -337,14 +338,14 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
       why: 'Alles aus Coaching PLUS. Dazu begleite ich dich mit Check-ins und passe deinen Plan an.', save: '',
       bullets: ['Persönliche Check-ins mit mir', 'Anpassung deines Plans', 'Fragen per Chat, Antwort werktags innerhalb von 48 Stunden'],
       tip: 'Persönlich begleitet', inklH: 'Gut zu wissen', inkl: PARTNER, more: ['Mehr zum Coaching', 'ernaehrung.html#angebote'] },
-    ekurs: { name: 'Online-Kurs', flag: 'Zuschuss möglich', price: '150' + EUR, per: 'einmalig · 8 Wochen', cta: 'Zuschuss deiner Kasse prüfen', href: 'ernaehrung.html#kassenrechner',
+    ekurs: { name: 'Online-Kurs', flag: 'Zuschuss der Krankenkasse', price: '150' + EUR, per: 'einmalig · 8 Wochen', cta: 'Online-Kurs anfragen', href: 'https://wa.me/491776311404?text=Hallo%20Niklas%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Online-Kurs%20Ern%C3%A4hrung.',
       why: 'Acht Einheiten zum Selbstlernen, zertifiziert nach § 20 SGB V. Viele gesetzliche Krankenkassen zahlen einen Teil oder den ganzen Kurs.',
-      save: 'Je nach Kasse bekommst du bis zu 150' + EUR + ' zurück.',
+      save: '',
       bullets: ['Videos, Handouts und Wissensquiz', 'Zeit und Ort frei wählbar', 'Bescheinigung für deine Krankenkasse'],
       tip: 'Online lernen', inklH: 'Gut zu wissen', inkl: PARTNER, more: ['Mehr zum Kurs', 'ernaehrung.html#angebote'] }
   };
 
-  var st = { tab: 'pt', freq: 'w1', n: 0 };
+  var st = { tab: 'pt', freq: 'w1', n: 0 }, kasse = { zuschuss: 0 };
   var $ = function (id) { return document.getElementById(id); };
   var deal = $('pzDeal'), finder = $('pzFinder');
 
@@ -383,6 +384,12 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
     $('pzAmt').textContent = r.price;
     $('pzPer').textContent = r.per;
     $('pzSave').textContent = r.save; $('pzSave').hidden = !r.save;
+    // Online-Kurs: Kassenauswahl zeigen, Preis nach Zuschuss kommt aus kassenrechner.js
+    var kurs = st.freq === 'ekurs'; $('pzKasse').hidden = !kurs;
+    if (kurs && kasse.zuschuss) {
+      $('pzAmt').textContent = String(kasse.rest).replace(/\.5$/, ',50') + EUR;
+      $('pzPer').textContent = 'nach Zuschuss · Kurspreis' + NBSP + '150' + EUR;
+    }
     var cta = $('pzCta'); cta.textContent = r.cta; cta.href = r.href;
     if (animate) {
       st.n++;
@@ -391,6 +398,8 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
       deal.classList.add(st.n % 2 ? 'pb' : 'pa');
     }
   }
+
+  $('pzKasse').addEventListener('kasse', function (ev) { kasse = ev.detail; if (st.freq === 'ekurs') renderDeal(false); });
 
   function pick(k) { st.freq = k; renderFinder(); renderDeal(true); }
 
@@ -420,7 +429,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
   document.querySelectorAll('#pzArea button').forEach(function (b) {
     b.addEventListener('click', function () {
       if (b.classList.contains('on')) return;
-      var t = b.dataset.area === 'ern' ? 'eplus' : 'pt';
+      var t = b.dataset.area === 'ern' ? 'ekurs' : 'pt';
       setTab(t, START[t], true);
     });
   });
@@ -431,7 +440,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
     { t: 'Personal Training', tab: 'pt', keys: ['probe', 'flex', 'w1', 'w2'] },
     { t: 'Kurse', tab: 'kurse', keys: ['k1', 'k5', 'k10'] },
     { t: 'Körperanalyse', tab: 'analyse', keys: ['an'] },
-    { t: 'Ernährung', tab: '', keys: ['eplus', 'epro', 'ekurs'] }
+    { t: 'Ernährung', tab: '', keys: ['ekurs', 'eplus', 'epro'] }
   ];
   function renderAll() {
     var grid = $('pzAllGrid'); grid.textContent = '';
@@ -461,7 +470,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
   /* Direkteinstieg: #kurse oder Anker der frueheren Karten */
   var h = location.hash, jump = null;
   if (h === '#kurse') { setTab('kurse', 'k5', false); jump = true; }
-  else if (h === '#ernaehrung') { setTab('eplus', 'eplus', false); jump = true; }
+  else if (h === '#ernaehrung') { setTab('ekurs', 'ekurs', false); jump = true; }
   else if (h === '#koerperanalyse') { setTab('analyse', 'an', false); jump = true; }
   else {
     var map = { '#k-probe': 'probe', '#k-einzel': 'flex', '#k-4er': 'w1', '#k-8er': 'w2' };
@@ -552,6 +561,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
     }).catch(function(){});
 })();
 </script>
+<script src="kassenrechner.js?v=2" defer></script>
 <script src="stimmen.js?v=1" defer></script>
 <script src="menue.js?v=1" defer></script>
 <script src="chat.js?v=5" defer></script>

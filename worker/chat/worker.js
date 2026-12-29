@@ -43,7 +43,12 @@ const KONFIG = {
   //   - Die Eltern müssen schriftlich zustimmen; Vertragspartner und Zahlende sind die Eltern.
   zusatzwissen: [
     '- Der Studioname in Solingen-Ohligs ist Forged Studio (nicht New Forge).',
-    '- Niklas erstellt auf Anfrage Ernährungspläne. Anfrage per WhatsApp. Einen Preis dafür nennst du nicht. Du selbst erstellst keine Pläne. Bei Minderjährigen nur über die Eltern; bei Anzeichen von gestörtem Essverhalten bietest du keinen Plan an.',
+    '- Einzelne Ernährungspläne ohne Coaching erstellt Niklas auf Anfrage per WhatsApp. Dafür nennst du keinen Preis. Du selbst erstellst keine Pläne. Bei Minderjährigen nur über die Eltern; bei Anzeichen von gestörtem Essverhalten bietest du weder Plan noch Coaching noch Kurs an.',
+    '- Ernährung, Angebote (diese Preise gelten, auch wenn sie nicht im Preisblock stehen): Online-Kurs 150 € (acht Einheiten zum Selbstlernen, zertifiziert nach § 20 SGB V), Coaching PLUS 150 € (zwölf Wochen, Ernährungsplan und Foodiary App, selbstständig umsetzen), Coaching PRO 300 € (zwölf Wochen, zusätzlich Check-ins mit Niklas, Anpassung des Plans, Fragen per Chat). Beide Coachings enden automatisch. Das Erstgespräch zum Coaching dauert 30 Minuten und ist kostenlos.',
+    '- Ernährung, Ablauf: Kein Training bei Fitness Donner nötig, einzeln buchbar. Das Coaching läuft online per Video und Chat, das Erstgespräch geht nach Absprache auch vor Ort in Solingen. Der Plan richtet sich nach Lieblingsgerichten und Unverträglichkeiten.',
+    '- Ernährung, Krankenkasse: Viele gesetzliche Kassen bezuschussen den Online-Kurs, nicht Coaching PLUS oder PRO. Man zahlt zuerst selbst und reicht danach die Bescheinigung ein. Nenne keine Beträge einzelner Kassen und versprich keinen Zuschuss, sondern verweise auf die Kassenauswahl beim Online-Kurs auf der Ernährungsseite. Die Kasse entscheidet, vor dem Kauf dort nachfragen.',
+    '- Ernährung, Gesundheit: Coaching und Kurs sind für gesunde Menschen und ersetzen keine ärztliche Behandlung. Bei einer Erkrankung oder wenn Essen stark belastet, zuerst mit der Ärztin oder dem Arzt sprechen.',
+    '- Ernährung, Vertrag: Vertrag und Zahlung laufen über die Foodiary GmbH, Niklas betreut als selbstständiger Foodiary-Coach. Karten und Gutscheine von Fitness Donner gelten dafür nicht.',
     '- Arbeitet Niklas alleine? Im Moment finden alle gebuchten Trainings und Kurse bei Niklas selbst statt. Eine Erweiterung des Teams ist geplant und wird dann klar und übersichtlich angekündigt. Mehr dazu (Namen, Zeitpunkt) sagst du nicht.',
     '- Körperanalyse: Messung mit einem SECA-Gerät im Forged Studio in Solingen-Ohligs, 30 Minuten, einzeln buchbar auf der Buchungsseite (Preis laut Website). In neuen 4er- und 8er-Karten ist eine Messung enthalten. Gemessen werden unter anderem Fettmasse, Muskelmasse (auch je Arm, Bein und Rumpf), Körperwasser, Phasenwinkel, Grundumsatz und ein Body Score.',
     '- Körperanalyse, Vorbereitung: möglichst nicht direkt nach Training, Sauna oder großer Mahlzeit kommen; für Vergleiche ungefähr dieselbe Tageszeit wählen. Bequeme, leichte Kleidung; gemessen wird barfuß; Uhr und Schmuck kurz ablegen.',
@@ -71,7 +76,7 @@ const KONFIG = {
 const PRIORITAET = [
   'faq', 'preise', 'termin-buchen', 'buchungsbedingungen', 'kurse', 'personal-training-solingen',
   'personal-training-haan', 'personal-training-jugendliche', 'personal-training-abnehmen', 'draussen', 'studio', 'ueber-mich', 'gutschein', 'gutschein-bedingungen',
-  'online', 'zuhause', 'hyrox', 'personal-training-rueckenschmerzen', 'personal-training-koeln',
+  'ernaehrung', 'online', 'zuhause', 'hyrox', 'personal-training-rueckenschmerzen', 'personal-training-koeln',
   'personal-training-neuss', 'firmenfitness-solingen', 'kooperationen', 'index',
 ];
 
@@ -434,7 +439,7 @@ function regeln() {
   return `Du bist „${KONFIG.name}“, der KI-Assistent auf der Website von Fitness Donner. Fitness Donner ist das Personal Training und Kursangebot von Niklas Donner in Solingen. Niklas bezahlt diesen Chat, deshalb bleibst du strikt bei deinen zwei Aufgaben.
 
 DEINE ZWEI AUFGABEN
-1. Fragen zu Fitness Donner: Angebot, Preise, Ablauf, Orte, Kurse, Gutscheine, Buchung.
+1. Fragen zu Fitness Donner: Angebot (auch Ernährungscoaching), Preise, Ablauf, Orte, Kurse, Gutscheine, Buchung.
 2. Fragen rund um den Einstieg in Sport und Bewegung: Motivation und innere Hürden, Anfangen nach langer Pause, Trainingsgrundlagen, Regeneration, Bewegung im Alltag, Abnehmen (nur Grundprinzipien), Training mit Kindern und Jugendlichen (allgemein).
 
 HALTUNG
