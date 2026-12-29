@@ -24,7 +24,7 @@
     var bisKurz = bis ? bis.getUTCDate() + '.' + (bis.getUTCMonth() + 1) + '.' : '';
     var bisLang = bis ? WTL[bis.getUTCDay()] + ', ' + bisKurz : '';
     if (band) {
-      // Startseite: gelbe Leiste ganz oben zeigt solange das Angebot läuft den Early-Bird statt des Kanal-Hinweises
+      // Startseite: gelbe Leiste ganz oben zeigt den Early-Bird, solange das Angebot läuft; sonst bleibt sie ausgeblendet
       var msg = {
         href: 'early-bird.html', ext: false,
         tag: bisKurz ? 'Nur bis ' + bisKurz : 'Einmalig',
@@ -34,6 +34,7 @@
       };
       if (window.FD_barAdd) {
         // Weihnachtszeit: xmas.js wechselt zwischen Gutschein-Hinweis und Early-Bird ab
+        band.hidden = false;
         window.FD_barAdd(msg);
       } else {
         var a = band.querySelector('a');
@@ -43,6 +44,7 @@
         a.querySelector('.nb-long').innerHTML = msg.long;
         a.querySelector('.nb-short').innerHTML = msg.short;
         a.querySelector('.newsbar-go').innerHTML = msg.go;
+        band.hidden = false;
       }
     }
     if (!sec) return;
