@@ -1,0 +1,95 @@
+/* Seite "Ernährung" (Partner Foodiary): Farben und Schriften aus dem Foodiary-Marketingportal.
+   Kopf- und Fußleiste bleiben Fitness Donner, alles dazwischen (.fy) ist Foodiary-Look. */
+@font-face{font-family:'Plus Jakarta Sans';src:url('plus-jakarta-sans-latin-var.woff2') format('woff2-variations');font-weight:200 800;font-display:swap}
+@font-face{font-family:'DM Sans';src:url('dm-sans-latin-var.woff2') format('woff2-variations');font-weight:100 1000;font-display:swap}
+.fy{--teal:#1C9D87;--teal-d:#12705F;--mint:#2ECF96;--forest:#142C1F;--mint-h:#B8E8DC;--mint-b:#E8F7F4;--grau:#56606C;background:#fff;color:var(--forest);font-family:'DM Sans',Arial,sans-serif;font-size:17px;line-height:1.6}
+.fy h1,.fy h2,.fy h3,.fy .fy-num,.fy .fy-price{font-family:'Plus Jakarta Sans',Arial,sans-serif;font-weight:800;letter-spacing:-.025em;text-transform:none;line-height:1.12;color:var(--forest)}
+.fy h2{font-size:clamp(31px,4.2vw,50px);max-width:24ch}
+.fy h3{font-size:22px;letter-spacing:-.015em;font-weight:700}
+.fy em{font-style:normal;color:var(--teal-d)}
+.fy p{color:var(--grau)}
+.fy section{padding:96px 0}
+.fy-ey{font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:14px;font-weight:700;color:var(--teal-d);margin-bottom:14px}
+.fy-lead{margin-top:18px;max-width:56ch;font-size:18px}
+.fy-btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 28px;border-radius:999px;font-weight:700;font-size:17px;line-height:1.2;text-align:center;transition:background .2s,color .2s}
+.fy-btn.a{background:var(--teal-d);color:#fff}.fy-btn.a:hover{background:var(--forest)}
+.fy-btn.b{background:#fff;color:var(--forest);box-shadow:inset 0 0 0 1.5px var(--mint-h)}.fy-btn.b:hover{box-shadow:inset 0 0 0 1.5px var(--teal-d)}
+.fy a:focus-visible,.fy summary:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.fy-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.fy-small{margin-top:16px;font-size:15px}
+/* Kopf */
+.fy .fy-hero{padding:64px 0 0;background:var(--mint-b);overflow:hidden}
+.fy-hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:end}
+.fy-hl{padding-bottom:88px;align-self:center}
+.fy-co{display:flex;align-items:center;gap:16px;margin-bottom:34px}
+.fy-co .fd{display:flex;align-items:center;justify-content:center;width:64px;height:52px;border-radius:12px;background:#15171C}
+.fy-co i{font-style:normal;color:var(--grau);font-size:20px}
+.fy-co img{height:34px;width:auto}
+.fy h1{font-size:clamp(38px,5.4vw,66px)}
+.fy-ph{position:relative;height:600px}
+.fy-ph::before{content:"";position:absolute;left:50%;bottom:-180px;width:620px;height:620px;margin-left:-310px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--mint))}
+.fy-ph img{position:absolute;width:auto;max-width:none}
+.fy-ph .p1{height:680px;left:50%;top:24px;margin-left:-250px;z-index:2}
+.fy-ph .p2{height:600px;left:50%;top:128px;margin-left:10px;z-index:1}
+/* Ablauf */
+.fy-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:48px;list-style:none;padding:0}
+.fy-num{display:block;font-size:44px;color:var(--teal);padding-bottom:16px;margin-bottom:18px;border-bottom:2px solid var(--mint-h)}
+.fy-steps p{margin-top:8px}
+/* App */
+.fy .fy-app{background:linear-gradient(135deg,#12705F,#1A8572);overflow:hidden}
+.fy-app h2,.fy-app h3{color:#fff}.fy-app p{color:#E8F7F4}
+.fy-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:52px;list-style:none;padding:0}
+.fy-row img{width:100%;height:auto}
+.fy-row h3{margin-top:22px}.fy-row p{margin-top:6px;font-size:16px}
+/* Coach */
+.fy-coach .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
+.fy-coach img{width:100%;aspect-ratio:5/4;object-fit:cover;object-position:62% 40%;border-radius:24px}
+.fy-coach p+p{margin-top:14px}
+/* Angebote */
+.fy .fy-pr{background:var(--mint-b)}
+.fy-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:48px}
+.fy-card{display:flex;flex-direction:column;background:#fff;border-radius:24px;padding:36px}
+.fy-card.hi{background:var(--forest)}
+.fy-card.hi h3,.fy-card.hi .fy-price{color:#fff}.fy-card.hi p,.fy-card.hi li{color:#D6EAE3}
+.fy-price{font-size:52px;margin-top:14px}
+.fy-price small{font-family:'DM Sans',Arial,sans-serif;font-size:16px;font-weight:500;letter-spacing:0;margin-left:8px}
+.fy-card ul{list-style:none;padding:0;margin:24px 0 32px;display:grid;gap:12px;flex:1;align-content:start}
+.fy-card li{position:relative;padding-left:32px;color:var(--grau)}
+.fy-card li::before{content:"";position:absolute;left:3px;top:6px;width:16px;height:8px;border-left:2.5px solid var(--teal);border-bottom:2.5px solid var(--teal);transform:rotate(-45deg)}
+.fy-card.hi li::before{border-color:var(--mint)}
+.fy-card.hi .fy-btn{background:var(--mint);color:var(--forest)}.fy-card.hi .fy-btn:hover{background:#fff}
+.fy-kurs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:center;margin-top:24px;background:#fff;border-radius:24px;padding:36px}
+.fy-kurs p{margin-top:8px;max-width:64ch}
+.fy-kurs .fy-price{margin:0;font-size:40px;white-space:nowrap}
+/* Fragen */
+.fy-faq .wrap{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:64px;align-items:start}
+.fy-faq details{border-top:1.5px solid var(--mint-h)}.fy-faq details:last-child{border-bottom:1.5px solid var(--mint-h)}
+.fy-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;padding:20px 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-weight:700;font-size:18px;line-height:1.35;text-transform:none;letter-spacing:-.01em;color:var(--forest)}
+.fy-faq summary::-webkit-details-marker{display:none}
+.fy-faq summary::after{content:"+";color:var(--teal-d);font-size:26px;line-height:1}
+.fy-faq details[open] summary::after{content:"\2212";transform:none}
+.fy-faq details p{padding:0 44px 22px 0}
+.fy-faq a{color:var(--teal-d);text-decoration:underline;text-underline-offset:3px}
+/* Schluss */
+.fy .fy-end{background:linear-gradient(135deg,#12705F,#1A8572)}
+.fy-end h2{color:#fff;max-width:20ch}.fy-end p{color:#E8F7F4}
+.fy-end .fy-btn.a{background:#fff;color:var(--forest)}.fy-end .fy-btn.a:hover{background:var(--mint)}
+.fy-end .fy-btn.b{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+.fy-legal{margin-top:44px;padding-top:22px;border-top:1px solid rgba(255,255,255,.28);font-size:14.5px;max-width:86ch}
+@media(max-width:900px){
+  .fy section{padding:64px 0}
+  .fy .fy-hero{padding-top:36px}
+  .fy-hero .wrap,.fy-coach .wrap,.fy-faq .wrap{grid-template-columns:minmax(0,1fr);gap:36px}
+  .fy-hl{padding-bottom:0}
+  .fy-co{margin-bottom:24px}
+  .fy-ph{height:400px}
+  .fy-ph::before{width:460px;height:460px;margin-left:-230px;bottom:-150px}
+  .fy-ph .p1{height:500px;margin-left:-172px;top:10px}.fy-ph .p2{height:440px;margin-left:0;top:84px}
+  .fy-steps{grid-template-columns:minmax(0,1fr);gap:30px}
+  .fy-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:36px -24px 0;padding:0 24px 10px;gap:20px;scrollbar-width:none}
+  .fy-row::-webkit-scrollbar{display:none}
+  .fy-row li{flex:0 0 62%;scroll-snap-align:center}
+  .fy-cards,.fy-kurs{grid-template-columns:minmax(0,1fr)}
+  .fy-card,.fy-kurs{padding:28px 24px}
+  .fy-ctas .fy-btn{flex:1 1 100%}
+}
