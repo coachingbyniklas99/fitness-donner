@@ -159,7 +159,7 @@
     var alle = norm(text).split(' ').filter(Boolean), worte = alle.filter(function (w) { return LEER.indexOf(w) < 0; });
     if (!worte.length) worte = alle;
     var t = SUCHE.map(function (x, i) { return { k: x.k, i: i, v: wert(x, worte) }; }).filter(function (x) { return x.v < 90; });
-    t.sort(function (a, b) { return a.v - b.v || a.i - b.i; });
+    t.sort(function (a, b) { return a.v - b.v || (REGION.indexOf(b.k[0]) >= 0) - (REGION.indexOf(a.k[0]) >= 0) || a.i - b.i; });
     var genau = t.filter(function (x) { return x.v < 1; });
     var min = t.length ? t[0].v : 0;
     return { genau: genau.length > 0, treffer: (genau.length ? genau : t.filter(function (x) { return x.v <= min + 0.5; })).map(function (x) { return x.k; }), privat: wert(SUCHE_P, worte) < 1 };
@@ -229,7 +229,7 @@
         preis.appendChild(e('small', '', z ? 'nach Zuschuss, Kurspreis\u00a0' + eur(PREIS) : 'einmalig'));
       }
       box.dispatchEvent(new CustomEvent('kasse', { detail: { zuschuss: z, rest: PREIS - z } }));
-      if (!k) { out.appendChild(e('p', '', 'Tippe deine Kasse ein, dann siehst du deinen Preis nach dem Zuschuss.')); return; }
+      if (!k) { out.appendChild(e('p', '', 'Dann siehst du deinen Preis mit Zuschuss.')); return; }
       if (!z) {
         out.appendChild(e('p', '', k !== PRIVAT
           ? 'Für diese Kasse gibt es keine verlässliche Angabe. Frag dort nach: „Wie viel zahlt ihr für einen zertifizierten Online-Kurs Ernährung nach § 20 SGB V?“'
@@ -237,7 +237,7 @@
         return;
       }
       var p = e('p', 'kz-z'); p.appendChild(e('b', '', 'Bis zu ' + eur(z) + ' Zuschuss')); out.appendChild(p);
-      out.appendChild(e('p', '', 'Du zahlst den Kurs zuerst selbst (' + eur(PREIS) + ') und holst dir den Zuschuss danach bei deiner Kasse.'));
+      out.appendChild(e('p', '', 'Du zahlst zuerst ' + eur(PREIS) + ' und holst dir den Zuschuss danach von deiner Kasse.'));
       var q = e('p', 'kz-q', 'Stand ' + STAND + ', ohne Gewähr. '), a = e('a', '', k[3] === F ? 'Quelle: Foodiary' : k[3] === V ? 'Quelle: Krankenkasseninfo' : 'Quelle: Website der Kasse');
       a.href = k[3]; a.target = '_blank'; a.rel = 'noopener'; q.appendChild(a); out.appendChild(q);
     }
