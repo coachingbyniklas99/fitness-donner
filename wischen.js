@@ -69,3 +69,12 @@
     male();
   });
 })();
+
+/* Infofenster: alle Funktionen der Foodiary App PRO */
+(function () {
+  var d = document.getElementById('appInfo');
+  if (!d || !d.showModal) return;
+  document.querySelectorAll('[data-appinfo]').forEach(function (b) { b.addEventListener('click', function () { d.showModal(); d.querySelector('.fy-db').scrollTop = 0; }); });
+  d.querySelector('.fy-dx').addEventListener('click', function () { d.close(); });
+  d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+})();

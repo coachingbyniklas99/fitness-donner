@@ -117,6 +117,8 @@
     '@media(max-width:700px){.start{height:54px;padding:0 16px 0 7px;gap:9px}.av{width:40px;height:40px}.tx b{font-size:14.5px}}' +
     /* Seiten mit eigener Leiste (data-mini am Skript): am Handy nur eine kleine Pille, ohne Hinweisblase */
     '@media(max-width:920px){:host([data-mini]) .start{height:38px;padding:0 9px 0 5px;gap:7px}:host([data-mini]) .hinweis{display:none!important}:host([data-mini]) .av{width:28px;height:28px}:host([data-mini]) .av svg{width:16px;height:16px}:host([data-mini]) .tx b{font-size:12.5px}:host([data-mini]) .ki-chip{font-size:9px;padding:2px 4px}}' +
+    /* Handy: Knopf sitzt in der Kopfleiste neben dem Menü (kopfKnopf), unten verdeckt dann nichts mehr */
+    '@media(max-width:900px){:host([data-kopf]) .start,:host([data-kopf]) .hinweis{display:none!important}}' +
     '.hinweis{position:fixed;right:16px;bottom:calc(16px + 58px + 14px + var(--fd-lift,0px) + env(safe-area-inset-bottom,0px));z-index:9000;width:min(290px,calc(100vw - 32px));' +
     'background:var(--bg2);border:1px solid var(--ac);border-radius:14px;padding:14px 38px 14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;animation:hin .35s ease both}' +
     '.hinweis::after{content:"";position:absolute;right:34px;bottom:-8px;width:14px;height:14px;background:var(--bg2);border-right:1px solid var(--ac);border-bottom:1px solid var(--ac);transform:rotate(45deg)}' +
@@ -304,10 +306,31 @@
     fenster.hidden = true;
     startKnopf.hidden = false;
     startKnopf.setAttribute('aria-expanded', 'false');
-    startKnopf.focus();
+    (kopfKnopf && kopfKnopf.offsetWidth ? kopfKnopf : startKnopf).focus();
   }
 
   startKnopf.addEventListener('click', oeffnen);
+
+  /* Handy: kleiner Knopf links neben dem Menüknopf. Der Donny-Knopf in der unteren Leiste der Startseite (.mb-chat) entfällt dafür. */
+  var kopfKnopf = null, burger = document.querySelector('.n2-burger');
+  if (burger) {
+    var kst = document.createElement('style');
+    kst.textContent = '.fd-kopf{display:none}@media(max-width:900px){.fd-kopf{display:flex;align-items:center;gap:7px;height:46px;margin-left:auto;padding:0 13px 0 10px;' +
+      'border:1px solid var(--line,rgba(236,233,226,.14));background:none;color:var(--bone,#ECE9E2);font:600 14px/1 var(--body,"Archivo",Helvetica,Arial,sans-serif);white-space:nowrap;cursor:pointer}' +
+      '.mbar .mb-chat{display:none!important}.fd-kopf svg{width:20px;height:20px;color:var(--blitz,#EFB92E)}.fd-kopf+.n2-burger{margin-left:-10px}}';
+    document.head.appendChild(kst);
+    kopfKnopf = document.createElement('button');
+    kopfKnopf.type = 'button'; kopfKnopf.className = 'fd-kopf';
+    kopfKnopf.setAttribute('aria-haspopup', 'dialog');
+    kopfKnopf.setAttribute('aria-label', 'Frag ' + NAME + ', den KI-Assistenten');
+    kopfKnopf.innerHTML = startKnopf.querySelector('svg').outerHTML + '<span>Frag ' + NAME + '</span>';
+    burger.parentNode.insertBefore(kopfKnopf, burger);
+    host.setAttribute('data-kopf', '');
+    kopfKnopf.addEventListener('click', function () {
+      if (burger.getAttribute('aria-expanded') === 'true') burger.click();
+      hinweisWeg(true); oeffnen();
+    });
+  }
 
   /* Einmaliger Hinweis pro Sitzung: zeigt, dass hier ein KI-Assistent Fragen beantwortet */
   var hinweis = $('.hinweis'), hinweisKey = 'fd-chat-hinweis';
