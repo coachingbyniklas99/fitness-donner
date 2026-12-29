@@ -6,7 +6,7 @@
 .fy h1,.fy h2,.fy h3,.fy .fy-num,.fy .fy-price{font-family:'Plus Jakarta Sans',Arial,sans-serif;font-weight:800;letter-spacing:-.025em;text-transform:none;line-height:1.12;color:var(--forest)}
 .fy h2{font-size:clamp(31px,4.2vw,50px);max-width:24ch}
 .fy h3{font-size:22px;letter-spacing:-.015em;font-weight:700}
-.fy em{font-style:normal;color:var(--teal-d)}
+.fy em{font-style:normal;white-space:nowrap;color:var(--teal-d)}
 .fy p{color:var(--grau)}
 .fy section{padding:96px 0}
 .fy-ey{font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:14px;font-weight:700;color:var(--teal-d);margin-bottom:14px}
