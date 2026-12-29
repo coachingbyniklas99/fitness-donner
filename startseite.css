@@ -221,3 +221,12 @@ a.zb-i:focus-visible{outline:2px solid var(--blitz);outline-offset:2px}
 #leistungen{padding-bottom:56px}
 #trainer{padding-top:64px}
 @media(max-width:900px){#leistungen{padding-bottom:32px}#trainer{padding-top:32px}}
+
+/* Ernährung: Hinweis auf den Kassenzuschuss, direkt unter dem Kopf */
+.ez{padding:52px 0;background:#1B1E25;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ez-in{display:flex;align-items:center;justify-content:space-between;gap:28px 56px}
+.ez h2{font-size:clamp(29px,3.5vw,46px);line-height:1.1;text-wrap:balance}
+.ez h2 em{font-style:normal;color:var(--blitz);display:block}
+.ez p{margin-top:12px;font-size:17px;color:#C9CBD0;max-width:58ch}
+.ez .btn{flex:none}
+@media(max-width:900px){.ez{padding:40px 0}.ez-in{flex-direction:column;align-items:stretch}.ez .btn{text-align:center}}
