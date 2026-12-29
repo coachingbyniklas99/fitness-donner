@@ -25,7 +25,8 @@
 .fy-co .fd{display:flex;align-items:center;justify-content:center;width:64px;height:52px;border-radius:12px;background:#15171C}
 .fy-co i{font-style:normal;color:var(--grau);font-size:20px}
 .fy-co img{height:34px;width:auto}
-.fy h1{font-size:clamp(38px,5.4vw,66px)}
+.fy h1{font-size:clamp(33px,3.7vw,50px);text-wrap:balance}
+.fy .fy-hero h1 em{display:block;margin-top:.22em;white-space:normal}
 .fy-ph{position:relative;height:600px}
 .fy-ph::before{content:"";position:absolute;left:50%;bottom:-180px;width:620px;height:620px;margin-left:-310px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--mint))}
 .fy-ph img{position:absolute;width:auto;max-width:none}
@@ -83,6 +84,7 @@
 /* Slogan im Kopf */
 .fy-slogan{display:inline-block;margin-top:30px;padding:16px 22px;border-left:4px solid var(--mint);border-radius:0 16px 16px 0;background:#fff;max-width:520px}
 .fy-slogan b{display:block;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:18px;line-height:1.35;color:var(--forest)}
+.fy-slogan i{display:block;margin-top:6px;font-style:normal;font-size:14px;line-height:1.45;color:#4B5563}
 .fy-slogan span{display:block;margin-top:4px;font-size:15px;color:var(--teal-d);text-decoration:underline;text-underline-offset:3px}
 /* Wischen (wischen.js) */
 .ws-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:28px}
