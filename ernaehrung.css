@@ -113,6 +113,7 @@
 .kz-out .kz-z{color:var(--teal-d);font-size:18px}
 .kz-out .kz-q{font-size:14px}
 .kz-q a{color:var(--teal-d);text-decoration:underline;text-underline-offset:3px}
+.fy-card.hi .fy-badge{color:var(--forest)}.fy-card.hi .kz p{color:var(--grau)}.fy-card.hi .kz label{color:var(--forest)}.fy-card.hi .kz .kz-z{color:var(--teal-d)}
 /* Infosymbol und Infofenster zur App */
 .fy-i{position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:10px;padding:0;border:0;border-radius:50%;background:var(--teal-d);color:#fff;font:700 15px/1 'DM Sans',Arial,sans-serif;vertical-align:1px;cursor:pointer}
 .fy-i::after{content:"";position:absolute;inset:-10px}

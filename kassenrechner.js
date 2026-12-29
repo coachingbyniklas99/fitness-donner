@@ -1,5 +1,8 @@
-/* Kassenzuschuss zum Online-Kurs Ernährung (§ 20 SGB V), genutzt in der Kurs-Kachel auf
-   ernaehrung.html und preise.html. Die Auswahl bleibt im Browser, es wird nichts gespeichert oder verschickt.
+/* Kassenzuschuss zu den zertifizierten Kursen (§ 20 SGB V), genutzt in den Kacheln auf
+   ernaehrung.html und preise.html. Bezuschusst werden immer nur die Kurse, nicht das Coaching selbst:
+   Online-Kurs und Coaching PLUS enthalten den Kurs Ernährung (data-kurse="1"), Coaching PRO zusätzlich
+   Autogenes Training (data-kurse="2"). Jeder Kurs zählt mit 150 €, Kassen zahlen höchstens zwei Kurse im Jahr.
+   Die Auswahl bleibt im Browser, es wird nichts gespeichert oder verschickt.
    Zeile: [Name, Anteil in Prozent, Höchstbetrag pro Kurs in Euro, Quelle]
    Quelle: Adresse = Website der Kasse, F = Kassenliste von Foodiary, V = Krankenkasseninfo.
    Ohne Betrag (nur Name) = keine verlässliche Angabe, dann steht dort „bitte nachfragen“.
@@ -13,13 +16,13 @@
     ['AOK Bayern', 100, 150, F],
     ['AOK Bremen/Bremerhaven', 80, 110, F],
     ['AOK Hessen', 100, 200, F],
-    ['AOK Niedersachsen', 100, 200, F],
+    ['AOK Niedersachsen', 100, 200, V],
     ['AOK Nordost'],
     ['AOK NordWest', 80, 250, V],
     ['AOK PLUS (Sachsen, Thüringen)'],
     ['AOK Rheinland-Pfalz/Saarland', 100, 400, F],
     ['AOK Rheinland/Hamburg', 100, 100, V],
-    ['AOK Sachsen-Anhalt', 90, 80, F],
+    ['AOK Sachsen-Anhalt', 90, 80, V],
     ['Audi BKK', 100, 100, F],
     ['BAHN-BKK', 80, 150, F],
     ['BARMER', 100, 100, 'https://www.barmer.de/unsere-leistungen/kursangebote/kurse-suchen/gesundheitskurssuche'],
@@ -31,11 +34,11 @@
     ['BKK Deutsche Bank', 80, 75, F],
     ['BKK Diakonie', 80, 100, F],
     ['BKK DürkoppAdler', 100, 140, 'https://bkk-da.de/krankenkasse/leistungen/leistungen-von-a-z/praeventionskurse/'],
-    ['BKK EUREGIO', 100, 200, F],
+    ['BKK EUREGIO', 100, 200, V],
     ['BKK evm', 80, 150, F],
     ['BKK EWE', 100, 150, F],
     ['BKK exklusiv', 100, 200, F],
-    ['BKK Faber-Castell & Partner', 100, 250, F],
+    ['BKK Faber-Castell & Partner', 100, 250, V],
     ['BKK firmus', 100, 120, F],
     ['BKK Freudenberg', 90, 400, 'https://www.bkk-freudenberg.de/leistungen/fitness/gesundheitskurse'],
     ['BKK Gildemeister Seidensticker', 100, 75, F],
@@ -54,7 +57,7 @@
     ['BKK Salzgitter', 85, 155, F],
     ['BKK Scheufelen', 85, 155, F],
     ['BKK Schwarzwald-Baar-Heuberg', 85, 250, 'https://bkk-sbh.de/leistung/gesundheitskurse/'],
-    ['BKK Technoform', 90, 200, F],
+    ['BKK Technoform', 90, 200, V],
     ['BKK VDN', 100, 160, F],
     ['BKK VerbundPlus', 100, 150, F],
     ['BKK Werra-Meissner', 80, 75, F],
@@ -68,7 +71,7 @@
     ['Debeka BKK', 80, 150, F],
     ['energie-BKK', 80, 150, F],
     ['EY BKK', 100, 200, F],
-    ['Heimat Krankenkasse', 100, 200, F],
+    ['Heimat Krankenkasse', 100, 200, V],
     ['HEK – Hanseatische Krankenkasse', 80, 75, 'https://www.hek.de/erstklassige-leistungen/leistungen-a-z/detail/praeventionskurse/'],
     ['hkk Krankenkasse', 80, 100, 'https://www.hkk.de/leistungen-und-services/hkk-leistungen/alle-leistungen-von-a-z/gesundheits-und-praeventionskurse'],
     ['IKK – Die Innovationskasse', 100, 120, F],
@@ -102,6 +105,20 @@
     ['WMF BKK', 100, 200, F],
     ['ZF BKK', 100, 100, V]
   ];
+
+  /* Höchstbetrag für beide Kurse zusammen im Kalenderjahr, wenn er unter zwei Einzelzuschüssen liegt.
+     Bei widersprüchlichen Quellen steht hier bewusst der niedrigere Betrag. */
+  var JAHR = {
+    'AOK Niedersachsen': 200, 'AOK Sachsen-Anhalt': 80, 'BKK B. Braun Aesculap': 250, 'BKK EUREGIO': 200,
+    'BKK Faber-Castell & Partner': 250, 'BKK Rieker.RICOSTA.Weisser': 200, 'BKK Schwarzwald-Baar-Heuberg': 250,
+    'BKK Technoform': 200, 'Continentale BKK': 250, 'EY BKK': 200, 'Heimat Krankenkasse': 200, 'Krones BKK': 200
+  };
+  function zuschuss(k, kurse) {
+    if (!k || !k[1]) return 0;
+    var z = Math.min(PREIS * k[1] / 100, k[2], PREIS);
+    return kurse === 2 ? Math.min(2 * z, JAHR[k[0]] || 2 * z) : z;
+  }
+  var boxen = [];   // alle Kassenfelder der Seite, eine Auswahl gilt für alle
 
   function eur(v) { return (v % 1 ? v.toFixed(2).replace('.', ',') : String(v)) + NB + '€'; }
   function e(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; }
@@ -178,7 +195,10 @@
     box.appendChild(lab); box.appendChild(feld); box.appendChild(out);
 
     function zu() { list.hidden = true; markiert = -1; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); }
-    function waehle(k) { gewaehlt = k; inp.value = k ? k[0] : ''; zu(); zeige(); }
+    function setze(k) { gewaehlt = k; inp.value = k ? k[0] : ''; zu(); zeige(); }
+    function waehle(k) { boxen.forEach(function (s) { s(k); }); }
+    boxen.push(setze);
+    box.addEventListener('kurse', function () { zeige(); });   // preise.html wechselt das Angebot
     function markiere(i) {
       markiert = i;
       [].forEach.call(list.querySelectorAll('[role=option]'), function (o, n) {
@@ -207,7 +227,7 @@
     }
     inp.addEventListener('focus', function () { if (gewaehlt) inp.select(); vorschlagen(); if (gewaehlt) zu(); });
     inp.addEventListener('click', function () { if (list.hidden && !gewaehlt) vorschlagen(); });
-    inp.addEventListener('input', function () { if (gewaehlt) { gewaehlt = null; zeige(); } vorschlagen(); });
+    inp.addEventListener('input', function () { if (gewaehlt) { var t = inp.value; waehle(null); inp.value = t; } vorschlagen(); });
     inp.addEventListener('keydown', function (ev) {
       if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
         ev.preventDefault(); if (list.hidden) vorschlagen();
@@ -223,23 +243,25 @@
 
     function zeige() {
       out.textContent = '';
-      var k = gewaehlt, z = k && k[1] ? Math.min(PREIS * k[1] / 100, k[2], PREIS) : 0;
+      var k = gewaehlt, kurse = box.dataset.kurse === '2' ? 2 : 1, z = zuschuss(k, kurse), voll = kurse * PREIS;
       if (preis) {
-        preis.textContent = eur(PREIS - z);
-        preis.appendChild(e('small', '', z ? 'nach Zuschuss, Kurspreis\u00a0' + eur(PREIS) : 'einmalig'));
+        preis.textContent = eur(voll - z);
+        preis.appendChild(e('small', '', z ? 'nach Zuschuss, Preis\u00a0' + eur(voll) : box.dataset.zeit || 'einmalig'));
       }
-      box.dispatchEvent(new CustomEvent('kasse', { detail: { zuschuss: z, rest: PREIS - z } }));
-      if (!k) { out.appendChild(e('p', '', 'Dann siehst du deinen Preis mit Zuschuss.')); return; }
+      box.dispatchEvent(new CustomEvent('kasse', { detail: { zuschuss: z, rest: voll - z } }));
+      if (!k) { out.appendChild(e('p', '', 'So siehst du deinen Preis.')); return; }
       if (!z) {
         out.appendChild(e('p', '', k !== PRIVAT
-          ? 'Für diese Kasse gibt es keine verlässliche Angabe. Frag dort nach: „Wie viel zahlt ihr für einen zertifizierten Online-Kurs Ernährung nach § 20 SGB V?“'
+          ? 'Für diese Kasse gibt es keine verlässliche Angabe. Frag dort nach: „Wie viel zahlt ihr für ' + (kurse === 2 ? 'zwei zertifizierte Online-Kurse' : 'einen zertifizierten Online-Kurs') + ' nach § 20 SGB V?“'
           : 'Das regelt dein Tarif. Frag dort nach, ob ein Präventionskurs nach § 20 SGB V bezuschusst wird.'));
         return;
       }
       var p = e('p', 'kz-z'); p.appendChild(e('b', '', 'Bis zu ' + eur(z) + ' Zuschuss')); out.appendChild(p);
-      out.appendChild(e('p', '', 'Du zahlst zuerst ' + eur(PREIS) + ' und holst dir den Zuschuss danach von deiner Kasse.'));
-      var q = e('p', 'kz-q', 'Stand ' + STAND + ', ohne Gewähr. '), a = e('a', '', k[3] === F ? 'Quelle: Foodiary' : k[3] === V ? 'Quelle: Krankenkasseninfo' : 'Quelle: Website der Kasse');
-      a.href = k[3]; a.target = '_blank'; a.rel = 'noopener'; q.appendChild(a); out.appendChild(q);
+      out.appendChild(e('p', '', kurse === 2
+        ? 'Für beide Kurse zusammen. Du zahlst zuerst ' + eur(voll) + ', den Zuschuss bekommst du danach.'
+        : 'Du zahlst zuerst ' + eur(voll) + ', den Zuschuss für den Kurs bekommst du danach.'));
+      var q = e('p', 'kz-q', 'Stand ' + STAND + ', '), a = e('a', '', 'Quelle');
+      a.href = k[3]; a.target = '_blank'; a.setAttribute('aria-label', 'Quelle: ' + (k[3] === F ? 'Foodiary' : k[3] === V ? 'Krankenkasseninfo' : 'Website der Kasse')); a.rel = 'noopener'; q.appendChild(a); out.appendChild(q);
     }
     zeige();
   }

@@ -125,10 +125,12 @@
       </button>
       <button type="button" class="pz-mode" data-tab="eplus" aria-pressed="false">
         <img src="foodiary-rezept-details-800.webp" alt="" width="800" height="1633" loading="lazy" decoding="async" style="object-position:50% 9%">
+        <span class="pz-badge">Kassenzuschuss möglich</span>
         <span class="pz-mode-t"><b>Coaching PLUS</b><span>Ernährungsplan und App für zwölf Wochen</span></span>
       </button>
       <button type="button" class="pz-mode" data-tab="epro" aria-pressed="false">
         <img src="ueber-mich-2-lachen.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" style="object-position:50% 20%">
+        <span class="pz-badge">Kassenzuschuss möglich</span>
         <span class="pz-mode-t"><b>Coaching PRO</b><span>Plan, App und Check-ins mit mir</span></span>
       </button>
     </div>
@@ -337,15 +339,15 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
       save: 'In der 4er- und 8er-Karte ist eine Messung enthalten.',
       bullets: ['30 Minuten im Forged Studio in Ohligs', 'Muskeln, Fett und Körperwasser', 'Gespräch über deine Werte'], inkl: '',
       tip: 'Einzelmessung', more: ['Was wird gemessen?', 'koerperanalyse.html'] },
-    eplus: { name: 'Coaching PLUS', flag: '', price: '150' + EUR, per: 'einmalig · 12 Wochen, endet automatisch', cta: 'Kostenloses Erstgespräch buchen', href: ERST,
+    eplus: { name: 'Coaching PLUS', kurse: 1, flag: 'Kassenzuschuss möglich', price: '150' + EUR, per: 'einmalig · 12 Wochen, endet automatisch', cta: 'Kostenloses Erstgespräch buchen', href: ERST,
       why: 'Du bekommst deinen Ernährungsplan und die App und setzt beides selbstständig um.', save: '',
-      bullets: ['Persönliches Erstgespräch', 'Ernährungsplan für dein Ziel', 'Foodiary App PRO', 'Lernbereich mit Lektionen und Handouts'],
+      bullets: ['Persönliches Erstgespräch', 'Ernährungsplan für dein Ziel', 'Foodiary App PRO', 'Der zertifizierte Online-Kurs Ernährung'],
       tip: 'Selbstständig umsetzen', inklH: 'Gut zu wissen', inkl: PARTNER, more: ['Mehr zum Coaching', 'ernaehrung.html#angebote'] },
-    epro: { name: 'Coaching PRO', flag: 'Mit persönlicher Begleitung', price: '300' + EUR, per: 'einmalig · 12 Wochen, endet automatisch', cta: 'Kostenloses Erstgespräch buchen', href: ERST,
+    epro: { name: 'Coaching PRO', kurse: 2, flag: 'Kassenzuschuss möglich', price: '300' + EUR, per: 'einmalig · 12 Wochen, endet automatisch', cta: 'Kostenloses Erstgespräch buchen', href: ERST,
       why: 'Alles aus Coaching PLUS. Dazu begleite ich dich mit Check-ins und passe deinen Plan an.', save: '',
-      bullets: ['Persönliche Check-ins mit mir', 'Anpassung deines Plans', 'Fragen per Chat, Antwort werktags innerhalb von 48 Stunden'],
+      bullets: ['Persönliche Check-ins mit mir', 'Anpassung deines Plans', 'Zweiter zertifizierter Online-Kurs: Autogenes Training', 'Fragen per Chat, Antwort werktags innerhalb von 48 Stunden'],
       tip: 'Persönlich begleitet', inklH: 'Gut zu wissen', inkl: PARTNER, more: ['Mehr zum Coaching', 'ernaehrung.html#angebote'] },
-    ekurs: { name: 'Online-Kurs', flag: 'Von Krankenkassen bezuschusst', price: '150' + EUR, per: 'einmalig · 8 Wochen', cta: 'Online-Kurs buchen', href: KURS,
+    ekurs: { name: 'Online-Kurs', kurse: 1, flag: 'Von Krankenkassen bezuschusst', price: '150' + EUR, per: 'einmalig · 8 Wochen', cta: 'Online-Kurs buchen', href: KURS,
       why: 'Acht Einheiten zum Selbstlernen, zertifiziert nach § 20 SGB V. Viele gesetzliche Krankenkassen zahlen einen Teil oder den ganzen Kurs.',
       save: '',
       bullets: ['Videos, Handouts und Wissensquiz', 'Zeit und Ort frei wählbar', 'Bescheinigung für deine Krankenkasse'],
@@ -391,12 +393,13 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
     $('pzAmt').textContent = r.price;
     $('pzPer').textContent = r.per;
     $('pzSave').textContent = r.save; $('pzSave').hidden = !r.save;
-    // Online-Kurs: Kassenauswahl zeigen, Preis nach Zuschuss kommt aus kassenrechner.js
+    // Ernährung: Kassenauswahl zeigen, Preis nach Zuschuss kommt aus kassenrechner.js
     renderNav();
-    var kurs = st.freq === 'ekurs'; $('pzKasse').hidden = !kurs;
-    if (kurs && kasse.zuschuss) {
+    var kz = $('pzKasse'), kurse = r.kurse || 0; kz.hidden = !kurse;
+    if (kurse && kz.dataset.kurse !== String(kurse)) { kz.dataset.kurse = kurse; kz.dispatchEvent(new CustomEvent('kurse')); }
+    if (kurse && kasse.zuschuss) {
       $('pzAmt').textContent = String(kasse.rest).replace(/\.5$/, ',50') + EUR;
-      $('pzPer').textContent = 'nach Zuschuss · Kurspreis' + NBSP + '150' + EUR;
+      $('pzPer').textContent = 'nach Zuschuss · Preis' + NBSP + r.price;
     }
     var cta = $('pzCta'); cta.textContent = r.cta; cta.href = r.href;
     if (animate) {
@@ -407,7 +410,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
     }
   }
 
-  $('pzKasse').addEventListener('kasse', function (ev) { kasse = ev.detail; if (st.freq === 'ekurs') renderDeal(false); });
+  $('pzKasse').addEventListener('kasse', function (ev) { kasse = ev.detail; if (R[st.freq].kurse) renderDeal(false); });
 
   /* Handy: Angebote des Bereichs per Pfeil oder Wischen durchblättern */
   function reihe() { return st.tab.charAt(0) === 'e' ? ['ekurs', 'eplus', 'epro'] : (OPTS[st.tab] || []).map(function (o) { return o.k; }); }
@@ -591,7 +594,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
     }).catch(function(){});
 })();
 </script>
-<script src="kassenrechner.js?v=4" defer></script>
+<script src="kassenrechner.js?v=5" defer></script>
 <script src="stimmen.js?v=1" defer></script>
 <script src="menue.js?v=1" defer></script>
 <script src="chat.js?v=8" defer></script>
