@@ -2,7 +2,7 @@
    Kopf- und Fußleiste bleiben Fitness Donner, alles dazwischen (.fy) ist Foodiary-Look. */
 @font-face{font-family:'Plus Jakarta Sans';src:url('plus-jakarta-sans-latin-var.woff2') format('woff2-variations');font-weight:200 800;font-display:swap}
 @font-face{font-family:'DM Sans';src:url('dm-sans-latin-var.woff2') format('woff2-variations');font-weight:100 1000;font-display:swap}
-.fy{--teal:#1C9D87;--teal-d:#12705F;--mint:#2ECF96;--forest:#142C1F;--mint-h:#B8E8DC;--mint-b:#E8F7F4;--grau:#56606C;background:#fff;color:var(--forest);font-family:'DM Sans',Arial,sans-serif;font-size:17px;line-height:1.6}
+.fy{--rand:24px;--teal:#1C9D87;--teal-d:#12705F;--mint:#2ECF96;--forest:#142C1F;--mint-h:#B8E8DC;--mint-b:#E8F7F4;--grau:#56606C;background:#fff;color:var(--forest);font-family:'DM Sans',Arial,sans-serif;font-size:17px;line-height:1.6}
 .fy h1,.fy h2,.fy h3,.fy .fy-num,.fy .fy-price{font-family:'Plus Jakarta Sans',Arial,sans-serif;font-weight:800;letter-spacing:-.025em;text-transform:none;line-height:1.12;color:var(--forest)}
 .fy h2{font-size:clamp(31px,4.2vw,50px);max-width:24ch}
 .fy h3{font-size:22px;letter-spacing:-.015em;font-weight:700}
@@ -63,14 +63,41 @@
 .fy-kurs li{counter-increment:z;position:relative;padding-left:32px}
 .fy-kurs li::before{content:counter(z);position:absolute;left:0;top:0;font-weight:800;color:var(--teal-d);font-size:20px;line-height:1.36}
 .fy-kurs p{margin-top:20px;font-size:15px;max-width:90ch}
+/* Störer an der Kurs-Kachel */
+.fy-card{position:relative}
+.fy-card.kasse{box-shadow:0 0 0 3px var(--mint)}
+.fy .fy-badge{position:absolute;left:33px;top:-19px;margin:0;padding:8px 16px;border-radius:999px;background:var(--mint);color:var(--forest);font-family:'Plus Jakarta Sans',Arial,sans-serif;font-weight:700;font-size:15px;line-height:1.4;white-space:nowrap}
+/* Slogan im Kopf */
+.fy-slogan{display:inline-block;margin-top:30px;padding:16px 22px;border-left:4px solid var(--mint);border-radius:0 16px 16px 0;background:#fff;max-width:520px}
+.fy-slogan b{display:block;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:18px;line-height:1.35;color:var(--forest)}
+.fy-slogan span{display:block;margin-top:4px;font-size:15px;color:var(--teal-d);text-decoration:underline;text-underline-offset:3px}
+/* Wischen (wischen.js) */
+.ws-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:28px}
+.ws-nav[hidden]{display:none}
+.ws-nav button{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border:0;border-radius:50%;background:var(--teal-d);color:#fff;cursor:pointer}
+.ws-nav button:disabled{background:var(--mint-h);color:var(--teal-d);opacity:.7;cursor:default}
+.ws-nav button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.ws-nav svg{width:24px;height:24px}
+.ws-pkt{display:flex;gap:8px}
+.ws-pkt i{width:10px;height:10px;border-radius:99px;background:#8CCDBF;transition:width .2s}
+.ws-pkt i.an{width:30px;background:var(--teal-d)}
+.fy-app .ws-nav button{background:#fff;color:var(--teal-d)}
+.fy-app .ws-pkt i{background:rgba(255,255,255,.45)}.fy-app .ws-pkt i.an{background:#fff}
 /* Kassenzuschuss in der Kurs-Kachel */
 #kassenrechner{scroll-margin-top:96px}
 .fy-card h3+p{margin-top:8px}
 .fy-card .fy-price small{display:block;margin:6px 0 0;line-height:1.4}
 .kz{margin-top:20px;padding:18px;border-radius:16px;background:var(--mint-b)}
 .kz label{display:block;margin-bottom:8px;font-weight:700}
-.kz select{width:100%;min-height:52px;padding:0 40px 0 16px;border:2px solid var(--mint-h);border-radius:12px;color:var(--forest);font:500 17px 'DM Sans',Arial,sans-serif;text-overflow:ellipsis;cursor:pointer;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2312705F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E") no-repeat right 16px center}
-.kz select:focus{outline:none;border-color:var(--teal-d);box-shadow:0 0 0 3px var(--mint-h)}
+.kz-feld{position:relative}
+.kz input{width:100%;min-height:54px;padding:0 16px;border:2px solid var(--teal);border-radius:12px;background:#fff;color:var(--forest);font:500 17px 'DM Sans',Arial,sans-serif;text-overflow:ellipsis}
+.kz input::placeholder{color:#5F6B66;opacity:1}
+.kz input:focus{outline:none;border-color:var(--teal-d);box-shadow:0 0 0 3px var(--mint-h)}
+.kz-liste{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);max-height:276px;overflow-y:auto;padding:6px;border-radius:12px;background:#fff;box-shadow:0 14px 40px rgba(20,44,31,.22),inset 0 0 0 1px var(--mint-h)}
+.kz-liste[hidden]{display:none}
+.fy .kz-kopf{padding:8px 10px 4px;font-size:14px}
+.kz-opt{padding:11px 10px;border-radius:8px;font-size:16px;line-height:1.3;color:var(--forest);cursor:pointer}
+.kz-opt:hover,.kz-opt[aria-selected="true"]{background:var(--mint-b)}
 .kz-out p{margin-top:10px;font-size:15px;line-height:1.5}
 .kz-out .kz-z{color:var(--teal-d);font-size:18px}
 .kz-out .kz-q{font-size:14px}
@@ -91,11 +118,18 @@
   .fy-ph::before{width:460px;height:460px;margin-left:-230px;bottom:-150px}
   .fy-ph .p1{height:500px;margin-left:-172px;top:10px}.fy-ph .p2{height:440px;margin-left:0;top:84px}
   .fy-steps{grid-template-columns:minmax(0,1fr);gap:30px}
-  .fy-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:36px -24px 0;padding:0 24px 10px;gap:20px;scrollbar-width:none}
+  .fy-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:22px calc(-1*var(--rand)) 0;padding:0 var(--rand) 10px;gap:20px;scrollbar-width:none}
   .fy-row::-webkit-scrollbar{display:none}
   .fy-row li{flex:0 0 62%;scroll-snap-align:center}
-  .fy-cards,.fy-kurs ol{grid-template-columns:minmax(0,1fr)}
+  .fy-kurs ol{grid-template-columns:minmax(0,1fr)}
+  .fy-cards{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--rand);margin:6px calc(-1*var(--rand)) 0;padding:24px var(--rand) 10px;scrollbar-width:none}
+  .fy-cards::-webkit-scrollbar{display:none}
+  .fy-card{flex:0 0 min(84%,420px);scroll-snap-align:start}
+  .fy .fy-badge{left:20px;font-size:14px}
+  .kz-liste{position:static;margin-top:8px}
+  .kz{padding:16px}
   .fy-card,.fy-kurs{padding:28px 24px}
   .fy-ctas .fy-btn{flex:1 1 100%}
 }
-@media(min-width:901px) and (max-width:1100px){.fy-cards{gap:16px}.fy-card{padding:26px 22px}.fy-card .fy-btn{padding:12px 16px}}
+@media(min-width:901px) and (max-width:1100px){.fy-cards{gap:16px}.fy-card{padding:26px 22px}.fy .fy-badge{left:16px;font-size:14px}.fy-card .fy-btn{padding:12px 16px}}
+@media(max-width:700px){.fy{--rand:18px}}

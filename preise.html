@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=62">
-<link rel="stylesheet" href="preise.css?v=25">
+<link rel="stylesheet" href="preise.css?v=26">
 <link rel="stylesheet" href="stimmen.css?v=1">
 <script src="xmas.js?v=5"></script>
 <script src="consent.js?v=4" defer></script>
@@ -120,7 +120,8 @@
     <div class="pz-modes" id="pzModesE" hidden>
       <button type="button" class="pz-mode" data-tab="ekurs" aria-pressed="false">
         <img src="foodiary-rezeptbuch-800.webp" alt="" width="800" height="1633" loading="lazy" decoding="async" style="object-position:50% 42%">
-        <span class="pz-mode-t"><b>Online-Kurs</b><span>Acht Wochen, Zuschuss der Krankenkasse möglich</span></span>
+        <span class="pz-badge">Von Krankenkassen bezuschusst</span>
+        <span class="pz-mode-t"><b>Online-Kurs</b><span>Zertifizierter Präventionskurs, acht Wochen</span></span>
       </button>
       <button type="button" class="pz-mode" data-tab="eplus" aria-pressed="false">
         <img src="foodiary-rezept-details-800.webp" alt="" width="800" height="1633" loading="lazy" decoding="async" style="object-position:50% 9%">
@@ -135,6 +136,11 @@
     <h3 class="pz-q" id="pzQ">Wie oft willst du trainieren?</h3>
     <div class="pz-finder" id="pzFinder"></div>
 
+    <div class="pz-nav" id="pzNav" role="group" aria-label="Angebote durchblättern">
+      <button type="button" id="pzVor" aria-label="Vorheriges Angebot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="pz-pkt" id="pzPkt" aria-hidden="true"></div>
+      <button type="button" id="pzNach" aria-label="Nächstes Angebot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
     <div class="pz-deal" id="pzDeal" aria-live="polite">
       <div class="pz-flag" id="pzFlag">Empfohlen</div>
       <div class="pz-deal-l">
@@ -338,7 +344,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
       why: 'Alles aus Coaching PLUS. Dazu begleite ich dich mit Check-ins und passe deinen Plan an.', save: '',
       bullets: ['Persönliche Check-ins mit mir', 'Anpassung deines Plans', 'Fragen per Chat, Antwort werktags innerhalb von 48 Stunden'],
       tip: 'Persönlich begleitet', inklH: 'Gut zu wissen', inkl: PARTNER, more: ['Mehr zum Coaching', 'ernaehrung.html#angebote'] },
-    ekurs: { name: 'Online-Kurs', flag: 'Zuschuss der Krankenkasse', price: '150' + EUR, per: 'einmalig · 8 Wochen', cta: 'Online-Kurs anfragen', href: 'https://wa.me/491776311404?text=Hallo%20Niklas%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Online-Kurs%20Ern%C3%A4hrung.',
+    ekurs: { name: 'Online-Kurs', flag: 'Von Krankenkassen bezuschusst', price: '150' + EUR, per: 'einmalig · 8 Wochen', cta: 'Online-Kurs anfragen', href: 'https://wa.me/491776311404?text=Hallo%20Niklas%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Online-Kurs%20Ern%C3%A4hrung.',
       why: 'Acht Einheiten zum Selbstlernen, zertifiziert nach § 20 SGB V. Viele gesetzliche Krankenkassen zahlen einen Teil oder den ganzen Kurs.',
       save: '',
       bullets: ['Videos, Handouts und Wissensquiz', 'Zeit und Ort frei wählbar', 'Bescheinigung für deine Krankenkasse'],
@@ -385,6 +391,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
     $('pzPer').textContent = r.per;
     $('pzSave').textContent = r.save; $('pzSave').hidden = !r.save;
     // Online-Kurs: Kassenauswahl zeigen, Preis nach Zuschuss kommt aus kassenrechner.js
+    renderNav();
     var kurs = st.freq === 'ekurs'; $('pzKasse').hidden = !kurs;
     if (kurs && kasse.zuschuss) {
       $('pzAmt').textContent = String(kasse.rest).replace(/\.5$/, ',50') + EUR;
@@ -400,6 +407,28 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
   }
 
   $('pzKasse').addEventListener('kasse', function (ev) { kasse = ev.detail; if (st.freq === 'ekurs') renderDeal(false); });
+
+  /* Handy: Angebote des Bereichs per Pfeil oder Wischen durchblättern */
+  function reihe() { return st.tab.charAt(0) === 'e' ? ['ekurs', 'eplus', 'epro'] : (OPTS[st.tab] || []).map(function (o) { return o.k; }); }
+  function renderNav() {
+    var r = reihe(), i = r.indexOf(st.freq), p = $('pzPkt');
+    $('pzNav').hidden = r.length < 2; p.textContent = '';
+    r.forEach(function (k, n) { var d = document.createElement('i'); if (n === i) d.className = 'an'; p.appendChild(d); });
+    $('pzVor').disabled = i <= 0; $('pzNach').disabled = i >= r.length - 1;
+  }
+  function blaettern(d) {
+    var r = reihe(), k = r[r.indexOf(st.freq) + d]; if (!k) return;
+    if (st.tab.charAt(0) === 'e') setTab(k, k, true); else pick(k);
+  }
+  $('pzVor').addEventListener('click', function () { blaettern(-1); });
+  $('pzNach').addEventListener('click', function () { blaettern(1); });
+  var wx = null, wy = 0;
+  deal.addEventListener('touchstart', function (ev) { wx = ev.touches.length === 1 && !ev.target.closest('.kz') ? ev.touches[0].clientX : null; wy = ev.touches[0].clientY; }, { passive: true });
+  deal.addEventListener('touchend', function (ev) {
+    if (wx === null) return;
+    var dx = ev.changedTouches[0].clientX - wx, dy = ev.changedTouches[0].clientY - wy; wx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6) blaettern(dx < 0 ? 1 : -1);
+  }, { passive: true });
 
   function pick(k) { st.freq = k; renderFinder(); renderDeal(true); }
 
@@ -561,7 +590,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
     }).catch(function(){});
 })();
 </script>
-<script src="kassenrechner.js?v=2" defer></script>
+<script src="kassenrechner.js?v=3" defer></script>
 <script src="stimmen.js?v=1" defer></script>
 <script src="menue.js?v=1" defer></script>
 <script src="chat.js?v=5" defer></script>

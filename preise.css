@@ -54,6 +54,21 @@ section.pz-sec{padding:96px 0}
 
 .pz-ern #pzSticky{display:none}
 
+/* Handy: Angebote durchwischen */
+.pz-nav{display:none}
+@media(max-width:920px){
+  .pz-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+  .pz-nav[hidden]{display:none}
+  .pz-nav+.pz-deal{margin-top:14px}
+}
+.pz-nav button{display:flex;align-items:center;justify-content:center;width:50px;height:50px;border:1px solid var(--blitz);background:var(--blitz);color:#15171C;cursor:pointer}
+.pz-nav button:disabled{background:none;border-color:rgba(236,233,226,.25);color:var(--bone);opacity:.45;cursor:default}
+.pz-nav svg{width:22px;height:22px}
+.pz-pkt{display:flex;gap:8px}
+.pz-pkt i{width:18px;height:4px;background:rgba(236,233,226,.28)}
+.pz-pkt i.an{width:30px;background:var(--blitz)}
+.pz-badge{position:absolute;z-index:2;top:0;left:0;padding:7px 12px;background:var(--blitz);color:#15171C;font-size:12px!important;font-weight:800;line-height:1.3}
+
 /* Die eine Preiskachel */
 .pz-deal{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);margin-top:30px;border:1px solid var(--blitz);background:linear-gradient(135deg,#272B34,#1B1E25);box-shadow:0 30px 90px rgba(239,185,46,.16)}
 @keyframes pzPopA{0%{opacity:0;transform:translateY(46px) scale(.94)} 58%{opacity:1;transform:translateY(-7px) scale(1.012)} 100%{opacity:1;transform:none} }
@@ -79,9 +94,15 @@ section.pz-sec{padding:96px 0}
 /* Online-Kurs: Kassenzuschuss in der Preiskachel */
 .kz[hidden]{display:none}
 .kz label{display:block;margin-bottom:8px;font-size:15px;font-weight:700}
-.kz select{width:100%;min-height:54px;padding:0 40px 0 14px;border:1px solid rgba(239,185,46,.6);border-radius:0;color:var(--bone);font:500 16px var(--body);text-overflow:ellipsis;cursor:pointer;appearance:none;-webkit-appearance:none;background:#15171C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23EFB92E' stroke-width='2.4'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E") no-repeat right 16px center}
-.kz select option,.kz select optgroup{background:#fff;color:#15171C}
-.kz select:focus-visible{outline:3px solid var(--blitz);outline-offset:2px}
+.kz-feld{position:relative}
+.kz input{width:100%;min-height:56px;padding:0 14px;border:2px solid var(--blitz);border-radius:0;background:#15171C;color:var(--bone);font:500 17px var(--body);text-overflow:ellipsis}
+.kz input::placeholder{color:#A9AEB8;opacity:1}
+.kz input:focus{outline:3px solid rgba(239,185,46,.45);outline-offset:0}
+.kz-liste{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);max-height:276px;overflow-y:auto;padding:6px;background:#1B1E25;border:1px solid var(--blitz);box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.kz-liste[hidden]{display:none}
+.kz-kopf{padding:8px 10px 4px;font-size:14px;color:#C9CBD0}
+.kz-opt{padding:11px 10px;font-size:16px;line-height:1.3;color:var(--bone);cursor:pointer}
+.kz-opt:hover,.kz-opt[aria-selected="true"]{background:rgba(239,185,46,.16)}
 .kz-out p{margin-top:10px;font-size:14.5px;line-height:1.5;color:#C9CBD0}
 .kz-out .kz-z{font-size:17px;color:#F5C94E}
 .kz-q a{color:var(--bone);text-decoration:underline;text-underline-offset:3px}

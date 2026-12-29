@@ -20,7 +20,7 @@
 <meta property="og:image" content="https://fitnessdonner.de/og-start-sled.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=62">
-<link rel="stylesheet" href="ernaehrung.css?v=3">
+<link rel="stylesheet" href="ernaehrung.css?v=4">
 <script src="consent.js?v=4" defer></script>
 </head>
 <body>
@@ -74,6 +74,7 @@
     <p class="fy-lead">Du bekommst einen Ernährungsplan, der zu deinem Alltag passt, und die Foodiary App dazu. Niklas begleitet dich, online oder in Solingen.</p>
     <div class="fy-ctas"><a class="fy-btn a" href="https://niklas-fci48037.foodiary.app/termin/erstgespraech">Kostenloses Erstgespräch buchen</a><a class="fy-btn b" href="#angebote">Angebote ansehen</a></div>
     <p class="fy-small">30 Minuten, unverbindlich.</p>
+    <a class="fy-slogan" href="#angebote"><b>Mehr Wissen über Ernährung, von vielen Krankenkassen bezuschusst.</b><span>Gilt für den Online-Kurs. Zuschuss berechnen</span></a>
   </div>
   <div class="fy-ph" aria-hidden="true"><img class="p1" src="foodiary-home-rezepte-800.webp" srcset="foodiary-home-rezepte-400.webp 400w, foodiary-home-rezepte-800.webp 800w" sizes="(max-width:700px) 63vw, 335px" width="1470" height="3000" alt=""><img class="p2" src="foodiary-rezept-details-800.webp" srcset="foodiary-rezept-details-400.webp 400w, foodiary-rezept-details-800.webp 800w" sizes="(max-width:700px) 63vw, 335px" width="1470" height="3000" alt=""></div>
 </div></section>
@@ -88,7 +89,7 @@
 <section class="fy-app"><div class="wrap">
   <h2>Alles in einer App</h2>
   <p class="fy-lead">Rezepte, Wochenplan und Fortschritt liegen auf deinem Handy.</p>
-  <ul class="fy-row">
+  <ul class="fy-row" data-wischen="App-Ansichten">
     <li><img src="foodiary-rezeptbuch-800.webp" srcset="foodiary-rezeptbuch-400.webp 400w, foodiary-rezeptbuch-800.webp 800w" sizes="(max-width:700px) 63vw, 335px" width="1470" height="3000" alt="Foodiary App: Rezeptbuch mit Kalorienangaben" loading="lazy"><h3>Rezepte</h3><p>Über 3.500 Gerichte, auch vegetarisch und vegan.</p></li>
     <li><img src="foodiary-wochenplanung-800.webp" srcset="foodiary-wochenplanung-400.webp 400w, foodiary-wochenplanung-800.webp 800w" sizes="(max-width:700px) 63vw, 335px" width="1470" height="3000" alt="Foodiary App: Wochenplanung mit Mahlzeiten" loading="lazy"><h3>Wochenplan</h3><p>Du planst deine Mahlzeiten für die ganze Woche.</p></li>
     <li><img src="foodiary-kalorien-tracken-800.webp" srcset="foodiary-kalorien-tracken-400.webp 400w, foodiary-kalorien-tracken-800.webp 800w" sizes="(max-width:700px) 63vw, 335px" width="1470" height="3000" alt="Foodiary App: Lebensmittel eintragen" loading="lazy"><h3>Eintragen</h3><p>Lebensmittel suchen oder den Barcode scannen.</p></li>
@@ -105,10 +106,10 @@
 <section class="fy-pr" id="angebote"><div class="wrap">
   <h2>Drei Wege zu deinem Ziel</h2>
   <p class="fy-lead">Lerne mit dem Online-Kurs selbst oder lass dich zwölf Wochen begleiten. Die Coachings enden automatisch.</p>
-  <div class="fy-cards">
-    <div class="fy-card" id="kassenrechner"><h3>Online-Kurs</h3><p>Für dich, wenn du gesunde Ernährung selbst lernen willst.</p><div class="fy-price" data-kassenpreis="kurs" aria-live="polite">150&nbsp;€<small>einmalig</small></div>
+  <div class="fy-cards" data-wischen="Angebote">
+    <div class="fy-card kasse" id="kassenrechner"><p class="fy-badge">Von Krankenkassen bezuschusst</p><h3>Online-Kurs</h3><p>Für dich, wenn du gesunde Ernährung selbst lernen willst.</p><div class="fy-price" data-kassenpreis="kurs" aria-live="polite">150&nbsp;€<small>einmalig</small></div>
       <div class="kz" data-kasse="kurs"></div>
-      <ul><li>Acht Einheiten mit Videos und Handouts</li><li>Zertifiziert nach §&nbsp;20 SGB&nbsp;V</li><li>Zeit und Ort frei wählbar</li></ul>
+      <ul><li>Zertifizierter Präventionskurs nach §&nbsp;20 SGB&nbsp;V</li><li>Acht Einheiten mit Videos und Handouts</li><li>Zeit und Ort frei wählbar</li></ul>
       <a class="fy-btn a" href="https://wa.me/491776311404?text=Hallo%20Niklas%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Online-Kurs%20Ern%C3%A4hrung." target="_blank" rel="noopener">Online-Kurs anfragen</a></div>
     <div class="fy-card"><h3>Coaching PLUS</h3><p>Für dich, wenn du selbstständig umsetzt.</p><div class="fy-price">150&nbsp;€<small>für 12 Wochen</small></div>
       <ul><li>Persönliches Erstgespräch</li><li>Ernährungsplan für dein Ziel</li><li>Foodiary App PRO</li><li>Lernbereich mit Lektionen und Handouts</li></ul>
@@ -191,6 +192,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 <script src="menue.js?v=1" defer></script>
 <script src="chat.js?v=5" defer></script>
 <script src="nav2.js?v=2" defer></script>
-<script src="kassenrechner.js?v=2" defer></script>
+<script src="kassenrechner.js?v=3" defer></script>
+<script src="wischen.js?v=1" defer></script>
 </body>
 </html>
