@@ -262,6 +262,19 @@ function analyseSlotsForDate(date) {
   return out;
 }
 
+/* PLUS-HOOK: Training oder Probetraining um die Messung verlängern (60 + 30 Minuten, ein Termin, eine Buchung).
+ * Nur im Forged Studio. Ob die halbe Stunde danach frei ist, prüft wie immer die Überschneidung mit belegten Zeiten. */
+function plusSlotsForDate(date) {
+  return slotsForDate(date).filter((s) => s.city === ANALYSE_ORT && toMinutes(s.end) + ANALYSE_MINUTEN < 24 * 60).map((s) => {
+    const minutes = s.minutes + ANALYSE_MINUTEN;
+    return { ...s, slotId: `${slotPrefix(s.city)}-${s.start.replace(':', '')}-${minutes}`, end: fromMinutes(toMinutes(s.end) + ANALYSE_MINUTEN), minutes };
+  });
+}
+/** Alle Termine, die zu einer Buchungsart passen. */
+function buchbareSlots(date, type, mitAnalyse) {
+  return type === 'analyse' ? analyseSlotsForDate(date) : mitAnalyse ? plusSlotsForDate(date) : slotsForDate(date);
+}
+
 async function analyseKarte(rawCode, env) {
   const code = String(rawCode || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
   const raw = code ? await env.VOUCHERS.get(`voucher:${code}`) : null;
@@ -535,11 +548,12 @@ async function handleSlots(env) {
   const taken = await takenState(env, dates[0], dates[dates.length - 1]);
   const out = [];
   const analyse = [];   // KOERPERANALYSE-HOOK
+  const plus = [];      // PLUS-HOOK
 
   for (const date of dates) {
     if (taken.blocked.has(date)) continue;
     const busy = taken.busy.get(date) || [];
-    for (const [liste, slots] of [[out, slotsForDate(date)], [analyse, analyseSlotsForDate(date)]]) {
+    for (const [liste, slots] of [[out, slotsForDate(date)], [analyse, analyseSlotsForDate(date)], [plus, cfg.analyseCents > 0 ? plusSlotsForDate(date) : []]]) {
       for (const s of slots) {
         const startsAt = berlinToUtc(date, s.start).getTime();
         if (startsAt < earliest || startsAt > latest) continue;
@@ -554,6 +568,7 @@ async function handleSlots(env) {
     dazu: await dazuAngebot(env, taken),   // DAZU-HOOK
     slots: out,
     analyse_slots: analyse,
+    plus_slots: plus,   // PLUS-HOOK: Training + Körperanalyse, 90 Minuten
     locations: LOCATIONS,
     multi_book: true,   // Karte: mehrere Termine auf einmal einlösen (POST /api/book mit slots)
     prices: { training: cfg.trainingCents, probe: cfg.probeCents, analyse: cfg.analyseCents },
@@ -1875,7 +1890,7 @@ async function handleRedeemCheck(request, env) {
   const body = await request.json().catch(() => ({}));
   const cfg = await liveConfig(env);
   const type = BOOKING_TYPES[body.type] ? body.type : 'training';
-  const price = cfg[BOOKING_TYPES[type].priceKey];
+  const price = cfg[BOOKING_TYPES[type].priceKey] + (body.analyse === true && type !== 'analyse' ? cfg.analyseCents : 0);   // PLUS-HOOK
   // WV-HOOK: alles ohne "FD-" ist ein Stripe-Aktionscode
   if (wvIsPromoCode(body.code)) return wvRedeemCheck(body, env);
   if (type === 'analyse') {   // KOERPERANALYSE-HOOK: in der Karte enthaltene Messung
@@ -1968,7 +1983,9 @@ async function handleBook(request, env) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'Bitte einen Termin auswählen.' }, 400);
 
   // Der Termin muss an diesem Datum tatsächlich angeboten werden
-  const slot = (type === 'analyse' ? analyseSlotsForDate(date) : slotsForDate(date)).find((s) => s.slotId === body.slotId);
+  const mitAnalyse = body.analyse === true && type !== 'analyse';   // PLUS-HOOK
+  if (mitAnalyse && !(cfg.analyseCents > 0)) return json({ error: 'Die Körperanalyse ist gerade nicht buchbar. Bitte buche das Training ohne sie.' }, 400);
+  const slot = buchbareSlots(date, type, mitAnalyse).find((s) => s.slotId === body.slotId);
   if (!slot) return json({ error: 'Diesen Termin gibt es an diesem Tag nicht.' }, 400);
 
   const startsAt = berlinToUtc(date, slot.start);
@@ -1998,7 +2015,9 @@ async function handleBook(request, env) {
     }, 409);
   }
 
-  let amount = cfg[BOOKING_TYPES[type].priceKey];
+  const analyseCents = mitAnalyse ? cfg.analyseCents : 0;   // PLUS-HOOK
+  const vollpreis = cfg[BOOKING_TYPES[type].priceKey] + analyseCents;
+  let amount = vollpreis;
   let voucherCode = '';
   let voucherApplied = 0;
 
@@ -2028,6 +2047,7 @@ async function handleBook(request, env) {
       if (type !== 'training') {
         return json({ error: `${v.voucher.label} gilt nur für Personal Training.` }, 400);
       }
+      if (mitAnalyse) return json({ error: `Mit deiner ${v.voucher.label} buchst du die Körperanalyse als eigenen Termin. Bitte wähle sie hier ab.` }, 400);   // PLUS-HOOK
       // Eine Einheit der Karte deckt genau eine Trainingseinheit ab
       cardCode = v.voucher.code;
       voucherApplied = amount;
@@ -2054,12 +2074,13 @@ async function handleBook(request, env) {
     city: slot.city,
     place: slot.place,
     type,
-    label: BOOKING_TYPES[type].label,
+    label: BOOKING_TYPES[type].label + (mitAnalyse ? ' + Körperanalyse' : ''),
+    ...(mitAnalyse ? { mit_analyse: true, analyse_cents: analyseCents } : {}),   // PLUS-HOOK
     name,
     email,
     phone,
     note,
-    price_cents: cfg[BOOKING_TYPES[type].priceKey],
+    price_cents: vollpreis,
     voucher_code: voucherCode,
     card_code: cardCode,
     ...(analyseCode ? { analyse_karte: analyseCode } : {}),
@@ -2115,8 +2136,11 @@ async function handleBook(request, env) {
   params.set('cancel_url', `${cfg.siteOrigin}/termin-buchen.html?abgebrochen=1`);
   params.set('line_items[0][quantity]', '1');
   params.set('line_items[0][price_data][currency]', 'eur');
-  params.set('line_items[0][price_data][unit_amount]', String(amount));
-  params.set('line_items[0][price_data][product_data][name]', `${booking.label} · ${slot.city}`);
+  // PLUS-HOOK: Die Messung steht als eigene Position da; ein Gutschein zählt zuerst aufs Training
+  const analyseOffen = Math.min(analyseCents, amount);
+  const trainingOffen = amount - analyseOffen;
+  params.set('line_items[0][price_data][unit_amount]', String(trainingOffen));
+  params.set('line_items[0][price_data][product_data][name]', `${BOOKING_TYPES[type].label} · ${slot.city}`);
   params.set(
     'line_items[0][price_data][product_data][description]',
     `${fmtDate(date)}, ${slot.start}–${booking.end} Uhr` +
@@ -2134,8 +2158,17 @@ async function handleBook(request, env) {
   params.set('metadata[kind]', 'booking');
   params.set('metadata[booking_key]', key);
   params.set('metadata[booking_id]', booking.id);
-  if (amount <= 0) for (const k of [...params.keys()]) if (k.startsWith('line_items[0]')) params.delete(k);
-  dazuInZahlung(params, dazu, amount > 0 ? 1 : 0);
+  if (trainingOffen <= 0) for (const k of [...params.keys()]) if (k.startsWith('line_items[0]')) params.delete(k);
+  let position = trainingOffen > 0 ? 1 : 0;
+  if (analyseOffen > 0) {
+    const li = `line_items[${position++}]`;
+    params.set(`${li}[quantity]`, '1');
+    params.set(`${li}[price_data][currency]`, 'eur');
+    params.set(`${li}[price_data][unit_amount]`, String(analyseOffen));
+    params.set(`${li}[price_data][product_data][name]`, 'Körperanalyse');
+    params.set(`${li}[price_data][product_data][description]`, `${ANALYSE_MINUTEN} Minuten, direkt nach dem Training`);
+  }
+  dazuInZahlung(params, dazu, position);
   if (promoApplied) params.set('discounts[0][promotion_code]', promoApplied.id);   // WV-HOOK
   params.set('expires_at', String(Math.floor(Date.now() / 1000) + CHECKOUT_MINUTES * 60));
 
@@ -2309,8 +2342,8 @@ async function afterBookingConfirmed(booking, env) {
  */
 async function createProbeCredit(booking, env) {
   const cfg = config(env);
-  const amount = booking.open_cents;
-  if (amount <= 0) return null;
+  const amount = Math.min(booking.open_cents, booking.price_cents - (booking.analyse_cents || 0));   // PLUS-HOOK: nur das Probetraining, nicht die Messung
+  if (!(amount > 0)) return null;
 
   const code = await uniqueCode(env);
   const now = new Date();
@@ -3714,7 +3747,7 @@ async function handleTerminInfo(url, env) {
   const r = await moveRules(b, env);
   return json({
     ok: true,
-    type: b.type, label: b.label, first_name: firstName(b.name),
+    type: b.type, label: b.label, mit_analyse: !!b.mit_analyse, first_name: firstName(b.name),
     date: b.date, start: b.start, end: b.end, city: b.city, place: b.place, slot_id: b.slot_id,
     card: !!b.card_code,
     can_move: r.canMove, reason: r.reason,
@@ -3737,7 +3770,7 @@ async function handleMove(request, env) {
 
   const date = String(body.date || '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'Bitte einen neuen Termin auswählen.' }, 400);
-  const slot = (b.type === 'analyse' ? analyseSlotsForDate(date) : slotsForDate(date)).find((s) => s.slotId === body.slotId);
+  const slot = buchbareSlots(date, b.type, b.mit_analyse).find((s) => s.slotId === body.slotId);   // PLUS-HOOK
   if (!slot) return json({ error: 'Diesen Termin gibt es an diesem Tag nicht.' }, 400);
   if (date === b.date && slot.slotId === b.slot_id) return json({ error: 'Das ist dein bisheriger Termin.' }, 400);
   if (date > r.maxDate) {
@@ -8903,7 +8936,7 @@ function wvIsPromoCode(raw) {
 async function wvRedeemCheck(body, env) {
   const cfg = await liveConfig(env);
   const type = BOOKING_TYPES[body.type] ? body.type : 'training';
-  const price = cfg[BOOKING_TYPES[type].priceKey];
+  const price = cfg[BOOKING_TYPES[type].priceKey] + (body.analyse === true && type === 'training' ? cfg.analyseCents : 0);   // PLUS-HOOK
   const pr = await wvCheckPromo(env, body.code, type, price);
   if (pr.error) return json({ ok: false, error: pr.error }, 200);
   return json({
