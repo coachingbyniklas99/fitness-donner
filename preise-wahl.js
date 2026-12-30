@@ -20,13 +20,11 @@
   var felder = Array.prototype.slice.call(document.querySelectorAll('.pr-k input'));
   function zeichnen() {
     if (istKarte()) wahl.analyse = false;
-    felder.forEach(function (f) {
-      f.checked = f.name === 'analyse' ? wahl.analyse || istKarte() : wahl[f.name] === f.value;
-      if (f.name === 'analyse') { f.disabled = istKarte(); f.closest('.pr-k').classList.toggle('is-inkl', istKarte()); }
-    });
-    text('[data-ka]', istKarte() ? '0' + NB + '€' : eur(P.analyse.c));
-    text('[data-ka-t]', istKarte() ? 'In deiner Karte einmal dabei, auf Anfrage innerhalb deines ersten Termins im Forged Studio.'
-      : 'Muskeln, Fett und Wasser, gemessen im Forged Studio.');
+    felder.forEach(function (f) { f.checked = f.name === 'analyse' ? wahl.analyse : wahl[f.name] === f.value; });
+    $('koerperanalyse').hidden = istKarte() || P.analyse.c <= 0;   // steckt in den Karten schon drin
+    text('[data-ka]', (wahl.pt ? '+' : '') + eur(P.analyse.c));
+    text('[data-ka-t]', wahl.pt === 'probe' ? 'Direkt nach deinem Probetraining, im Forged Studio.' : wahl.pt === 'training' ? 'Direkt nach deiner Einzelstunde, im Forged Studio.'
+      : 'Einzeln oder direkt nach dem Probetraining, im Forged Studio.');
     var rein = [];
     if (wahl.pt) rein.push(P[wahl.pt]);
     if (wahl.analyse) rein.push(P.analyse);
@@ -55,9 +53,15 @@
     f.addEventListener('click', function () {
       if (f.name === 'analyse') wahl.analyse = f.checked;
       else wahl[f.name] = wahl[f.name] === f.value ? '' : f.value;
+      if (f.name === 'ern') kasseFuer(wahl.ern === 'pro' ? 'epro' : wahl.ern === 'plus' ? 'eplus' : wahl.ern === 'ern' ? '' : 'ekurs');
       zeichnen();
     });
   });
+  // Kassenfeld immer passend zum Programm, die Kasse selbst gilt für alle drei
+  function kasseFuer(id) {
+    if (!id) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.pr-kasse .kz'), function (k) { k.hidden = k.dataset.kasse !== id; });
+  }
   $('prGo').addEventListener('click', function () { location.href = ziel(); });
 
   // Am Handy: ein Bereich nach dem anderen, je Gruppe ein Paket sichtbar (am Rechner steht alles offen)
@@ -75,6 +79,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-gruppe]'), function (g) {
     var kn = Array.prototype.slice.call(g.querySelectorAll('.pr-seg button')), ka = Array.prototype.slice.call(g.querySelectorAll('.pr-k'));
     g.zeige = function (n) {
+      if (g.closest('#ernaehrung')) kasseFuer(['ekurs', 'eplus', 'epro'][n]);
       kn.forEach(function (b, x) { b.setAttribute('aria-pressed', x === n); });
       ka.forEach(function (t, x) { t.classList.toggle('is-an', x === n); });
     };
@@ -117,7 +122,7 @@
     if (d.prices.probe) setze('probe', d.prices.probe);
     if (d.prices.training) setze('training', d.prices.training);
     if (d.prices.analyse > 0) setze('analyse', d.prices.analyse);
-    else if (d.prices.analyse === 0) { $('koerperanalyse').hidden = true; wahl.analyse = false; }
+    else if (d.prices.analyse === 0) { P.analyse.c = 0; wahl.analyse = false; }
     ['karte4', 'karte8'].forEach(function (k) {
       var c = (d.cards || {})[k]; if (!c) return;
       P[k].c = c.total_cents;

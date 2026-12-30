@@ -648,8 +648,6 @@ input.tk-falsch{border-color:#E2574C!important}
 .tk-kasse .tk-notiz>summary,.tk-kasse .tk-code>summary{font-size:15px;padding:10px 0;color:var(--bone)}
 .tk-kasse .tk-notiz .gs-field{margin:8px 0 0}
 .tk-kasse .tk-code .tk-voucher{margin-top:6px}
-.tk-stern{margin:12px 0 0;text-align:center;font-size:14px;color:var(--bone)}
-.tk-stern i{font-style:normal;color:var(--blitz);letter-spacing:.06em;margin-right:4px}
 @media(max-width:980px){
   .tk-kurz{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:12px 16px;background:var(--card,#1D2027);border:1px solid rgba(239,185,46,.55);color:var(--bone);font:inherit;text-align:left;cursor:pointer}
   .tk-kurz b{display:block;font-size:15px;line-height:1.35}
@@ -674,3 +672,56 @@ input.tk-falsch{border-color:#E2574C!important}
   .tk-loc-note{display:none}
 }
 .tk-kasse-r .tk-summe{white-space:nowrap}
+
+/* ---------- Rückmeldung 30.12.2026 (2): Termin bestätigen, Kurse mitbuchen, Symbole statt Text ---------- */
+.tk-time{position:relative}
+.tk-ok{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:#1F9D55;color:#fff;display:grid;place-items:center}
+.tk-ok svg{width:15px;height:15px}
+.tk-sheet{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:18px}
+.tk-sheet[hidden]{display:none}
+.tk-sheet-bg{position:absolute;inset:0;background:rgba(10,11,14,.72)}
+.tk-sheet-box{position:relative;width:100%;max-width:440px;background:var(--panel);border:1px solid var(--blitz);padding:28px 26px 24px;text-align:center}
+.tk-sheet-e{font-size:15px;font-weight:700;color:var(--blitz)}
+.tk-sheet-box h3{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.15;text-transform:uppercase;margin:8px 0 6px}
+.tk-sheet-box p{margin:0;font-size:16px;color:#c9cbd0}
+.tk-sheet-k{display:grid;gap:10px;margin-top:22px}
+.tk-sheet-k .btn{width:100%;min-height:50px;justify-content:center;text-align:center}
+.tk-sheet-ok{display:none;width:64px;height:64px;margin:0 auto 12px}
+.tk-sheet-ok circle{fill:#1F9D55}
+.tk-sheet-ok path{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:0}
+.tk-sheet.is-ok .tk-sheet-ok{display:block;animation:tkPop .3s ease-out}
+.tk-sheet.is-ok .tk-sheet-ok path{animation:tkHaken .35s .12s ease-out backwards}
+.tk-sheet.is-ok .tk-sheet-e{color:#4CC985}
+.tk-sheet.is-ok .tk-sheet-box{border-color:#1F9D55}
+@keyframes tkPop{from{transform:scale(.6);opacity:0}}
+@keyframes tkHaken{from{stroke-dashoffset:40}}
+@media(prefers-reduced-motion:reduce){.tk-sheet.is-ok .tk-sheet-ok,.tk-sheet.is-ok .tk-sheet-ok path{animation:none}}
+@media(max-width:600px){.tk-sheet{align-items:flex-end;padding:0}.tk-sheet-box{max-width:none;border-width:1px 0 0;padding:24px 18px calc(18px + env(safe-area-inset-bottom))}}
+#plusHier{margin:0 0 16px}
+#plusHier .tk-zk{margin:0}
+.tk-spaeter{margin:0 0 18px;font-size:14.5px;line-height:1.5;color:#c9cbd0}
+.tk-spaeter a{color:var(--blitz);text-decoration:underline;text-underline-offset:3px}
+.tk-kw{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.tk-kw-t{font-size:17px;color:var(--bone)}
+.tk-kw-p{margin:4px 0 14px;font-size:14.5px;line-height:1.5;color:#c9cbd0}
+#kwListe{display:grid;gap:8px}
+.tk-kw-k{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:4px 14px;align-items:center;width:100%;padding:11px 14px;border:1px solid var(--line);background:var(--bg);color:var(--bone);font:inherit;text-align:left;cursor:pointer}
+.tk-kw-k .z b{display:block;font-size:15px}
+.tk-kw-k .z span{display:block;font-size:13px;color:var(--muted)}
+.tk-kw-k .n{font-size:15px;line-height:1.35}
+.tk-kw-k .n small{display:block;font-size:12.5px;color:var(--blitz)}
+.tk-kw-k .w{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--blitz);white-space:nowrap}
+.tk-kw-k .w svg{width:16px;height:16px}
+.tk-kw-k.on{border-color:#1F9D55;background:rgba(31,157,85,.14)}
+.tk-kw-k.on .w{color:#4CC985}
+.tk-kw-k:disabled{opacity:.45;cursor:default}
+#kwMehr{margin-top:12px;color:var(--blitz);text-decoration:underline;font-size:14px}
+.tk-vk .tk-kw{margin-top:0;padding-top:12px}
+.tk-kasse .tk-recht{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 18px}
+.tk-recht a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.tk-sicher img{display:block;width:100%;max-width:330px;height:auto;margin:16px auto 0}
+.tk-google{display:flex;align-items:center;justify-content:center;gap:9px;margin:18px 0 0}
+.tk-google img{width:24px;height:24px}
+.tk-google b{font-size:19px;color:var(--bone)}
+.tk-google i{font-style:normal;font-size:19px;letter-spacing:.05em;color:#FBBC05}
+@media(max-width:600px){.tk-kw-k{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px}.tk-kw-k .z{grid-row:1}.tk-kw-k .n{grid-row:2;grid-column:1}.tk-kw-k .w{grid-row:1/span 2;grid-column:2}.tk-vk[data-v=kurse] .tk-vk-m{grid-column:1/-1}}

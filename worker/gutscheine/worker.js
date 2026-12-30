@@ -653,6 +653,7 @@ function slotPrefix(city) {
  * Verträge über PLUS, PRO oder den Online-Kurs entstehen hier nicht, die schließt die Person direkt mit Foodiary. */
 
 const DAZU_MINUTEN = 30;
+const DAZU_KURSE_MAX = 3;   // so viele Kurse lassen sich gleich mit der Kurskarte buchen
 const DAZU_BIS = 22 * 60;   // Körperanalyse und Gespräch direkt danach enden spätestens um 22 Uhr
 /* Zeiten für das Video-Gespräch, gleich wie die Verfügbarkeit in Foodiary (Stand 30.12.2026). Wochentag 1 = Montag */
 const DAZU_VIDEO_ZEITEN = {
@@ -787,8 +788,22 @@ async function dazuPruefen(env, wunsch, person, trainings, karte) {
       widerruf_ausgeschlossen: false, vorzeitig_at: jetzt, texte_version: KURS_TEXTE.version, hold: '', erstattungen: [],
       mit_training: true,
     };
+    // Bis zu drei Kurse gleich aussuchen, gebucht werden sie nach der Zahlung mit Einheiten der Karte
+    const erste = [];
+    for (const w of (Array.isArray(wunsch.kurse) ? wunsch.kurse : []).slice(0, DAZU_KURSE_MAX)) {
+      const e = await kursErsterPruefen(env, kursProvider('niklas'), s, w, Date.now());
+      if (e.error) return { error: `${e.error} Bitte wähle einen anderen Kurs oder buche ihn später.` };
+      const x = e.erster;
+      if (erste.some((y) => y.kurs === x.kurs && y.datum === x.datum)) continue;
+      if (trainings.some((t) => t.date === x.datum && toMinutes(t.start) < toMinutes(x.ende) && toMinutes(x.start) < toMinutes(t.end))) {
+        return { error: `${x.kurs_titel} am ${fmtDate(x.datum)} liegt zur gleichen Zeit wie dein Training. Bitte wähle einen anderen Kurs.` };
+      }
+      erste.push(x);
+    }
+    if (erste.length) { kurs.erster = erste[0]; if (erste.length > 1) kurs.weitere = erste.slice(1); }
     cents = c.cents;
-    merk.kurs = { order: kurs.id, label: c.label, termine: c.termine, cents: c.cents, bis: kurs.gueltig_bis };
+    merk.kurs = { order: kurs.id, label: c.label, termine: c.termine, cents: c.cents, bis: kurs.gueltig_bis,
+      ...(erste.length ? { kurse: erste.map((x) => ({ titel: x.kurs_titel, datum: x.datum, start: x.start })) } : {}) };
   }
   return { cents, kurs, merk: merk.ern || merk.kurs ? merk : null };
 }
@@ -809,7 +824,8 @@ function dazuInZahlung(params, dazu, nr) {
   params.set(`${li}[price_data][currency]`, 'eur');
   params.set(`${li}[price_data][unit_amount]`, String(o.offen_cents));
   params.set(`${li}[price_data][product_data][name]`, `${o.label} für Kurse`);
-  params.set(`${li}[price_data][product_data][description]`, `${o.anzahl} Kurstermine nach freier Wahl, gültig bis ${fmtDate(o.gueltig_bis)}`);
+  params.set(`${li}[price_data][product_data][description]`, `${o.anzahl} Kurstermine nach freier Wahl, gültig bis ${fmtDate(o.gueltig_bis)}`
+    + (o.erster ? ` · Wunschtermine: ${kursErsteKurse(o).map((x) => `${x.kurs_titel}, ${fmtDate(x.datum)} ${x.start} Uhr`).join(' · ')}` : ''));
   for (const k of ['payment_intent_data[description]', 'invoice_creation[invoice_data][description]']) {
     params.set(k, `${params.get(k)} + ${o.label} für Kurse`);
   }
@@ -901,6 +917,8 @@ function dazuErnText(e) {
   return `${fmtDate(e.date)}, ${e.start}–${e.end} Uhr, ${e.art === 'video' ? 'per Video (Google Meet)' : `direkt ${e.art === 'davor' ? 'vor' : 'nach'} dem Training`}`;
 }
 
+function dazuKursText(x) { return `${x.titel}, ${fmtDate(x.datum)}, ${x.start} Uhr`; }
+
 /** Zeilen für die Bestätigungsmails. */
 function dazuZeilen(dazu, inhaber) {
   if (!dazu) return '';
@@ -908,7 +926,7 @@ function dazuZeilen(dazu, inhaber) {
   return (e ? row('Erstgespräch Ernährung', esc(dazuErnText(e)) + (inhaber
       ? `${e.phone ? `<br>Telefon ${esc(e.phone)}` : ''}<br><a href="${DAZU_LEAD_LINK}" style="color:#EFB92E">In Foodiary als eigenen Lead anlegen</a>`
       : (e.art === 'video' ? '<br>Den Link schicke ich dir vorher per Mail.' : ''))) : '') +
-    (k ? row('Kurse', `${esc(k.label)}, ${k.termine} Termine · ${fmtEur(k.cents)}${inhaber ? '' : '<br>Den Code dazu bekommst du in einer eigenen Mail.'}`) : '');
+    (k ? row('Kurse', `${esc(k.label)}, ${k.termine} Termine · ${fmtEur(k.cents)}${(k.kurse || []).map((x) => `<br>${esc(dazuKursText(x))}`).join('')}${inhaber ? '' : '<br>Den Code dazu bekommst du in einer eigenen Mail.'}`) : '');
 }
 
 /** Kalenderdatei für das Gespräch, hängt an der Bestätigungsmail. */
@@ -929,7 +947,7 @@ function dazuSicht(dazu) {
   if (!dazu) return null;
   return {
     ernaehrung: dazu.ern ? { art: dazu.ern.art, date: dazu.ern.date || '', start: dazu.ern.start || '', end: dazu.ern.end || '' } : null,
-    kurs: dazu.kurs ? { label: dazu.kurs.label, termine: dazu.kurs.termine, formatted: fmtEur(dazu.kurs.cents) } : null,
+    kurs: dazu.kurs ? { label: dazu.kurs.label, termine: dazu.kurs.termine, formatted: fmtEur(dazu.kurs.cents), kurse: (dazu.kurs.kurse || []).map(dazuKursText) } : null,
   };
 }
 
@@ -4635,7 +4653,7 @@ function kursOrigins(env) {
  */
 
 const KURS_TEXTE = {
-  version: 'entwurf-2026-12-23',
+  version: 'entwurf-2026-12-30',
 
   // Vor dem Kauf (Kurs mit konkreten Terminen, Schalter widerruf_ausgeschlossen = an)
   widerruf_aus_vorher:
@@ -4652,8 +4670,7 @@ const KURS_TEXTE = {
 
   // Wenn der Schalter aus ist: Zustimmung zum vorzeitigen Beginn wie beim Personal Training
   widerruf_an_check:
-    'Ich verlange ausdrücklich, dass der Kurs schon vor Ablauf der 14-tägigen Widerrufsfrist beginnt. Mir ist ' +
-    'bekannt, dass ich bei einem Widerruf für bereits erbrachte Termine Wertersatz leiste.',
+    'Ich verlange ausdrücklich den Start vor Ende der 14-tägigen Widerrufsfrist und weiß: Mein Widerrufsrecht erlischt, sobald alles erbracht ist.',
 
   regeln: [
     'Verpasste Termine verfallen. Ein Nachholen ist nicht möglich.',
@@ -7835,6 +7852,17 @@ async function kursKarteSicht(env, p, card) {
 
 /* ---------------- Kauf ---------------- */
 
+/** KARTE-TERMIN-HOOK: Lässt sich dieser Kurstermin gleich mit einer neuen Karte buchen? Liefert { erster } oder { error }. */
+async function kursErsterPruefen(env, p, s, w, now) {
+  const datum = String((w && w.datum) || '').slice(0, 10);
+  const kurs = await kursFind(env, p.id, clean(w && w.kurs, 40));
+  const t = kurs && kurs.aktiv ? kursTerminAm(kurs, datum) : null;
+  if (!t || t.ausfall || !kursBuchbar(t, s.buchungsschluss_min, now)) return { error: 'Diesen Kurstermin kann man nicht mehr buchen.' };
+  const doc = await kursGetTermin(env, p.id, kurs.id, datum);
+  if (doc.absage || kursBelegung(doc, kurs, kursEffektiv(kurs, s), now).frei < 1) return { error: 'Dieser Kurstermin ist inzwischen ausgebucht.' };
+  return { erster: { kurs: kurs.id, kurs_titel: kurs.titel, ort: kurs.ort || '', datum, start: t.start, ende: t.ende, status: 'offen' } };
+}
+
 async function kursKarteCheckout(env, p, body) {
   const art = String(body.art || '');
   const person = kursPerson(body);
@@ -7850,18 +7878,9 @@ async function kursKarteCheckout(env, p, body) {
   // KARTE-TERMIN-HOOK: gewünschter erster Kurs, wird nach der Zahlung mit einer Einheit gebucht
   let erster = null;
   if (body.erster_termin) {
-    const w = body.erster_termin;
-    const datum = String(w.datum || '').slice(0, 10);
-    const kurs = await kursFind(env, p.id, clean(w.kurs, 40));
-    const t = kurs && kurs.aktiv ? kursTerminAm(kurs, datum) : null;
-    if (!t || t.ausfall || !kursBuchbar(t, s.buchungsschluss_min, now)) {
-      return json({ error: 'Diesen Kurstermin kann man nicht mehr buchen. Du kannst die Karte ohne Termin kaufen oder einen anderen wählen.', termin_weg: true }, 409);
-    }
-    const doc = await kursGetTermin(env, p.id, kurs.id, datum);
-    if (doc.absage || kursBelegung(doc, kurs, kursEffektiv(kurs, s), now).frei < 1) {
-      return json({ error: 'Dieser Kurstermin ist inzwischen ausgebucht. Du kannst die Karte ohne Termin kaufen oder einen anderen wählen.', termin_weg: true }, 409);
-    }
-    erster = { kurs: kurs.id, kurs_titel: kurs.titel, ort: kurs.ort || '', datum, start: t.start, ende: t.ende, status: 'offen' };
+    const e = await kursErsterPruefen(env, p, s, body.erster_termin, now);
+    if (e.error) return json({ error: `${e.error} Du kannst die Karte ohne Termin kaufen oder einen anderen wählen.`, termin_weg: true }, 409);
+    erster = e.erster;
   }
 
   let gutschein = null;
@@ -7961,19 +7980,21 @@ async function kursKarteBezahlt(env, p, o, session) {
     o.pay_status = session.payment_status || 'paid';
   }
   await kursPutBestellung(env, p.id, o);
-  let ersteBuchung = null;
-  if (o.erster) {
+  const ersteBuchungen = [];
+  let stand = card;
+  for (const w of kursErsteKurse(o)) {
     // KARTE-TERMIN-HOOK: Klappt das Buchen nicht, bleibt die Einheit auf der Karte und der Kunde erfährt es
     try {
-      const b = await kursKarteBuchenIntern(env, p, norm, o.erster.kurs, o.erster.datum, card);
-      if (b.fehler) { o.erster.status = b.voll ? 'voll' : 'fehler'; console.error('Erster Kurs zur Karte', b.fehler); }
+      const b = await kursKarteBuchenIntern(env, p, norm, w.kurs, w.datum, stand);
+      if (b.fehler) { w.status = b.voll ? 'voll' : 'fehler'; console.error('Erster Kurs zur Karte', b.fehler); }
       else {
-        ersteBuchung = b;
-        o.erster.status = 'gebucht';
-        o.erster.bestellung = b.o.id;
-        o.erster.token = b.o.token;
+        ersteBuchungen.push(b);
+        stand = b.card;
+        w.status = 'gebucht';
+        w.bestellung = b.o.id;
+        w.token = b.o.token;
       }
-    } catch (err) { o.erster.status = 'fehler'; console.error('Erster Kurs zur Karte', err); }
+    } catch (err) { w.status = 'fehler'; console.error('Erster Kurs zur Karte', err); }
     await kursPutBestellung(env, p.id, o);
   }
   if (session) await kursPut(env, K.session(p.id, session.id), o.id, { expirationTtl: 60 * 60 * 24 * 90 });
@@ -7984,16 +8005,23 @@ async function kursKarteBezahlt(env, p, o, session) {
   try { await kursKundeMerken(env, p.id, o.kunde, o.id); } catch (err) { console.error('Kundenprofil', err); }
   try { await kursMailKarte(env, p, o, card); } catch (err) { console.error('Karten-Mail', err); }
   try { await kursMailKarteInhaber(env, p, o, card); } catch (err) { console.error('Karten-Inhabermail', err); }
-  if (ersteBuchung) await kursNachKauf(env, p, ersteBuchung.kurs, ersteBuchung.o);   // Bestätigung mit Kalenderdatei
+  for (const b of ersteBuchungen) await kursNachKauf(env, p, b.kurs, b.o);   // Bestätigung mit Kalenderdatei
 }
 
-/** KARTE-TERMIN-HOOK: ein Satz zum mitgebuchten ersten Kurs für die Karten-Mail (HTML). */
+/** Gleich mitgebuchte Kurse einer Karte: einer beim Kartenkauf, bis zu drei zusammen mit einem Training (DAZU-HOOK). */
+function kursErsteKurse(o) {
+  return (o.erster ? [o.erster] : []).concat(o.weitere || []);
+}
+
+/** KARTE-TERMIN-HOOK: Sätze zu den mitgebuchten Kursen für die Karten-Mail (HTML). */
 function kursKarteErsterSatz(o) {
-  if (!o.erster) return '';
-  const wann = `${esc(o.erster.kurs_titel)} am ${esc(kursDatumLang(o.erster.datum))} um ${esc(o.erster.start)} Uhr`;
-  return o.erster.status === 'gebucht'
-    ? `Dein erster Kurs ist schon gebucht: ${wann}. Die Bestätigung mit Kalenderdatei kommt in einer eigenen Mail.`
-    : `Dein Wunschtermin ${wann} ließ sich leider nicht mehr buchen. Es wurde keine Einheit abgezogen, such dir einfach einen anderen Kurs aus.`;
+  const wann = (x) => `${esc(x.kurs_titel)} am ${esc(kursDatumLang(x.datum))} um ${esc(x.start)} Uhr`;
+  const alle = kursErsteKurse(o), da = alle.filter((x) => x.status === 'gebucht'), weg = alle.filter((x) => x.status !== 'gebucht');
+  const saetze = [];
+  if (da.length === 1) saetze.push(`Dein erster Kurs ist schon gebucht: ${wann(da[0])}. Die Bestätigung mit Kalenderdatei kommt in einer eigenen Mail.`);
+  if (da.length > 1) saetze.push(`Deine ersten Kurse sind schon gebucht: ${da.map(wann).join(', ')}. Die Bestätigungen mit Kalenderdatei kommen in eigenen Mails.`);
+  for (const x of weg) saetze.push(`Dein Wunschtermin ${wann(x)} ließ sich leider nicht mehr buchen. Es wurde keine Einheit abgezogen, such dir einfach einen anderen Kurs aus.`);
+  return saetze.join(' ');
 }
 
 function kursPortalLink(p, card) {
@@ -8036,7 +8064,7 @@ async function kursMailKarteInhaber(env, p, o, card) {
     row('Bezahlt', o.offen_cents > 0 ? fmtEur(o.offen_cents) + (o.pay_status === 'unpaid' ? ' · Lastschrift läuft' : '') : '0 €') +
     (o.gutschein && o.gutschein.cents ? row('Gutschein', `${esc(o.gutschein.code)} · ${fmtEur(o.gutschein.cents)}`) : '') +
     row('Gültig bis', fmtDate(card.bis)) +
-    (o.erster ? row('Erster Kurs', `${esc(o.erster.kurs_titel)}, ${esc(kursDatumLang(o.erster.datum))} ${esc(o.erster.start)} Uhr · ${o.erster.status === 'gebucht' ? 'gebucht' : 'NICHT gebucht, Kunde weiß Bescheid'}`) : '');
+    kursErsteKurse(o).map((x, i) => row(i ? 'Weiterer Kurs' : 'Erster Kurs', `${esc(x.kurs_titel)}, ${esc(kursDatumLang(x.datum))} ${esc(x.start)} Uhr · ${x.status === 'gebucht' ? 'gebucht' : 'NICHT gebucht, Kunde weiß Bescheid'}`)).join('');
   await kursSendMail(env, p, {
     to: p.email || config(env).ownerEmail,
     subject: `Kurskarte verkauft: ${o.label} – ${o.kunde.name}`,
@@ -8149,7 +8177,9 @@ async function kursKarteBuchenIntern(env, p, norm, kursId, datum, frisch) {
 
   try {
     return await kursMitSperre(env, p.id, 'kk-' + norm, async () => {
-      const card = (await kursKarteLesen(env, p, norm)) || frisch;
+      // Bei mehreren Kursen hintereinander kann das KV noch den alten Stand liefern, dann zählt der mitgegebene
+      const gelesen = await kursKarteLesen(env, p, norm);
+      const card = frisch && (!gelesen || (gelesen.genutzt || []).length < (frisch.genutzt || []).length) ? frisch : gelesen;
       if (!card) return { fehler: KARTE_FEHLER, status: 404 };
       const st = kursKarteStand(card);
       if (card.bis < kursHeute()) return { fehler: `Deine ${card.label} ist am ${fmtDate(card.bis)} abgelaufen.` };

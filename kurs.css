@@ -179,3 +179,4 @@ body.ku-embed .wrap{padding:0 2px}
   .ku-ang .ku-ang-aktion{grid-column:1/-1}
 }
 #widerrufBox .gs-check input{width:24px;height:24px;margin-top:0}
+.secure img{display:block;width:100%;max-width:330px;height:auto;margin:6px auto 0}

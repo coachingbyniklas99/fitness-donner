@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=63">
-<link rel="stylesheet" href="preise.css?v=31">
+<link rel="stylesheet" href="preise.css?v=32">
 <link rel="stylesheet" href="stimmen.css?v=1">
 <script src="xmas.js?v=5"></script>
 <script src="consent.js?v=4" defer></script>
@@ -91,15 +91,13 @@
       <div class="pr-zwei z3">
         <div class="pr-gr"><h3>Zum Kennenlernen</h3><div class="pr-t">
         <label class="pr-k"><input type="checkbox" name="pt" value="probe"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">Probetraining<em>Für Neue</em></span><span class="pr-p"><span data-p="probe">39&nbsp;€</span></span><span class="pr-d">Wird auf dein erstes Training angerechnet.</span></label>
+        <label class="pr-k" id="koerperanalyse"><input type="checkbox" name="analyse" value="1"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">Körperanalyse<em>30 Minuten</em></span><span class="pr-p"><span data-ka>39&nbsp;€</span></span><span class="pr-d"><span data-ka-t>Muskeln, Fett und Wasser, gemessen im Forged Studio.</span></span></label>
         </div></div>
         <div class="pr-gr" data-gruppe><h3>Weiter trainieren</h3><div class="pr-seg" role="group" aria-label="Einzelstunde oder Karte"><button type="button" aria-pressed="false">Einzeln</button><button type="button" aria-pressed="false">4er-Karte</button><button type="button" aria-pressed="true">8er-Karte</button></div><div class="pr-t">
         <label class="pr-k"><input type="checkbox" name="pt" value="training"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">Einzelstunde</span><span class="pr-p"><span data-p="training">119&nbsp;€</span></span><span class="pr-d">Du buchst, wann es dir passt.</span></label>
         <label class="pr-k"><input type="checkbox" name="pt" value="karte4"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">4er-Karte</span><span class="pr-p"><span data-p="karte4">109&nbsp;€</span></span><span class="pr-d">pro Stunde, <span data-ges="karte4">436&nbsp;€</span> gesamt<span data-spar="karte4">, du sparst 40&nbsp;€</span><i>1 Körperanalyse inklusive</i></span></label>
         <label class="is-an pr-k"><input type="checkbox" name="pt" value="karte8"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">8er-Karte<em>Bester Preis</em></span><span class="pr-p"><span data-p="karte8">99&nbsp;€</span></span><span class="pr-d">pro Stunde, <span data-ges="karte8">792&nbsp;€</span> gesamt<span data-spar="karte8">, du sparst 160&nbsp;€</span><i>1 Körperanalyse inklusive</i></span></label>
         </div></div>
-      </div>
-      <div class="pr-g g1" id="koerperanalyse">
-        <label class="pr-k is-breit"><input type="checkbox" name="analyse" value="1"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">Körperanalyse<em>30 Minuten</em></span><span class="pr-p"><span data-ka>39&nbsp;€</span></span><span class="pr-d"><span data-ka-t>Muskeln, Fett und Wasser, gemessen im Forged Studio.</span></span></label>
       </div>
       <details class="pr-mehr"><summary>Gültigkeit und Verschieben</summary><p>Karten gelten 12 Monate. Verschieben ist bis 24 Stunden vorher kostenlos, bis 12 Stunden vorher kostet es 25&nbsp;€. Danach wird die volle Stunde berechnet.</p></details>
     </div>
@@ -130,8 +128,7 @@
         <label class="pr-k"><input type="checkbox" name="ern" value="pro"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">Coaching PRO</span><span class="pr-p"><span data-kassenpreis="epro">300&nbsp;€</span></span><span class="pr-d">Alles aus PLUS, dazu Check-ins mit mir und ein zweiter Kurs.<i>Startet mit dem Erstgespräch</i></span></label>
         </div></div>
       </div>
-      <div class="pr-kasse"><div class="kz" data-kasse="ekurs" data-zeit="einmalig, 8 Wochen"></div></div>
-      <div hidden><div class="kz" data-kasse="eplus" data-zeit="einmalig, 12 Wochen"></div><div class="kz" data-kasse="epro" data-kurse="2" data-zeit="einmalig, 12 Wochen"></div></div>
+      <div class="pr-kasse"><div class="kz" data-kasse="ekurs" data-fuer="Online-Kurs" data-zeit="einmalig, 8 Wochen"></div><div class="kz" data-kasse="eplus" data-fuer="Coaching PLUS" data-zeit="einmalig, 12 Wochen" hidden></div><div class="kz" data-kasse="epro" data-fuer="Coaching PRO" data-kurse="2" data-zeit="einmalig, 12 Wochen" hidden></div></div>
       <p class="pr-info">Vertrag und Zahlung für Online-Kurs und Coaching laufen über meinen Partner Foodiary. Karten und Gutscheine von Fitness Donner gelten dort nicht. <a href="ernaehrung.html#angebote">Was ist drin?</a></p>
     </div>
 
@@ -278,8 +275,8 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
     }).catch(function(){});
 })();
 </script>
-<script src="kassenrechner.js?v=5" defer></script>
-<script src="preise-wahl.js?v=2" defer></script>
+<script src="kassenrechner.js?v=6" defer></script>
+<script src="preise-wahl.js?v=3" defer></script>
 <script src="stimmen.js?v=1" defer></script>
 <script src="menue.js?v=1" defer></script>
 <script src="chat.js?v=9" defer></script>

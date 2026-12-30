@@ -279,5 +279,35 @@ r = await post('/api/book', { ...person, hold, type: 'training', slotId: g1.slot
 check('davor lässt sich auch nicht erzwingen', r.status >= 400, r.status);
 privat = [];
 
+console.log('\n13) Kurse gleich mit aussuchen, Probetraining mit Körperanalyse');
+neu();
+env.TESTMODUS = '1';
+await get('/api/kurse/testdaten?p=niklas');
+delete env.TESTMODUS;
+let kl = (await get('/api/kurse?p=niklas')).kurse;
+const kt = kl.flatMap((k) => k.termine.filter((x) => x.buchbar && x.frei > 0).map((x) => ({ kurs: k.id, titel: k.titel, ...x }))).sort((a, c) => a.datum.localeCompare(c.datum));
+check('Kursplan da', kt.length > 6, kt.length);
+d = await get('/api/slots');
+const pp = d.plus_slots.find((s) => s.city === 'Solingen');
+const wk = kt.filter((x) => x.datum !== pp.date).slice(0, 3);
+r = await post('/api/book', { ...person, hold, type: 'probe', analyse: true, slotId: pp.slotId, date: pp.date, dazu: { kurskarte: 'karte5', kurse: wk.map((x) => ({ kurs: x.kurs, datum: x.datum })) } });
+j = await r.json(); p = sent.stripe.at(-1); m = metadaten(p);
+check('Probetraining + Körperanalyse + 5er-Karte in einer Zahlung', r.status === 200 && summe(p) === PROBE + d.prices.analyse + 8000, j);
+check('Kurse stehen in der Zahlung', p['line_items[2][price_data][product_data][description]'].includes('Wunschtermine'), p);
+await hook('checkout.session.completed', { ...sess, id: 'cs_k', amount_total: summe(p), metadata: m });
+let ko = bestellungen().find((o) => o.art === 'karte5');
+check('alle drei Kurse gebucht', [ko.erster, ...ko.weitere].every((x) => x.status === 'gebucht'), ko);
+const kk = JSON.parse([...kv.m].find(([k]) => k.includes(':kurskarte:'))[1]);
+check('drei Einheiten der Karte verbraucht', kk.genutzt.length === 3, kk.genutzt);
+check('Kartenmail nennt die Kurse', sent.mails.some((x) => x.html.includes('Deine ersten Kurse sind schon gebucht')), sent.mails.map((x) => x.subject));
+d = await get('/api/booking?session_id=cs_k');
+check('Bestätigungsseite nennt die Kurse', d.dazu.kurs.kurse.length === 3, d.dazu);
+r = await post('/api/book', { ...person, hold: 'c'.repeat(32), type: 'training', slotId: s1.slotId, date: s1.date, dazu: { kurskarte: 'karte5', kurse: [{ kurs: wk[0].kurs, datum: '2020-01-01' }] } });
+check('vergangener Kurs wird abgelehnt', r.status === 400 && (await r.json()).dazu === true);
+r = await post('/api/book', { ...person, hold: 'd'.repeat(32), type: 'training', slotId: s1.slotId, date: s1.date, dazu: { kurse: [{ kurs: wk[0].kurs, datum: wk[0].datum }] } });
+check('ohne Karte zählen Kurse nicht', r.status === 200 && summe(sent.stripe.at(-1)) === PT);
+r = await post('/api/kurse/checkout', { p: 'niklas', art: 'karte5', ...person, erster_termin: { kurs: wk[1].kurs, datum: kt.at(-1).kurs === wk[1].kurs ? kt.at(-1).datum : wk[1].datum } });
+check('Kartenkauf auf der Kursseite wie bisher', r.status === 200, await r.clone().json());
+
 console.log(fails ? `\n${fails} Fehler` : '\nAlles in Ordnung');
 process.exit(fails ? 1 : 0);

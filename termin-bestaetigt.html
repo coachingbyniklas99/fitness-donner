@@ -158,6 +158,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       nach.parentNode.insertBefore(z, nach);
     }
     if (d.kurs) zeile('Kurse', d.kurs.label + ', ' + d.kurs.termine + ' Termine \u00b7 der Code kommt per Mail');
+    if (d.kurs && d.kurs.kurse && d.kurs.kurse.length) zeile(d.kurs.kurse.length > 1 ? 'Erste Kurse' : 'Erster Kurs', d.kurs.kurse.join(' \u00b7 '));
     var e = d.ernaehrung;
     if (e && e.date) zeile('Erstgespr\u00e4ch Ern\u00e4hrung', e.date.split('-').reverse().join('.') + ', ' + e.start + '\u2013' + e.end + ' Uhr, ' + (e.art === 'video' ? 'per Video' : 'direkt ' + (e.art === 'davor' ? 'vor' : 'nach') + ' dem Training'));
     else if (e && e.art === 'spaeter') zeile('Erstgespr\u00e4ch Ern\u00e4hrung', 'vor oder nach einem Training, w\u00e4hlst du beim Buchen deiner Termine');
