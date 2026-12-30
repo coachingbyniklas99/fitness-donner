@@ -21,7 +21,7 @@ function neu() {
   env = { VOUCHERS: kv, STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_testsecret', RESEND_API_KEY: 're_test', SITE_ORIGIN: 'https://fitnessdonner.de', OWNER_EMAIL: 'info@fitnessdonner.de' };
   sent = { stripe: [], mails: [] };
 }
-let nr = 0, privat = [];
+let nr = 0, privat = [], ohneOrte = false;
 globalThis.fetch = async (url, opts) => {
   const u = String(url), J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
   if (u.includes('api.stripe.com')) {
@@ -31,6 +31,7 @@ globalThis.fetch = async (url, opts) => {
   }
   if (u.includes('oauth2.googleapis.com')) return J({ access_token: 't' });
   if (u.endsWith('/freeBusy')) return J({ calendars: { [env.GOOGLE_CALENDAR_ID]: { busy: privat } } });
+  if (u.includes('/events?') && u.includes('singleEvents=true') && u.includes('fields=')) return ohneOrte ? J({ error: 'x' }, 403) : J({ items: privat.map((x) => ({ start: { dateTime: x.start }, end: { dateTime: x.end }, location: x.location, summary: x.summary || 'Termin' })) });
   if (u.includes('www.googleapis.com')) return J({ id: 'ev' });
   if (u.includes('api.resend.com')) { sent.mails.push(JSON.parse(opts.body)); return J({ id: 'm' }); }
   return new Response('x', { status: 404 });
@@ -266,7 +267,7 @@ Date.now = echt;
 console.log('\n12) Google-Kalender: ein eigener Termin sperrt nur die halbe Stunde, in der er liegt');
 neu();
 d = await get('/api/slots');
-check('Gespräche beim Training erst ab 2. Januar', !d.slots.some((s) => s.date < '2027-01-02' && (s.davor || s.danach)));
+check('Video-Gespräche erst ab 2. Januar', d.dazu.ernaehrung.video.every((z) => z.date >= '2027-01-02'));
 const g1 = d.slots.find((s) => s.davor && s.danach && s.city === 'Solingen');
 const zeit = (t) => new Date(`${g1.date}T${t}:00+01:00`).toISOString();
 const minus30 = (t) => { const m = Number(t.slice(0, 2)) * 60 + Number(t.slice(3)) - 30; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
@@ -288,7 +289,7 @@ let kl = (await get('/api/kurse?p=niklas')).kurse;
 const kt = kl.flatMap((k) => k.termine.filter((x) => x.buchbar && x.frei > 0).map((x) => ({ kurs: k.id, titel: k.titel, ...x }))).sort((a, c) => a.datum.localeCompare(c.datum));
 check('Kursplan da', kt.length > 6, kt.length);
 d = await get('/api/slots');
-const pp = d.plus_slots.find((s) => s.city === 'Solingen');
+const pp = d.plus_slots.find((s) => s.city === 'Solingen' && s.date !== s1.date);
 const wk = kt.filter((x) => x.datum !== pp.date).slice(0, 3);
 r = await post('/api/book', { ...person, hold, type: 'probe', analyse: true, slotId: pp.slotId, date: pp.date, dazu: { kurskarte: 'karte5', kurse: wk.map((x) => ({ kurs: x.kurs, datum: x.datum })) } });
 j = await r.json(); p = sent.stripe.at(-1); m = metadaten(p);
@@ -308,6 +309,44 @@ r = await post('/api/book', { ...person, hold: 'd'.repeat(32), type: 'training',
 check('ohne Karte zählen Kurse nicht', r.status === 200 && summe(sent.stripe.at(-1)) === PT);
 r = await post('/api/kurse/checkout', { p: 'niklas', art: 'karte5', ...person, erster_termin: { kurs: wk[1].kurs, datum: kt.at(-1).kurs === wk[1].kurs ? kt.at(-1).datum : wk[1].datum } });
 check('Kartenkauf auf der Kursseite wie bisher', r.status === 200, await r.clone().json());
+
+console.log('\n14) Puffer und Fahrzeit rund um die Zusatz-halbe-Stunde');
+neu();
+Object.assign(env, { GOOGLE_SA_EMAIL: 'x@test', GOOGLE_CALENDAR_ID: 'kal@test', GOOGLE_SA_KEY: generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' }) });
+privat = [];
+d = await get('/api/slots');
+const mo = d.slots.find((s) => s.start === '12:00' && s.city === 'Solingen');
+const um = (t) => new Date(`${mo.date}T${t}:00+01:00`).toISOString();
+const lage = async (...ev) => { privat = ev.map(([a, b, location, summary]) => ({ start: um(a), end: um(b), location, summary })); const x = await get('/api/slots'); const t = x.slots.find((s) => s.date === mo.date && s.slotId === mo.slotId);
+  return { v: !!(t && t.davor), n: !!(t && t.danach), plus: x.plus_slots.filter((s) => s.date === mo.date && s.basis === mo.slotId) }; };
+let l = await lage();
+check('leerer Kalender: davor und danach frei, auch wenn dort ungebuchte Trainingszeiten liegen', l.v && l.n && l.plus.length === 1 && l.plus[0].end === '13:30', l);
+l = await lage(['10:00', '11:00']);
+check('Termin bis 11 Uhr ohne Ort, Training 12 Uhr: 11:30 Uhr geht', l.v && l.n, l);
+l = await lage(['10:00', '11:15']);
+check('Termin bis 11:15 Uhr ohne Ort: zu wenig Puffer davor', !l.v && l.n, l);
+l = await lage(['10:00', '11:00', 'köln', 'Kurse']);
+check('bis 11 Uhr in Köln: nur danach', !l.v && l.n, l);
+l = await lage(['10:00', '10:30', 'Neuss']);
+check('bis 10:30 Uhr in Neuss: davor geht (60 Minuten Fahrt)', l.v && l.n, l);
+l = await lage(['10:00', '11:00', '', 'Kurse Iron&Soul Köln']);
+check('Stadt nur im Titel zählt auch', !l.v && l.n, l);
+l = await lage(['10:00', '11:00', 'Königsallee 1, Düsseldorf']);
+check('unbekannter Ort zählt als auswärts', !l.v && l.n, l);
+l = await lage(['10:00', '11:15', 'Forged Studio, Solingen-Ohligs, Solingen']);
+check('Termin im selben Studio: 15 Minuten reichen', l.v && l.n, l);
+l = await lage(['14:00', '15:00', 'Köln']);
+check('danach nach Köln: nur davor, Körperanalyse rückt vor das Training', l.v && !l.n && l.plus.length === 1 && l.plus[0].vorher && l.plus[0].start === '11:30' && l.plus[0].end === '13:00', l);
+const vor = l.plus[0];
+r = await post('/api/book', { ...person, hold: 'e'.repeat(32), type: 'probe', analyse: true, slotId: vor.slotId, date: vor.date });
+check('Körperanalyse davor lässt sich buchen', r.status === 200, await r.clone().json());
+check('Bezeichnung nennt die Messung zuerst', JSON.parse(kv.m.get(`booking:${vor.date}:${vor.slotId}`)).label === 'Körperanalyse + Probetraining');
+kv.m.delete(`booking:${vor.date}:${vor.slotId}`);
+r = await post('/api/book', { ...person, hold: 'f'.repeat(32), email: 'z@beispiel.de', type: 'training', slotId: mo.slotId, date: mo.date, dazu: { ernaehrung: { art: 'danach' } } });
+check('zu knapp vor der Fahrt lässt sich nicht erzwingen', r.status >= 400, r.status);
+ohneOrte = true; l = await lage(['10:00', '11:00', 'köln']); ohneOrte = false;
+check('Orte nicht abrufbar: normaler Puffer', l.v && l.n, l);
+privat = [];
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlles in Ordnung');
 process.exit(fails ? 1 : 0);

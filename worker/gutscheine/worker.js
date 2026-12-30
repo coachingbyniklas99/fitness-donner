@@ -263,12 +263,24 @@ function analyseSlotsForDate(date) {
 }
 
 /* PLUS-HOOK: Training oder Probetraining um die Messung verlängern (60 + 30 Minuten, ein Termin, eine Buchung).
- * Nur im Forged Studio. Ob die halbe Stunde danach frei ist, prüft wie immer die Überschneidung mit belegten Zeiten. */
+ * Nur im Forged Studio. Die Messung ist normal direkt danach (extra), sonst direkt davor (vorher). Ob die halbe Stunde passt,
+ * prüft zusatzFrei() gegen Google-Kalender, Kurse und Buchungen samt Puffer. */
 function plusSlotsForDate(date) {
-  return slotsForDate(date).filter((s) => s.city === ANALYSE_ORT && toMinutes(s.end) + ANALYSE_MINUTEN <= DAZU_BIS).map((s) => {
-    const minutes = s.minutes + ANALYSE_MINUTEN;
-    return { ...s, slotId: `${slotPrefix(s.city)}-${s.start.replace(':', '')}-${minutes}`, end: fromMinutes(toMinutes(s.end) + ANALYSE_MINUTEN), minutes };
-  });
+  const out = [];
+  for (const s of slotsForDate(date)) {
+    if (s.city !== ANALYSE_ORT) continue;
+    for (const seite of ['danach', 'davor']) {
+      const extra = dazuFenster(s, seite);
+      if (!extra) continue;
+      const vorher = seite === 'davor', start = vorher ? extra.start : s.start, minutes = s.minutes + ANALYSE_MINUTEN;
+      out.push({ ...s, slotId: `${slotPrefix(s.city)}-${start.replace(':', '')}-${minutes}`, start, end: vorher ? s.end : extra.end, minutes, extra, basis: s.slotId, ...(vorher ? { vorher: true } : {}) });
+    }
+  }
+  return out;
+}
+/** Bezeichnung in Mails und Kalender: die Reihenfolge sagt, was zuerst kommt. */
+function plusLabel(type, slot) {
+  return slot.vorher ? 'Körperanalyse + ' + BOOKING_TYPES[type].label : BOOKING_TYPES[type].label + ' + Körperanalyse';
 }
 /** Alle Termine, die zu einer Buchungsart passen. */
 function buchbareSlots(date, type, mitAnalyse) {
@@ -558,8 +570,9 @@ async function handleSlots(env) {
         const startsAt = berlinToUtc(date, s.start).getTime();
         if (startsAt < earliest || startsAt > latest) continue;
         if (overlapsAny(s, busy)) continue;
-        // DAZU-HOOK: halbe Stunde davor oder danach ist frei (Buchungen, Kurse und Google Kalender)
-        for (const seite of ['davor', 'danach']) { const f = dazuFenster(s, seite); if (f && !overlapsAny(f, busy)) s[seite] = true; }
+        if (s.extra && (!zusatzFrei(taken, date, s.extra, s.city) || (s.vorher && plus.some((x) => x.date === date && x.basis === s.basis)))) continue;
+        // DAZU-HOOK: halbe Stunde davor oder danach ist frei (Buchungen, Kurse und Google Kalender, mit Puffer und Fahrzeit)
+        for (const seite of ['davor', 'danach']) { const f = dazuFenster(s, seite); if (f && zusatzFrei(taken, date, f, s.city)) s[seite] = true; }
         liste.push(s);
       }
     }
@@ -595,6 +608,9 @@ async function takenState(env, fromDate, toDate) {
     if (!busy.has(date)) busy.set(date, []);
     busy.get(date).push([from, to]);
   };
+  // PUFFER-HOOK: dieselben Zeiten mit Ort, für Puffer und Fahrzeit rund um die Zusatz-halbe-Stunde
+  const orte = new Map();
+  const addOrt = (date, from, to, ort) => { if (!orte.has(date)) orte.set(date, []); orte.get(date).push({ from, to, ort }); };
 
   const [b, s, bs, freed] = await Promise.all([
     env.VOUCHERS.list({ prefix: 'booking:' }),
@@ -615,17 +631,57 @@ async function takenState(env, fromDate, toDate) {
     // Die Schlüsselliste des KV hinkt bis zu 60 s hinterher – gerade freigegebene Termine überspringen
     if (freed[k.name] && !(await env.VOUCHERS.get(k.name))) continue;
     // booking:<datum>:<ort>-<hhmm>-<dauer>
-    const m = /^booking:(\d{4}-\d{2}-\d{2}):[a-z]+-(\d{4})-(\d+)$/.exec(k.name);
+    const m = /^booking:(\d{4}-\d{2}-\d{2}):([a-z]+)-(\d{4})-(\d+)$/.exec(k.name);
     if (!m) continue;
-    const from = Number(m[2].slice(0, 2)) * 60 + Number(m[2].slice(2));
-    addBusy(m[1], from, from + Number(m[3]));
+    const from = Number(m[3].slice(0, 2)) * 60 + Number(m[3].slice(2));
+    addBusy(m[1], from, from + Number(m[4]));
+    addOrt(m[1], from, from + Number(m[4]), PREFIX_ORT[m[2]] || '');
   }
 
-  for (const e of await calendarBusy(env, fromDate, toDate)) addBusy(e.date, e.from, e.to);
+  const [kal, kalOrte] = await Promise.all([calendarBusy(env, fromDate, toDate), calendarOrte(env, fromDate, toDate)]);
+  for (const e of kal) addBusy(e.date, e.from, e.to);
+  // Termine mit Ort aus dem Kalender. Klappt der Abruf nicht, zählt jede belegte Zeit als Termin ohne Ort.
+  for (const e of kalOrte || kal) addOrt(e.date, e.from, e.to, e.ort || '');
   // KURSE-HOOK: eigene Kurstermine blockieren Personal-Training-Slots
-  for (const e of await kursBusy(env, fromDate, toDate)) addBusy(e.date, e.from, e.to);
+  for (const e of await kursBusy(env, fromDate, toDate)) { addBusy(e.date, e.from, e.to); addOrt(e.date, e.from, e.to, kalenderOrt(e.ort, '')); }
 
-  return { blocked, busy };
+  return { blocked, busy, orte };
+}
+
+/* PUFFER-HOOK (Niklas, 30.12.2026): Eine Zusatz-halbe-Stunde (Körperanalyse, Erstgespräch) geht direkt vor oder nach jedem Training,
+ * wenn im Kalender nichts dagegen steht. Freigegebene, aber nicht gebuchte Trainingszeiten zählen nicht als belegt.
+ * Abstand zum nächsten Termin: 15 Minuten im selben Studio, 30 Minuten bei Terminen in der Nähe oder ohne Ort,
+ * 60 Minuten Fahrzeit bei Terminen in einer anderen Stadt (Köln, Neuss oder ein unbekannter Ort). */
+const PUFFER_GLEICH = 15, PUFFER_NORMAL = 30, PUFFER_FAHRT = 60;
+const PREFIX_ORT = { soling: 'forged', koeln: 'koeln', neuss: 'neuss', prides: 'solingen' };
+const CITY_ORT = { Solingen: 'forged', 'Köln': 'koeln', Neuss: 'neuss', 'PRIDE Solingen': 'solingen' };
+
+/** Ort eines Kalendertermins grob einordnen. '' = kein Ort eingetragen. */
+function kalenderOrt(ort, titel) {
+  const o = String(ort || '').toLowerCase().trim(), alles = `${o} ${String(titel || '').toLowerCase()}`;
+  if (/forged|new ?forge|prinzenstra/.test(o)) return 'forged';
+  if (/solingen|ohligs|wald|gräfrath|merscheid|mtv|haan|hilden|pride/.test(o)) return 'solingen';
+  if (/k(ö|oe)ln|zollstock|cologne/.test(alles)) return 'koeln';
+  if (/neuss/.test(alles)) return 'neuss';
+  if (!o || /online|video|zoom|teams|meet|telefon|https?:/.test(o)) return '';
+  return 'auswaerts';
+}
+function pufferMin(a, b) {
+  if (!a || !b) return PUFFER_NORMAL;
+  if (a === b && a !== 'auswaerts') return a === 'solingen' ? PUFFER_NORMAL : PUFFER_GLEICH;
+  const nah = (x) => x === 'forged' || x === 'solingen';
+  return nah(a) && nah(b) ? PUFFER_NORMAL : PUFFER_FAHRT;
+}
+/** Passt die halbe Stunde f an diesem Tag? ohne = eigene alte Zeiten ("von-bis" in Minuten), die nicht zählen. */
+function zusatzFrei(taken, date, f, city, ohne) {
+  const zaehlt = (v, b) => !(ohne || []).includes(`${v}-${b}`);
+  if (overlapsAny(f, (taken.busy.get(date) || []).filter(([v, b]) => zaehlt(v, b)))) return false;
+  const von = toMinutes(f.start), bis = toMinutes(f.end), hier = CITY_ORT[city] || '';
+  return !(taken.orte.get(date) || []).some((e) => {
+    if (!zaehlt(e.from, e.to)) return false;
+    const p = pufferMin(hier, e.ort);
+    return von < e.to + p && e.from < bis + p;
+  });
 }
 
 /** Überschneidet sich der Termin mit einer bereits belegten Zeit? */
@@ -720,7 +776,6 @@ function istFeiertagNrw(date) {
 
 /** Halbe Stunde direkt vor oder nach dem Training, null wenn sie zu früh oder zu spät läge. */
 function dazuFenster(slot, seite) {
-  if (slot.date < DAZU_VIDEO_AB) return null;   // Erstgespräche erst ab 2. Januar (Niklas)
   const von = seite === 'davor' ? toMinutes(slot.start) - DAZU_MINUTEN : toMinutes(slot.end);
   if (von < DAZU_AB || von + DAZU_MINUTEN > DAZU_BIS) return null;
   return { start: fromMinutes(von), end: fromMinutes(von + DAZU_MINUTEN) };
@@ -765,7 +820,8 @@ async function dazuPruefen(env, wunsch, person, trainings, karte) {
     const busy = (taken.busy.get(ern.date) || []).concat(
       trainings.filter((t) => t.date === ern.date).map((t) => [toMinutes(t.start), toMinutes(t.end)]));
     ern.key = `blockslot:${ern.date}:ernaehrung-${ern.start.replace(':', '')}-${DAZU_MINUTEN}`;
-    if (taken.blocked.has(ern.date) || overlapsAny(ern, busy) || (await env.VOUCHERS.get(ern.key))) {
+    const passt = ern.art === 'video' || zusatzFrei(taken, ern.date, ern, (trainings.find((t) => `${t.date}|${t.slotId}` === ern.training) || {}).city);
+    if (taken.blocked.has(ern.date) || overlapsAny(ern, busy) || !passt || (await env.VOUCHERS.get(ern.key))) {
       return { error: 'Die Zeit für das Erstgespräch Ernährung ist gerade vergeben worden. Bitte wähle eine andere.' };
     }
     ern.id = randomToken(12);
@@ -882,10 +938,9 @@ async function dazuMitziehen(env, b, nb) {
   await dazuFreigeben(env, b.dazu, b);
   const taken = await takenState(env, nb.date, nb.date);
   const alteZeiten = [b, alt].filter((x) => x.date === nb.date).map((x) => `${toMinutes(x.start)}-${toMinutes(x.end)}`);
-  const busy = (taken.busy.get(nb.date) || []).filter(([v, t]) => !alteZeiten.includes(`${v}-${t}`));
   for (const art of alt.art === 'davor' ? ['davor', 'danach'] : ['danach', 'davor']) {
     const f = dazuFenster(nb, art);
-    if (!f || overlapsAny(f, busy)) continue;
+    if (!f || !zusatzFrei(taken, nb.date, f, nb.city, alteZeiten)) continue;
     const ern = { ...alt, art, date: nb.date, start: f.start, end: f.end, ort: `${nb.place}, ${nb.city}`, training: `${nb.date}|${nb.slot_id}`,
       key: `blockslot:${nb.date}:ernaehrung-${f.start.replace(':', '')}-${DAZU_MINUTEN}` };
     await dazuGespraechFest(env, { ern }, nb);
@@ -1852,6 +1907,40 @@ async function calendarBusy(env, fromDate, toDate) {
   }
 }
 
+/** PUFFER-HOOK: Termine mit Uhrzeit samt Ort (nur Zeit, Ort und Titel werden geholt, nichts davon wird gespeichert). null = nicht abrufbar. */
+async function calendarOrte(env, fromDate, toDate) {
+  if (!calendarReady(env) || !fromDate) return [];
+  try {
+    const token = await googleToken(env);
+    if (!token) return null;
+    const out = [];
+    let seite = '';
+    for (let n = 0; n < 4; n++) {
+      const q = new URLSearchParams({
+        timeMin: berlinToUtc(fromDate, '00:00').toISOString(), timeMax: berlinToUtc(toDate, '23:59').toISOString(),
+        singleEvents: 'true', maxResults: '2500', fields: 'items(start,end,location,summary,status,transparency,attendees(self,responseStatus)),nextPageToken',
+      });
+      if (seite) q.set('pageToken', seite);
+      const res = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(env.GOOGLE_CALENDAR_ID)}/events?${q}`, { headers: { Authorization: `Bearer ${token}` } });
+      const data = await res.json();
+      if (!Array.isArray(data.items)) return null;
+      for (const e of data.items) {
+        if (e.status === 'cancelled' || e.transparency === 'transparent' || !e.start || !e.start.dateTime) continue;   // ganztägige Einträge regelt freeBusy
+        if ((e.attendees || []).some((a) => a.self && a.responseStatus === 'declined')) continue;
+        const a = berlinParts(new Date(e.start.dateTime)), b = berlinParts(new Date(e.end.dateTime)), ort = kalenderOrt(e.location, e.summary);
+        if (a.date === b.date) out.push({ date: a.date, from: a.minutes, to: b.minutes, ort });
+        else { out.push({ date: a.date, from: a.minutes, to: 24 * 60, ort }); out.push({ date: b.date, from: 0, to: b.minutes, ort }); }
+      }
+      seite = data.nextPageToken || '';
+      if (!seite) break;
+    }
+    return out;
+  } catch (err) {
+    console.error('Kalenderorte nicht abrufbar', err);
+    return null;
+  }
+}
+
 /** Bestätigten Termin in den Google Kalender eintragen. */
 async function calendarInsert(b, env) {
   if (!calendarReady(env)) return;
@@ -2090,7 +2179,7 @@ async function handleBook(request, env) {
   // Belegt ist ein Termin auch dann, wenn sich ein anderer damit überschneidet
   const taken = await takenState(env, date, date);
   // Die Schlüsselliste des KV zeigt neue Buchungen erst nach bis zu 60 s – den Termin selbst direkt prüfen
-  if (overlapsAny(slot, taken.busy.get(date) || []) || (await env.VOUCHERS.get(key))) {
+  if (overlapsAny(slot, taken.busy.get(date) || []) || (slot.extra && !zusatzFrei(taken, date, slot.extra, slot.city)) || (await env.VOUCHERS.get(key))) {
     return json({ error: 'Dieser Termin ist gerade vergeben worden. Bitte wähle einen anderen.' }, 409);
   }
 
@@ -2162,8 +2251,8 @@ async function handleBook(request, env) {
     city: slot.city,
     place: slot.place,
     type,
-    label: BOOKING_TYPES[type].label + (mitAnalyse ? ' + Körperanalyse' : ''),
-    ...(mitAnalyse ? { mit_analyse: true, analyse_cents: analyseCents } : {}),   // PLUS-HOOK
+    label: mitAnalyse ? plusLabel(type, slot) : BOOKING_TYPES[type].label,
+    ...(mitAnalyse ? { mit_analyse: true, analyse_cents: analyseCents, ...(slot.vorher ? { analyse_vorher: true } : {}) } : {}),   // PLUS-HOOK
     name,
     email,
     phone,
@@ -3924,7 +4013,8 @@ async function verschiebeBelegt(env, b, slot) {
     let skipped = false;
     busy = busy.filter(([f, t]) => (!skipped && f === of && t === ot) ? ((skipped = true), false) : true);
   }
-  if (overlapsAny(slot, busy) || (await env.VOUCHERS.get(`booking:${slot.date}:${slot.slotId}`))) {
+  const eigene = date === b.date ? [`${toMinutes(b.start)}-${toMinutes(b.end)}`] : [];
+  if (overlapsAny(slot, busy) || (slot.extra && !zusatzFrei(taken, date, slot.extra, slot.city, eigene)) || (await env.VOUCHERS.get(`booking:${slot.date}:${slot.slotId}`))) {
     return 'Dieser Termin ist gerade vergeben worden. Bitte wähl einen anderen.';
   }
   return '';
@@ -4007,6 +4097,7 @@ async function verschiebeAusfuehren(env, hit, slot, opt) {
   const nb = Object.assign({}, b, {
     date: slot.date, slot_id: slot.slotId, start: slot.start, end: slot.end,
     minutes: slot.minutes, city: slot.city, place: slot.place,
+    ...(b.mit_analyse && slot.extra ? { label: plusLabel(b.type, slot), analyse_vorher: !!slot.vorher } : {}),
     orig_date: b.orig_date || b.date,
     moves: (b.moves || 0) + 1,
     moved_at: new Date().toISOString(),
@@ -4955,7 +5046,7 @@ async function kursBusy(env, fromDate, toDate) {
       for (const t of kursTermine(k, from, to)) {
         if (t.ausfall && t.ausfall.pt_frei) continue;   // abgesagt und ausdrücklich für Personal Training freigegeben
         const s = toMinutes(t.start);
-        out.push({ date: t.datum, from: Math.max(0, s - puffer), to: Math.min(24 * 60, s + t.minuten + puffer) });
+        out.push({ date: t.datum, from: Math.max(0, s - puffer), to: Math.min(24 * 60, s + t.minuten + puffer), ort: `${k.ort || ''} ${k.adresse || ''}` });
       }
     }
     return out;

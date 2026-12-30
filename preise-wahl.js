@@ -23,8 +23,8 @@
     felder.forEach(function (f) { f.checked = f.name === 'analyse' ? wahl.analyse : wahl[f.name] === f.value; });
     $('koerperanalyse').hidden = istKarte() || P.analyse.c <= 0;   // steckt in den Karten schon drin
     text('[data-ka]', (wahl.pt ? '+' : '') + eur(P.analyse.c));
-    text('[data-ka-t]', wahl.pt === 'probe' ? 'Direkt nach deinem Probetraining, im Forged Studio.' : wahl.pt === 'training' ? 'Direkt nach deiner Einzelstunde, im Forged Studio.'
-      : 'Einzeln oder direkt nach dem Probetraining, im Forged Studio.');
+    text('[data-ka-t]', wahl.pt === 'probe' ? 'Direkt vor oder nach deinem Probetraining, im Forged Studio.' : wahl.pt === 'training' ? 'Direkt vor oder nach deiner Einzelstunde, im Forged Studio.'
+      : 'Einzeln oder zusammen mit dem Probetraining, im Forged Studio.');
     var rein = [];
     if (wahl.pt) rein.push(P[wahl.pt]);
     if (wahl.analyse) rein.push(P.analyse);

@@ -592,7 +592,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   function plusGeht() { return (state.type === 'training' || state.type === 'probe') && !state.card && state.prices.analyse > 0 && state.plusSlots.length > 0; }
   function plusAn() { return state.mitAnalyse && plusGeht(); }
   function gleicherTermin(s, liste) {
-    return s ? liste.filter(function (x) { return x.date === s.date && x.start === s.start && x.city === s.city; })[0] || null : null;
+    return s ? liste.filter(function (x) { return x.date === s.date && x.city === s.city && (x.start === s.start || x.basis === s.slotId || x.slotId === s.basis || (x.basis && x.basis === s.basis)); })[0] || null : null;
   }
   function visibleSlots() {
     return offeredSlots().filter(function (s) { return !state.city || s.city === state.city; });
@@ -1169,7 +1169,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       ? '<div class="tk-zk is-inkl"><span class="tk-zk-h">' + haken() + '</span><span class="tk-zk-t"><b>1 K&ouml;rperanalyse inklusive</b><span>Findet auf Anfrage innerhalb deines ersten Termins im Forged Studio statt.</span></span>'
         + '<span class="tk-zk-p">' + (wert ? '<s>' + wert + '</s>' : '') + '0&nbsp;&euro;</span></div>'
       : '<label class="tk-zk' + (state.mitAnalyse ? ' on' : '') + '"><input type="checkbox" id="plusAn"' + (state.mitAnalyse ? ' checked' : '') + '><span class="tk-zk-h">' + haken() + '</span>'
-        + '<span class="tk-zk-t"><b>30 Minuten l&auml;nger, mit K&ouml;rperanalyse?</b><span>Direkt nach dem Training messen wir Muskeln, Fett und Wasser. Nur im Forged Studio Solingen.</span></span>'
+        + '<span class="tk-zk-t"><b>30 Minuten l&auml;nger, mit K&ouml;rperanalyse?</b><span>Direkt vor oder nach dem Training messen wir Muskeln, Fett und Wasser. Nur im Forged Studio Solingen.</span></span>'
         + '<span class="tk-zk-p">+' + wert + '</span></label>';
     if (box.getAttribute('data-h') === html) return;
     box.setAttribute('data-h', html);
@@ -1571,7 +1571,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
         });
       }
       var info = art === 'spaeter' ? (wahl.length ? 'Bei deinen gew\u00e4hlten Terminen ist die halbe Stunde davor und danach schon belegt. ' : '') + 'Sobald du deine Trainings buchst, w\u00e4hlst du das Gespr\u00e4ch direkt davor oder danach dazu.'
-        : !platz && !isCard() && wahl.length ? 'Rund um deinen Termin ist die halbe Stunde schon belegt. Such dir eine Zeit f\u00fcr das Video-Gespr\u00e4ch \u00fcber Google Meet aus.' : '';
+        : !platz && !isCard() && wahl.length ? 'Direkt vor und nach diesem Termin bin ich schon verplant. Such dir eine Zeit f\u00fcr das Video-Gespr\u00e4ch \u00fcber Google Meet aus.' : '';
       el('dzInfo').textContent = info;
       el('dzInfo').hidden = !info;
       el('dzVideo').hidden = art !== 'video';
@@ -1590,6 +1590,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   /* ---------- Warenkorb ----------
      posten() liefert alles, was gerade drin ist. Daraus entstehen die Leiste unten und die Liste an der Kasse. */
   function uhr(von, bis) { return von + '\u2013' + bis + ' Uhr'; }
+  function plus30(t) { var m = min(t) + 30; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); }
   function minus30(t) { var m = min(t) - 30; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); }
   function terminZeilen() {
     return state.picked.slice().sort(function (a, b) { return (a.date + a.start).localeCompare(b.date + b.start); })
@@ -1614,8 +1615,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       var plus = plusAn(), analyse = state.type === 'analyse';
       out.push({ t: state.type === 'training' ? 'Einzelstunde Personal Training' : analyse ? 'K\u00f6rperanalyse' : 'Probetraining', p: price() || 0, zu: s ? 2 : 1,
         bild: analyse ? 'ka-gespraech-640.webp' : 'preis-pt-640.webp',
-        s: s ? [kurzDate(s.date) + ', ' + uhr(s.start, plus ? minus30(s.end) : s.end), ortText(s)] : [(analyse ? 30 : 60) + ' Minuten'] });
-      if (plus) out.push({ t: 'K\u00f6rperanalyse', s: [s ? 'Direkt danach, ' + uhr(minus30(s.end), s.end) : '30 Minuten, direkt danach'], p: state.prices.analyse, weg: 'analyse', bild: 'ka-gespraech-640.webp' });
+        s: s ? [kurzDate(s.date) + ', ' + (plus && s.vorher ? uhr(plus30(s.start), s.end) : uhr(s.start, plus ? minus30(s.end) : s.end)), ortText(s)] : [(analyse ? 30 : 60) + ' Minuten'] });
+      if (plus) out.push({ t: 'K\u00f6rperanalyse', s: [!s ? '30 Minuten, direkt davor oder danach' : s.vorher ? 'Direkt davor, ' + uhr(s.start, plus30(s.start)) : 'Direkt danach, ' + uhr(minus30(s.end), s.end)], p: state.prices.analyse, weg: 'analyse', bild: 'ka-gespraech-640.webp' });
     }
     var k = dazuKarte(), v = state.voucher;
     if (v) {
