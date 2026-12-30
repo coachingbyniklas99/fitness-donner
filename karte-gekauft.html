@@ -12,7 +12,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="style.css?v=63">
 <link rel="stylesheet" href="gutschein.css?v=3">
-<link rel="stylesheet" href="termin.css?v=17">
+<link rel="stylesheet" href="termin.css?v=22">
 <link rel="stylesheet" href="kanal-kachel.css?v=1">
 <script src="consent.js?v=4" defer></script>
 </head>
@@ -143,7 +143,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     }
     if (d.kurs) zeile('Kurse', d.kurs.label + ', ' + d.kurs.termine + ' Termine \u00b7 der Code kommt per Mail');
     var e = d.ernaehrung;
-    if (e && e.date) zeile('Erstgespr\u00e4ch Ern\u00e4hrung', e.date.split('-').reverse().join('.') + ', ' + e.start + '\u2013' + e.end + ' Uhr, ' + (e.art === 'video' ? 'per Video' : 'direkt nach dem Training'));
+    if (e && e.date) zeile('Erstgespr\u00e4ch Ern\u00e4hrung', e.date.split('-').reverse().join('.') + ', ' + e.start + '\u2013' + e.end + ' Uhr, ' + (e.art === 'video' ? 'per Video' : 'direkt ' + (e.art === 'davor' ? 'vor' : 'nach') + ' dem Training'));
+    else if (e && e.art === 'spaeter') zeile('Erstgespr\u00e4ch Ern\u00e4hrung', 'vor oder nach einem Training, w\u00e4hlst du beim Buchen deiner Termine');
   }
 
   function show(k) {

@@ -1,0 +1,98 @@
+/* preise.html: alle Preise offen, Pakete auswählen und zusammen buchen (30.12.2026).
+   Preise kommen aus dem Buchungssystem (/api/slots, /api/kurse), im HTML stehen dieselben Werte als Rückfall.
+   Mit Personal Training geht alles in einer Buchung (termin-buchen.html). PLUS und PRO starten mit dem kostenlosen
+   Erstgespräch, Vertrag und Zahlung laufen dort über Foodiary, deshalb zählen sie hier mit 0 €. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NB = '\u00a0';
+  var ERST = 'https://niklas-fci48037.foodiary.app/termin/erstgespraech';
+  var P = {
+    probe: { t: 'Probetraining', c: 3900 }, training: { t: 'Einzelstunde', c: 11900 },
+    karte4: { t: '4er-Karte', c: 43600 }, karte8: { t: '8er-Karte', c: 79200 }, analyse: { t: 'Körperanalyse', c: 3900 },
+    karte5: { t: '5er-Karte Kurse', c: 8000 }, karte10: { t: '10er-Karte Kurse', c: 14000 },
+    ern: { t: 'Erstgespräch Ernährung', c: 0 }, plus: { t: 'Erstgespräch zu Coaching PLUS', c: 0 }, pro: { t: 'Erstgespräch zu Coaching PRO', c: 0 }
+  };
+  var wahl = { pt: '', analyse: false, kurse: '', ern: '' };
+  function eur(c) { var v = (c / 100).toFixed(2).replace('.', ','); return (v.slice(-3) === ',00' ? v.slice(0, -3) : v) + NB + '€'; }
+  function istKarte() { return wahl.pt === 'karte4' || wahl.pt === 'karte8'; }
+  function text(sel, t) { Array.prototype.forEach.call(document.querySelectorAll(sel), function (e) { e.textContent = t; }); }
+
+  var felder = Array.prototype.slice.call(document.querySelectorAll('.pr-k input'));
+  function zeichnen() {
+    if (istKarte()) wahl.analyse = false;
+    felder.forEach(function (f) {
+      f.checked = f.name === 'analyse' ? wahl.analyse || istKarte() : wahl[f.name] === f.value;
+      if (f.name === 'analyse') { f.disabled = istKarte(); f.closest('.pr-k').classList.toggle('is-inkl', istKarte()); }
+    });
+    text('[data-ka]', istKarte() ? '0' + NB + '€' : eur(P.analyse.c));
+    text('[data-ka-t]', istKarte() ? 'In deiner Karte einmal dabei, auf Anfrage innerhalb deines ersten Termins im Forged Studio.'
+      : 'Muskeln, Fett und Wasser, gemessen im Forged Studio. In der 4er- und 8er-Karte einmal dabei.');
+    var rein = [];
+    if (wahl.pt) rein.push(P[wahl.pt]);
+    if (wahl.analyse) rein.push(P.analyse);
+    if (wahl.kurse) rein.push(P[wahl.kurse]);
+    if (wahl.ern) rein.push(P[wahl.ern]);
+    var summe = rein.reduce(function (a, x) { return a + x.c; }, 0);
+    $('prKorb').hidden = !rein.length;
+    $('prZahl').textContent = 'Deine Auswahl' + (rein.length > 1 ? ' (' + rein.length + ')' : '');
+    $('prWas').textContent = rein.map(function (x) { return x.t; }).join(' + ');
+    $('prSumme').textContent = summe ? eur(summe) : 'kostenlos';
+    var pt = wahl.pt || wahl.analyse;
+    $('prGo').textContent = pt ? (istKarte() ? 'Weiter zur Buchung' : 'Weiter zum Termin') : wahl.kurse ? 'Weiter zu den Kursen' : 'Erstgespräch buchen';
+    document.body.classList.toggle('pr-an', !!rein.length);   // chat.js: „Frag Donny“ rückt über die Leiste
+  }
+  function ziel() {
+    var dazu = [wahl.kurse ? 'kurse' : '', wahl.ern ? 'ernaehrung' : ''].filter(Boolean);
+    if (wahl.pt || wahl.analyse) {
+      return 'termin-buchen.html?von=preise&bereich=pt&art=' + (wahl.pt || 'analyse') + (wahl.pt && wahl.analyse ? '&analyse=1' : '')
+        + (dazu.length ? '&dazu=' + dazu.join(',') : '') + (wahl.kurse ? '&kurskarte=' + wahl.kurse : '');
+    }
+    if (wahl.kurse) return wahl.ern ? 'kurse.html?dazu=ernaehrung#kursplan' : 'kurs-buchen.html';
+    return ERST;
+  }
+  // Je Bereich ein Paket, noch einmal tippen nimmt es wieder heraus
+  felder.forEach(function (f) {
+    f.addEventListener('click', function () {
+      if (f.name === 'analyse') wahl.analyse = f.checked;
+      else wahl[f.name] = wahl[f.name] === f.value ? '' : f.value;
+      zeichnen();
+    });
+  });
+  $('prGo').addEventListener('click', function () { location.href = ziel(); });
+
+  // Einstieg über alte Anker
+  var MAP = { '#k-probe': 'probe', '#k-einzel': 'training', '#k-4er': 'karte4', '#k-8er': 'karte8' };
+  if (MAP[location.hash]) { wahl.pt = MAP[location.hash]; setTimeout(function () { $('personal-training').scrollIntoView(); }, 60); }
+  window.addEventListener('pageshow', zeichnen);
+  zeichnen();
+
+  // Preise aus dem Buchungssystem
+  var API = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.dev';
+  function setze(k, c) { P[k].c = c; text('[data-p="' + k + '"]', eur(c)); }
+  fetch(API + '/api/slots').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d || !d.prices) return;
+    if (d.prices.probe) setze('probe', d.prices.probe);
+    if (d.prices.training) setze('training', d.prices.training);
+    if (d.prices.analyse > 0) setze('analyse', d.prices.analyse);
+    else if (d.prices.analyse === 0) { $('koerperanalyse').hidden = true; wahl.analyse = false; }
+    ['karte4', 'karte8'].forEach(function (k) {
+      var c = (d.cards || {})[k]; if (!c) return;
+      P[k].c = c.total_cents;
+      text('[data-p="' + k + '"]', eur(c.unit_cents));
+      text('[data-ges="' + k + '"]', eur(c.total_cents));
+      var spar = c.sessions * d.prices.training - c.total_cents;
+      text('[data-spar="' + k + '"]', spar > 0 ? ', du sparst ' + eur(spar) : '');
+    });
+    zeichnen();
+  }).catch(function () {});
+  fetch(API + '/api/kurse?p=niklas').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    var p = d && d.kurse && d.kurse.length && d.kurse[0].produkte; if (!p) return;
+    if (p.tageskarte && p.tageskarte.aktiv) text('[data-p="ticket"]', eur(p.tageskarte.cents));
+    ['karte5', 'karte10'].forEach(function (k) {
+      if (!p[k] || !p[k].aktiv) return;
+      setze(k, p[k].cents);
+      text('[data-je="' + k + '"]', eur(Math.round(p[k].cents / p[k].termine)));
+    });
+    zeichnen();
+  }).catch(function () {});
+})();

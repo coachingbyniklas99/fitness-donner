@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=63">
 <link rel="stylesheet" href="gutschein.css?v=5">
-<link rel="stylesheet" href="termin.css?v=21">
+<link rel="stylesheet" href="termin.css?v=22">
 <link rel="stylesheet" href="auswahl.css?v=1">
 <script>
 /* Auswahl "Kurse, Personal Training oder Körperanalyse" bei jedem neuen Aufruf zeigen. Ausnahmen: Vorauswahl (?art=, ?code=), Rückkehr von der
@@ -212,7 +212,8 @@
         </div>
       </div>
 
-      <div class="tk-cardcode gs-field" id="cardCodeBox">
+      <!-- Ohne eigenen Platz auf der Seite: Karten löst man im Mitgliederbereich ein, Links mit ?code= laufen hierüber -->
+      <div class="tk-cardcode gs-field" id="cardCodeBox" hidden>
         <button type="button" class="tk-ortlink" id="cardCodeToggle">Du hast schon eine 4er- oder 8er-Karte? Code eingeben</button>
         <div id="cardCodeRow" hidden>
           <label for="cardCodeInput">Dein Kartencode</label>
@@ -225,15 +226,15 @@
       </div>
       <div class="tk-cardnote" id="redeemNote1" hidden></div>
 
-      <p class="tk-hilfe">Unsicher, was passt? <a href="tel:+491776311404">0177 6311404</a> oder <a href="https://wa.me/491776311404">WhatsApp</a></p>
+      <p class="tk-hilfe tk-frag">Unsicher, was passt? <a class="tk-wa" href="https://wa.me/491776311404" target="_blank" rel="noopener" aria-label="Frag mich per WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.27-1.38A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.13 15.07l-.3-.18-3.13.82.84-3.05-.2-.31A8.1 8.1 0 0 1 12.04 3.8Zm-3.1 4.1c-.17 0-.45.06-.69.32-.23.26-.9.88-.9 2.15s.92 2.5 1.05 2.67c.13.17 1.8 2.86 4.45 3.9 2.2.87 2.65.7 3.13.65.48-.04 1.54-.63 1.76-1.24.22-.6.22-1.13.15-1.24-.06-.1-.23-.17-.49-.3-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.58.13-.17.26-.67.85-.82 1.02-.15.17-.3.2-.56.07-.26-.13-1.1-.4-2.09-1.29-.77-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.07-.13-.58-1.4-.8-1.92-.2-.5-.42-.43-.58-.44h-.5Z"/></svg></a></p>
     </div>
 
     <!-- ---------- Schritt 2 ---------- -->
     <div class="gs-form tk-panel" data-panel="2" hidden>
-      <div class="tk-kopf is-schlank"><div class="tk-kopf-t">
-        <span class="tk-kopf-n" data-nr="2"></span>
-        <h2>Wann passt es dir?</h2>
-      </div></div>
+      <div class="tk-banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 2.5v4M16 2.5v4M8.5 15.5l2.3 2.3 4.7-4.7"/></svg>
+        <div><span data-nr="2"></span><h2 id="kopf2H">W&auml;hle deinen Termin f&uuml;rs Personal Training</h2></div>
+      </div>
 
       <p class="tk-typechip" id="typeChip" hidden><span>Gew&auml;hlt: <b id="typeChipText"></b></span> <button type="button" class="tk-ortlink" id="typeChipChange">&auml;ndern</button></p>
       <div class="tk-cardnote" id="redeemNote2" hidden></div>
@@ -303,7 +304,13 @@
       </div>
       <div id="ernHost">
         <div class="tk-ernwahl" id="dzErnWahl">
-          <div class="tk-dz-wahl" id="dzArt" role="radiogroup" aria-label="Wann soll das Gespr&auml;ch sein?"></div>
+          <div class="tk-dz-wahl" id="dzArt" role="radiogroup" aria-label="Wo soll das Gespr&auml;ch sein?"></div>
+          <div class="tk-dz-ort" id="dzOrt" hidden>
+            <div class="tk-dz-f" id="dzOrtF"></div>
+            <div class="tk-dz-tage" id="dzOrtTage" role="radiogroup" aria-label="Bei welchem Training?"></div>
+            <div class="tk-dz-seite" id="dzOrtSeite" role="radiogroup" aria-label="Vor oder nach dem Training?"></div>
+          </div>
+          <p class="tk-dz-info" id="dzInfo" hidden></p>
           <div class="tk-dz-zeit" id="dzVideo">
             <select id="dzTag" aria-label="Tag f&uuml;r das Gespr&auml;ch"></select>
             <select id="dzZeit" aria-label="Uhrzeit f&uuml;r das Gespr&auml;ch"></select>
@@ -349,7 +356,7 @@
       </div>
       <div class="tk-mails">
         <div class="tk-mails-title">Per Mail</div>
-        <p class="tk-mails-kurz">Best&auml;tigung mit Kalenderdatei und eine Erinnerung am Vortag (per Antwort abstellbar).</p>
+        <p class="tk-mails-kurz">Best&auml;tigung mit Kalenderdatei und eine Erinnerung zwei Tage vorher (per Antwort abstellbar).</p>
         <p class="tk-mails-werb"><b>Angebote per Mail:</b> Als Bestandskunde melde ich mich gelegentlich mit &auml;hnlichen Angeboten, zum Beispiel mit einem Gutschein f&uuml;r deinen n&auml;chsten Einzeltermin. Widersprechen kannst du jederzeit &ndash; mit einem Klick in jeder dieser Mails oder per Nachricht an mich; au&szlig;er den &Uuml;bermittlungskosten entstehen dir dabei keine Kosten. Mehr dazu in der <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerkl&auml;rung</a>.</p>
       </div>
         </section>
@@ -654,7 +661,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   }
   function schrittName(x) {
     return x === 1 ? (state.type === 'analyse' ? 'Körperanalyse' : 'Personal Training')
-      : x === 2 ? 'Termin' : x === 'kurse' ? 'Kurse' : x === 'ern' ? 'Ernährung' : 'Kasse';
+      : x === 2 ? (isMulti() ? 'Termine' : 'Termin') : x === 'kurse' ? 'Kurse' : x === 'ern' ? 'Ernährung' : 'Kasse';
   }
   // Ein Schritt ist frei, sobald alles davor erledigt ist
   function frei(x) {
@@ -678,8 +685,10 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-nr]'), function (e) {
       var k = e.getAttribute('data-nr'), i = a.indexOf(k === '1' || k === '2' ? Number(k) : k);
-      e.textContent = 'Schritt ' + (i + 1) + ' von ' + a.length + (k === '2' ? ' \u00b7 ' + (state.type === 'analyse' ? 'Körperanalyse' : 'Personal Training') : '');
+      e.textContent = 'Schritt ' + (i + 1) + ' von ' + a.length ;
     });
+    el('kopf2H').textContent = (isMulti() ? 'W\u00e4hle deine Termine' : 'W\u00e4hle deinen Termin')
+      + (state.type === 'analyse' ? ' f\u00fcr die K\u00f6rperanalyse' : state.type === 'probe' ? ' f\u00fcrs Probetraining' : ' f\u00fcrs Personal Training');
     // Kopf von Schritt 1: Preise gehören zum Personal Training, der Rest kommt danach
     var mehr = [];
     if (a.indexOf('kurse') > 0) mehr.push('Deine Kurse');
@@ -725,7 +734,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   var wunschOrt = ORTE[query.get('ort')] || '';
   var nav0 = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
   var neuGeladen = !!nav0 && (nav0.type === 'reload' || nav0.type === 'back_forward');
-  if (draft && !draft.pay && ((query.get('art') && query.get('art') !== draft.type) || query.get('code')
+  if (draft && !draft.pay && ((query.get('von') === 'preise' && !neuGeladen) || (query.get('art') && query.get('art') !== draft.type) || query.get('code')
     || (wunschOrt && !neuGeladen && draft.city !== wunschOrt))) {
     clearDraft();
     draft = null;
@@ -1042,7 +1051,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     // Am Handy direkt unter der gewählten Kachel, sonst unter allen
     if (schmal && on) { if (on.nextElementSibling !== box) on.after(box); } else if (box.nextElementSibling) box.parentNode.appendChild(box);
     var html = isCard()
-      ? '<div class="tk-zk is-inkl"><span class="tk-zk-h">' + haken() + '</span><span class="tk-zk-t"><b>1 K&ouml;rperanalyse inklusive</b><span>Einmalig, 30 Minuten im Forged Studio. Den Termin suchst du dir sp&auml;ter aus.</span></span>'
+      ? '<div class="tk-zk is-inkl"><span class="tk-zk-h">' + haken() + '</span><span class="tk-zk-t"><b>1 K&ouml;rperanalyse inklusive</b><span>Findet auf Anfrage innerhalb deines ersten Termins im Forged Studio statt.</span></span>'
         + '<span class="tk-zk-p">' + (wert ? '<s>' + wert + '</s>' : '') + '0&nbsp;&euro;</span></div>'
       : '<label class="tk-zk' + (state.mitAnalyse ? ' on' : '') + '"><input type="checkbox" id="plusAn"' + (state.mitAnalyse ? ' checked' : '') + '><span class="tk-zk-h">' + haken() + '</span>'
         + '<span class="tk-zk-t"><b>30 Minuten l&auml;nger, mit K&ouml;rperanalyse?</b><span>Direkt nach dem Training messen wir Muskeln, Fett und Wasser. Nur im Forged Studio Solingen.</span></span>'
@@ -1072,7 +1081,6 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       el('voucherMsg').textContent = '';
       el('voucherMsg').className = 'small';
       el('voucherField').hidden = isCard();
-      el('cardCodeBox').hidden = isCard() || state.type === 'analyse';
       if (state.card) el('voucher').value = state.card.code;
       applyMode();
       renderDay(state.day);
@@ -1247,16 +1255,45 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     return state.dazuInfo.kurskarten.filter(function (k) { return k.art === state.dazu.kurse; })[0] || null;
   }
   function min(t) { return Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)); }
-  function dazuDanach() { return !isCard() && state.chosen && state.chosen.danach; }
-  // Vorschlag: direkt nach dem Training, wenn die halbe Stunde frei ist, sonst Video. Die eigene Wahl geht vor.
-  function dazuArt() { return dazuDanach() ? (state.dazu.art || 'danach') : 'video'; }
-  function danachZeit() {
-    var m = min(state.chosen.end) + 30, z = function (n) { return ('0' + n).slice(-2); };
-    return state.chosen.end + '\u2013' + z(Math.floor(m / 60)) + ':' + z(m % 60);
+  /* Erstgespräch vor Ort: an jedem gewählten Termin die halbe Stunde davor und danach. Ob sie frei ist, sagt der Worker
+     (Buchungen, Kurse, Google Kalender), hier fallen nur die eigenen anderen Termine heraus. */
+  function dazuTrainings() {
+    return (isCard() ? state.picked.slice() : state.chosen ? [state.chosen] : [])
+      .sort(function (a, b) { return (a.date + a.start).localeCompare(b.date + b.start); });
   }
+  function hhmm(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); }
+  function fenster(s, seite) {
+    var von = seite === 'davor' ? min(s.start) - 30 : min(s.end);
+    return { start: hhmm(von), end: hhmm(von + 30) };
+  }
+  function dazuPlaetze() {
+    var alle = dazuTrainings();
+    return alle.map(function (s) {
+      return { s: s, k: s.date + '|' + s.slotId, seiten: ['davor', 'danach'].filter(function (x) {
+        var f = fenster(s, x);
+        return s[x] && !alle.some(function (o) { return o !== s && o.date === s.date && min(o.start) < min(f.end) && min(f.start) < min(o.end); });
+      }) };
+    });
+  }
+  // Vorschlag: der erste Termin mit freier halber Stunde. Die eigene Wahl geht vor.
+  function dazuPlatz() {
+    var frei = dazuPlaetze().filter(function (x) { return x.seiten.length; });
+    var p = frei.filter(function (x) { return x.k === state.dazu.an; })[0] || frei[0];
+    if (!p) return null;
+    var seite = p.seiten.indexOf(state.dazu.seite) >= 0 ? state.dazu.seite : p.seiten[p.seiten.length - 1];
+    var f = fenster(p.s, seite);
+    return { k: p.k, s: p.s, seite: seite, start: f.start, end: f.end };
+  }
+  // 'davor' | 'danach' (vor Ort), 'spaeter' (Karte ohne passenden Termin), 'video'
+  function dazuArt() {
+    if (state.dazu.art === 'video') return 'video';
+    var p = dazuPlatz();
+    return p ? p.seite : isCard() ? 'spaeter' : 'video';
+  }
+  function dazuBeim() { return state.type === 'analyse' ? 'der Messung' : 'dem Training'; }
   // Video-Zeiten, die sich nicht mit dem gewählten Training überschneiden
   function dazuVideo() {
-    var t = isCard() ? state.picked : state.chosen ? [state.chosen] : [];
+    var t = dazuTrainings();
     return state.dazuInfo.ernaehrung.video.filter(function (z) {
       return !t.some(function (s) { return s.date === z.date && min(s.start) < min(z.end) && min(z.start) < min(s.end); });
     });
@@ -1269,10 +1306,14 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     if (!dazuErlaubt()) return undefined;
     var o = {}, k = dazuKarte();
     if (k) o.kurskarte = k.art;
-    if (state.dazu.ern) o.ernaehrung = dazuArt() === 'danach' ? { art: 'danach' } : { art: 'video', date: state.dazu.tag, slotId: state.dazu.zeit };
+    if (state.dazu.ern) {
+      var art = dazuArt(), p = dazuPlatz();
+      o.ernaehrung = art === 'video' ? { art: art, date: state.dazu.tag, slotId: state.dazu.zeit }
+        : art === 'spaeter' ? { art: art } : { art: art, date: p.s.date, slotId: p.s.slotId };
+    }
     return o;
   }
-  function dazuFehlt() { return dazuErlaubt() && state.dazu.ern && dazuArt() !== 'danach' && !dazuSlot(); }
+  function dazuFehlt() { return dazuErlaubt() && state.dazu.ern && dazuArt() === 'video' && !dazuSlot(); }
 
   // Am Anfang schon mitgewählt (Startseite oder Auswahl hier): Haken sind gesetzt, im letzten Schritt nur noch Karte und Zeit
   var dazuWunsch = query0('dazu').split(',').filter(Boolean);
@@ -1281,6 +1322,9 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     state.weg.kurse = dazuWunsch.indexOf('kurse') >= 0;
     state.weg.ern = dazuWunsch.indexOf('ernaehrung') >= 0;
     if (state.weg.ern) state.dazu.ern = true;
+    // Auf der Preisseite schon ausgesucht
+    var kk = query0('kurskarte');
+    if (state.weg.kurse && state.dazuInfo && state.dazuInfo.kurskarten.some(function (k) { return k.art === kk; })) state.dazu.kurse = kk;
   }
   function wahlKnopf(titel, text, an, fn) {
     var b = document.createElement('button');
@@ -1322,11 +1366,36 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
         var erste = gleich || video[0];
         d.tag = erste.date; d.zeit = erste.slotId;
       }
+      var platz = dazuPlatz(), wahl = dazuTrainings(), analyse = state.type === 'analyse';
       el('dzArt').innerHTML = '';
-      if (dazuDanach()) {
-        el('dzArt').appendChild(wahlKnopf('Direkt danach', danachZeit() + ' Uhr, vor Ort', art === 'danach', function () { d.art = 'danach'; dazuNeu(); }));
-        el('dzArt').appendChild(wahlKnopf('Per Video', 'Tag und Uhrzeit w\u00e4hlen', art === 'video', function () { d.art = 'video'; dazuNeu(); }));
+      if (platz || isCard()) {
+        el('dzArt').appendChild(wahlKnopf(analyse ? 'Vor Ort, bei der Messung' : 'Vor Ort, beim Training', platz ? 'Direkt davor oder danach' : 'Vor oder nach einem Training', art !== 'video', function () { d.art = 'ort'; dazuNeu(); }));
+        el('dzArt').appendChild(wahlKnopf('Online', 'Video-Gespr\u00e4ch \u00fcber Google Meet', art === 'video', function () { d.art = 'video'; dazuNeu(); }));
       }
+      // Vor Ort: erst der Termin (nur bei mehreren), dann davor oder danach
+      el('dzOrt').hidden = art === 'video' || !platz;
+      if (platz) {
+        var orte = dazuPlaetze(), hier = orte.filter(function (x) { return x.k === platz.k; })[0];
+        el('dzOrtF').textContent = wahl.length > 1 ? 'Bei welchem Training?' : kurzDate(platz.s.date) + ', ' + ortLabel(platz.s.city);
+        el('dzOrtTage').hidden = wahl.length < 2;
+        el('dzOrtTage').innerHTML = '';
+        if (wahl.length > 1) orte.forEach(function (x) {
+          var b = wahlKnopf(kurzDate(x.s.date).replace(/ (Januar|Februar|August|September|Oktober|November|Dezember)$/, function (m) { return ' ' + m.slice(1, 4) + '.'; }), x.seiten.length ? x.s.start + ' Uhr' : 'nicht frei', x.k === platz.k, function () { d.an = x.k; dazuNeu(); });
+          b.disabled = !x.seiten.length;
+          el('dzOrtTage').appendChild(b);
+        });
+        el('dzOrtSeite').innerHTML = '';
+        ['davor', 'danach'].forEach(function (x) {
+          var f = fenster(platz.s, x), geht = hier.seiten.indexOf(x) >= 0;
+          var b = wahlKnopf((x === 'davor' ? 'Vor ' : 'Nach ') + dazuBeim(), geht ? f.start + '\u2013' + f.end + ' Uhr' : 'nicht frei', geht && platz.seite === x, function () { d.an = platz.k; d.seite = x; dazuNeu(); });
+          b.disabled = !geht;
+          el('dzOrtSeite').appendChild(b);
+        });
+      }
+      var info = art === 'spaeter' ? (wahl.length ? 'Bei deinen gew\u00e4hlten Terminen ist die halbe Stunde davor und danach schon belegt. ' : '') + 'Sobald du deine Trainings buchst, w\u00e4hlst du das Gespr\u00e4ch direkt davor oder danach dazu.'
+        : !platz && !isCard() && wahl.length ? 'Rund um deinen Termin ist die halbe Stunde schon belegt. Such dir eine Zeit f\u00fcr das Video-Gespr\u00e4ch \u00fcber Google Meet aus.' : '';
+      el('dzInfo').textContent = info;
+      el('dzInfo').hidden = !info;
       el('dzVideo').hidden = art !== 'video';
       var tage = [];
       video.forEach(function (z) { if (tage.indexOf(z.date) < 0) tage.push(z.date); });
@@ -1348,17 +1417,20 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     return state.picked.slice().sort(function (a, b) { return (a.date + a.start).localeCompare(b.date + b.start); })
       .map(function (s) { return kurzDate(s.date) + ', ' + uhr(s.start, s.end) + ', ' + ortLabel(s.city); });
   }
+  function terminKlappe(t) {
+    if (t.length < 2) return t.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
+    return '<details class="tk-po-d"><summary>' + t.length + ' Termine ansehen</summary><ol>' + t.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></details>';
+  }
   function posten() {
     var out = [], c = cardInfo(), s = state.chosen;
     if (isRedeem()) {
-      return [{ t: 'Personal Training mit deiner ' + state.card.label, s: terminZeilen(), text: 'bezahlt', zu: 2, bild: 'preis-pt-640.webp' }];
+      return [{ t: 'Personal Training mit deiner ' + state.card.label, s: [], termine: terminZeilen(), text: 'bezahlt', zu: 2, bild: 'preis-pt-640.webp' }];
     }
     if (isCard()) {
       out.push({ t: (c.label || '') + ' Personal Training', bild: 'preis-pt-640.webp', p: c.total_cents || 0, zu: 1,
         s: [c.sessions + ' Stunden, ' + eur(c.unit_cents || 0) + ' statt ' + eur(state.prices.training) + ' pro Stunde']
-          .concat(state.picked.length ? terminZeilen() : [])
-          .concat(state.picked.length < c.sessions ? [state.picked.length ? (c.sessions - state.picked.length) + ' weitere buchst du sp\u00e4ter' : 'Termine buchst du sp\u00e4ter mit deinem Code'] : []) });
-      out.push({ t: '1 K\u00f6rperanalyse', s: ['Einmalig inklusive, Termin sp\u00e4ter'], p: 0, statt: state.prices.analyse || 0, bild: 'ka-gespraech-640.webp' });
+          .concat(state.picked.length < c.sessions ? [state.picked.length ? (c.sessions - state.picked.length) + ' weitere buchst du sp\u00e4ter' : 'Termine buchst du sp\u00e4ter, wann du willst'] : []), termine: terminZeilen() });
+      out.push({ t: '1 K\u00f6rperanalyse', s: ['Auf Anfrage innerhalb deines ersten Termins im Forged Studio'], p: 0, statt: state.prices.analyse || 0, bild: 'ka-gespraech-640.webp' });
     } else {
       var plus = plusAn(), analyse = state.type === 'analyse';
       out.push({ t: state.type === 'training' ? 'Einzelstunde Personal Training' : analyse ? 'K\u00f6rperanalyse' : 'Probetraining', p: price() || 0, zu: s ? 2 : 1,
@@ -1373,9 +1445,11 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     }
     if (k) out.push({ t: k.label + ' Kurse', s: [k.termine + ' Termine, alle Kurse in Solingen'], p: k.cents, weg: 'kurse', zu: state.weg.kurse ? 'kurse' : 0, bild: 'preis-kurse-640.webp' });
     if (dazuErlaubt() && state.dazu.ern) {
-      var z = dazuSlot();
+      var z = dazuSlot(), o = dazuPlatz();
       out.push({ t: 'Erstgespr\u00e4ch Ern\u00e4hrung', p: 0, weg: 'ern', zu: state.weg.ern ? 'ern' : 0, bild: 'preis-ekurs-640.webp',
-        s: [dazuArt() === 'danach' ? 'Direkt danach, ' + danachZeit() + ' Uhr' : z ? kurzDate(z.date) + ', ' + uhr(z.start, z.end) + ', per Video' : 'Zeit noch w\u00e4hlen'] });
+        s: dazuArt() === 'spaeter' ? ['Vor oder nach einem Training, Zeit w\u00e4hlst du mit deinen Terminen']
+          : dazuArt() !== 'video' ? [kurzDate(o.s.date) + ', ' + uhr(o.start, o.end), 'Vor Ort, direkt ' + (o.seite === 'davor' ? 'vor ' : 'nach ') + dazuBeim()]
+          : z ? [kurzDate(z.date) + ', ' + uhr(z.start, z.end), 'Per Video \u00fcber Google Meet'] : ['Zeit noch w\u00e4hlen'] });
     }
     return out;
   }
@@ -1426,16 +1500,18 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     el('toStep3').disabled = !fertig;
     el('toStep3').textContent = !fertig ? 'Termin w\u00e4hlen'
       : state.step === 'kurse' && !dazuKarte() ? 'Ohne Kurskarte weiter'
-      : nach === 2 ? 'Zum Termin' : nach === 'kurse' ? 'Weiter zu den Kursen' : nach === 'ern' ? 'Weiter zur Ern\u00e4hrung' : 'Zur Kasse';
+      : nach === 2 ? (isMulti() ? 'Zu den Terminen' : 'Zum Termin') : nach === 'kurse' ? 'Weiter zu den Kursen' : nach === 'ern' ? 'Weiter zur Ern\u00e4hrung' : 'Zur Kasse';
 
-    // Liste an der Kasse
+    // Liste an der Kasse. Mehrere Termine stecken hinter einem Klick, sonst wird es am Handy zu lang.
+    var warAuf = !!el('korbListe').querySelector('details[open]');
     el('korbListe').innerHTML = liste.map(function (x) {
       return '<div class="tk-po' + (x.p < 0 ? ' is-ab' : '') + '">'
         + (x.bild ? '<img src="' + x.bild + '" alt="" width="64" height="64" loading="lazy">' : '')
-        + '<div class="tk-po-t"><b>' + esc(x.t) + '</b>' + x.s.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('')
+        + '<div class="tk-po-t"><b>' + esc(x.t) + '</b>' + x.s.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + terminKlappe(x.termine || [])
         + (x.zu || x.weg ? '<div class="tk-po-k">' + (x.zu ? '<button type="button" data-zu="' + x.zu + '">\u00e4ndern</button>' : '') + (x.weg ? '<button type="button" data-raus="' + x.weg + '">entfernen</button>' : '') + '</div>' : '')
         + '</div><div class="tk-po-p">' + (x.statt ? '<s>' + esc(eur(x.statt)) + '</s>' : '') + (x.text || (x.p < 0 ? '\u2212' + esc(eur(-x.p)) : esc(eur(x.p)))) + '</div></div>';
     }).join('');
+    if (warAuf && el('korbListe').querySelector('details')) el('korbListe').querySelector('details').open = true;
     Array.prototype.forEach.call(el('korbListe').querySelectorAll('button'), function (b) {
       b.onclick = function () {
         var zu = b.getAttribute('data-zu');
@@ -1446,7 +1522,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     if (state.type === 'probe') gut.push(eur(price()) + ' Probetraining ziehe ich dir vom ersten Training ab');
     if (isCard()) gut.push('12 Monate einl\u00f6sbar');
     if (ironLine()) gut.push(ironLine());
-    gut.push('Verschieben kostenlos bis 12 Stunden vorher');
+    gut.push('Verschieben kostenlos bis ' + (isRedeem() ? state.card.frist_stunden || 12 : 24) + ' Stunden vorher' + (isRedeem() && (state.card.frist_stunden || 12) < 24 ? '' : ', bis 12 Stunden vorher f\u00fcr 25 \u20ac, danach wird die volle Stunde berechnet'));
     el('orderList').innerHTML = gut.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
 
     el('sumValue').textContent = betrag;
@@ -1810,7 +1886,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     if (wunschOrt && offeredSlots().some(function (s) { return s.city === wunschOrt; })) state.city = wunschOrt;
     var code = q.get('code');
     // Direkt vom Probetraining-Knopf (z. B. Preisseite): Schritt "Leistung" ist schon entschieden
-    if (art === 'probe' && !code) state.directStep = 2;
+    if (q.get('analyse') === '1' && plusGeht()) { state.mitAnalyse = true; state.city = 'Solingen'; }
+    if ((art === 'probe' || (q.get('von') === 'preise' && !isCard())) && !code) state.directStep = 2;
     if (code) {
       el('voucher').value = code;
       el('cardCodeInput').value = code;

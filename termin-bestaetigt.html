@@ -12,7 +12,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="style.css?v=63">
 <link rel="stylesheet" href="gutschein.css?v=3">
-<link rel="stylesheet" href="termin.css?v=17">
+<link rel="stylesheet" href="termin.css?v=22">
 <link rel="stylesheet" href="kanal-kachel.css?v=1">
 <script src="consent.js?v=4" defer></script>
 </head>
@@ -86,8 +86,8 @@
       </div>
 
       <p style="text-align:center;color:var(--muted);font-size:14px;margin-top:22px;max-width:640px;margin-left:auto;margin-right:auto">
-        Du kannst doch nicht? Bis 12 Stunden vorher verschiebst du den Termin selbst &ndash; <a id="moveLink" href="#" style="color:var(--blitz)" hidden>hier</a><span id="moveMail">&uuml;ber den Knopf in deiner Best&auml;tigungsmail</span>.
-        K&uuml;rzerfristig ruf mich bitte an: <a href="tel:+491776311404" style="color:var(--blitz)">0177 6311404</a>.
+        Du kannst doch nicht? Bis 24 Stunden vorher verschiebst du den Termin kostenlos selbst &ndash; <a id="moveLink" href="#" style="color:var(--blitz)" hidden>hier</a><span id="moveMail">&uuml;ber den Knopf in deiner Best&auml;tigungsmail</span>.
+        24 bis 12 Stunden vorher kostet es 25&nbsp;&euro;, danach wird die volle Stunde berechnet. Fragen? <a href="tel:+491776311404" style="color:var(--blitz)">0177 6311404</a>.
       </p>
 
 
@@ -159,7 +159,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     }
     if (d.kurs) zeile('Kurse', d.kurs.label + ', ' + d.kurs.termine + ' Termine \u00b7 der Code kommt per Mail');
     var e = d.ernaehrung;
-    if (e && e.date) zeile('Erstgespr\u00e4ch Ern\u00e4hrung', e.date.split('-').reverse().join('.') + ', ' + e.start + '\u2013' + e.end + ' Uhr, ' + (e.art === 'video' ? 'per Video' : 'direkt nach dem Training'));
+    if (e && e.date) zeile('Erstgespr\u00e4ch Ern\u00e4hrung', e.date.split('-').reverse().join('.') + ', ' + e.start + '\u2013' + e.end + ' Uhr, ' + (e.art === 'video' ? 'per Video' : 'direkt ' + (e.art === 'davor' ? 'vor' : 'nach') + ' dem Training'));
+    else if (e && e.art === 'spaeter') zeile('Erstgespr\u00e4ch Ern\u00e4hrung', 'vor oder nach einem Training, w\u00e4hlst du beim Buchen deiner Termine');
   }
 
   function show(b) {

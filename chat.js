@@ -23,7 +23,7 @@
   var TEL_LINK = 'tel:+491776311404';
   var DATENSCHUTZ = '/datenschutz.html#chat';
   /* Leisten, die unten festsitzen und den Knopf verdecken würden (Preise, Gutscheine auf dem Handy): der Knopf rutscht darüber */
-  var AUSWEICHEN = '.pz-sticky.show,.gs-sticky.show';
+  var AUSWEICHEN = '.pz-sticky.show,.gs-sticky.show, .pr-korb';
   var VORSCHLAEGE = [
     'Was kostet das Training?',
     'Wie läuft das Probetraining ab?',
@@ -363,7 +363,7 @@
     var bar = document.querySelector(AUSWEICHEN), h = 0;
     if (bar) {
       var r = bar.getBoundingClientRect();
-      if (r.height && r.top < window.innerHeight) h = Math.max(0, Math.round(window.innerHeight - r.top));
+      if (r.height && r.top < window.innerHeight && r.bottom > window.innerHeight - 100) h = Math.max(0, Math.round(window.innerHeight - r.top));
     }
     host.style.setProperty('--fd-lift', h + 'px');
     leiste();

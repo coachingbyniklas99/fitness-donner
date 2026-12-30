@@ -558,7 +558,8 @@ async function handleSlots(env) {
         const startsAt = berlinToUtc(date, s.start).getTime();
         if (startsAt < earliest || startsAt > latest) continue;
         if (overlapsAny(s, busy)) continue;
-        if (toMinutes(s.end) + DAZU_MINUTEN <= DAZU_BIS && !overlapsAny(dazuFensterDanach(s), busy)) s.danach = true;   // DAZU-HOOK: halbe Stunde danach ist frei
+        // DAZU-HOOK: halbe Stunde davor oder danach ist frei (Buchungen, Kurse und Google Kalender)
+        for (const seite of ['davor', 'danach']) { const f = dazuFenster(s, seite); if (f && !overlapsAny(f, busy)) s[seite] = true; }
         liste.push(s);
       }
     }
@@ -570,6 +571,7 @@ async function handleSlots(env) {
     analyse_slots: analyse,
     plus_slots: plus,   // PLUS-HOOK: Training + Körperanalyse, 90 Minuten
     locations: LOCATIONS,
+    verschieben: { stunden: MOVE_HOURS, gebuehr_cents: MOVE_GEBUEHR_CENTS, gebuehr_bis_stunden: MOVE_GEBUEHR_BIS_H },   // FRIST-HOOK
     multi_book: true,   // Karte: mehrere Termine auf einmal einlösen (POST /api/book mit slots)
     prices: { training: cfg.trainingCents, probe: cfg.probeCents, analyse: cfg.analyseCents },
     cards: Object.keys(cards).reduce(function (acc, k) {
@@ -644,8 +646,10 @@ function slotPrefix(city) {
 /* ------------------------------------------------------------------ */
 /* Personal Training, Karte oder Körperanalyse und dazu
  *   - eine Kurskarte (5er/10er): zweite Position in derselben Stripe-Zahlung, danach entsteht die Karte wie sonst auch
- *   - ein kostenloses Erstgespräch Ernährung (30 Minuten): direkt nach dem Training oder als Video-Gespräch.
+ *   - ein kostenloses Erstgespräch Ernährung (30 Minuten): direkt vor oder nach einem Training oder als Video-Gespräch.
  *     Es sperrt nur die Zeit (blockslot:…) und steht als "dazu" an der Buchung bzw. Karte.
+ *     Art: 'davor' oder 'danach' (vor Ort, hängt an einem Trainingstermin, zieht beim Verschieben mit), 'video',
+ *     'spaeter' (nur Karten ohne passenden Termin: wird beim Buchen der Einheiten dazugenommen) und 'offen'.
  * Verträge über PLUS, PRO oder den Online-Kurs entstehen hier nicht, die schließt die Person direkt mit Foodiary. */
 
 const DAZU_MINUTEN = 30;
@@ -658,6 +662,10 @@ const DAZU_VIDEO_ZEITEN = {
   4: [['10:00', '11:00'], ['13:30', '15:30']],
   5: [['09:00', '12:00']],
 };
+/* Einzelne Tage außer der Reihe, wie in Foodiary geöffnet. Erstgespräche gibt es ab dem 2. Januar 2027, an Feiertagen keine. */
+const DAZU_VIDEO_EXTRA = { '2027-01-02': [['12:00', '14:00']] };
+const DAZU_VIDEO_AB = '2027-01-02';
+const DAZU_AB = 6 * 60;     // vor 6 Uhr kein Gespräch vor dem Training
 const DAZU_VIDEO_TAGE = 28;   // so weit im Voraus wählbar
 const DAZU_LEAD_LINK = 'https://coach.foodiary.app/dashboard/leads/all';
 
@@ -683,9 +691,10 @@ async function dazuAngebot(env, taken) {
 
 /** Halbe Stunden für das Video-Gespräch an einem Tag, ohne Rücksicht auf Belegung. */
 function dazuVideoZeiten(date) {
+  if (date < DAZU_VIDEO_AB || istFeiertagNrw(date)) return [];
   const tag = new Date(date + 'T12:00:00Z').getUTCDay();
   const out = [];
-  for (const [von, bis] of DAZU_VIDEO_ZEITEN[tag] || []) {
+  for (const [von, bis] of DAZU_VIDEO_EXTRA[date] || DAZU_VIDEO_ZEITEN[tag] || []) {
     for (let m = toMinutes(von); m + DAZU_MINUTEN <= toMinutes(bis); m += DAZU_MINUTEN) {
       const start = fromMinutes(m);
       out.push({ date, start, end: fromMinutes(m + DAZU_MINUTEN), slotId: `ernaehrung-${start.replace(':', '')}-${DAZU_MINUTEN}` });
@@ -694,13 +703,32 @@ function dazuVideoZeiten(date) {
   return out;
 }
 
-function dazuFensterDanach(slot) {
-  const von = toMinutes(slot.end);
-  return { start: slot.end, end: fromMinutes(von + DAZU_MINUTEN) };
+/** Gesetzliche Feiertage in Nordrhein-Westfalen. */
+function istFeiertagNrw(date) {
+  const y = Number(date.slice(0, 4));
+  if (['01-01', '05-01', '10-03', '11-01', '12-25', '12-26'].includes(date.slice(5))) return true;
+  // Ostersonntag nach Gauß/Meeus
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const n = h + l - 7 * m + 114;
+  const ostern = Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1, 12);
+  // Karfreitag, Ostermontag, Christi Himmelfahrt, Pfingstmontag, Fronleichnam
+  return [-2, 1, 39, 50, 60].some((t) => new Date(ostern + t * 864e5).toISOString().slice(0, 10) === date);
 }
 
-/** Prüft die Zusatzwünsche. trainings = Termine dieser Buchung, nurVideo = Kartenkauf (kein fester Termin nötig). */
-async function dazuPruefen(env, wunsch, person, trainings, nurVideo) {
+/** Halbe Stunde direkt vor oder nach dem Training, null wenn sie zu früh oder zu spät läge. */
+function dazuFenster(slot, seite) {
+  const von = seite === 'davor' ? toMinutes(slot.start) - DAZU_MINUTEN : toMinutes(slot.end);
+  if (von < DAZU_AB || von + DAZU_MINUTEN > DAZU_BIS) return null;
+  return { start: fromMinutes(von), end: fromMinutes(von + DAZU_MINUTEN) };
+}
+
+/** Hängt das Gespräch an einem Trainingstermin? */
+function dazuVorOrt(e) { return !!e && (e.art === 'davor' || e.art === 'danach'); }
+
+/** Prüft die Zusatzwünsche. trainings = Termine dieser Buchung, karte = Kartenkauf (Termine können später kommen). */
+async function dazuPruefen(env, wunsch, person, trainings, karte) {
   const leer = { cents: 0, merk: null, kurs: null };
   if (!wunsch || typeof wunsch !== 'object') return leer;
   const cfg = await liveConfig(env);
@@ -710,11 +738,15 @@ async function dazuPruefen(env, wunsch, person, trainings, nurVideo) {
   if (wunsch.ernaehrung) {
     const w = wunsch.ernaehrung;
     let ern;
-    if (w.art === 'danach' && !nurVideo) {
-      const t = trainings[0];
-      if (toMinutes(t.end) + DAZU_MINUTEN > DAZU_BIS) return { error: 'So spät geht das Erstgespräch nicht mehr. Bitte wähle eine Zeit per Video.' };
-      const f = dazuFensterDanach(t);
-      ern = { art: 'danach', date: t.date, start: f.start, end: f.end, ort: `${t.place}, ${t.city}` };
+    if (w.art === 'spaeter' && karte) {
+      merk.ern = { art: 'spaeter', phone: person.phone || '' };
+    } else if (dazuVorOrt(w)) {
+      // Bei mehreren Terminen sagt date/slotId, an welchem das Gespräch hängt
+      const t = w.slotId ? trainings.find((x) => x.date === w.date && x.slotId === w.slotId) : trainings[0];
+      if (!t) return { error: 'Bitte wähle, bei welchem Termin das Erstgespräch Ernährung sein soll.' };
+      const f = dazuFenster(t, w.art);
+      if (!f) return { error: 'Zu dieser Uhrzeit geht das Erstgespräch nicht. Bitte wähle eine andere Zeit.' };
+      ern = { art: w.art, date: t.date, start: f.start, end: f.end, ort: `${t.place}, ${t.city}`, training: `${t.date}|${t.slotId}` };
     } else if (w.art === 'video') {
       const date = String(w.date || '').slice(0, 10);
       const slot = /^\d{4}-\d{2}-\d{2}$/.test(date) && dazuVideoZeiten(date).find((x) => x.slotId === w.slotId);
@@ -726,6 +758,7 @@ async function dazuPruefen(env, wunsch, person, trainings, nurVideo) {
       ern = { art: 'video', date, start: slot.start, end: slot.end, ort: 'per Video' };
     } else return { error: 'Bitte wähle, wann das Erstgespräch Ernährung sein soll.' };
 
+    if (ern) {
     const taken = await takenState(env, ern.date, ern.date);
     const busy = (taken.busy.get(ern.date) || []).concat(
       trainings.filter((t) => t.date === ern.date).map((t) => [toMinutes(t.start), toMinutes(t.end)]));
@@ -736,6 +769,7 @@ async function dazuPruefen(env, wunsch, person, trainings, nurVideo) {
     ern.id = randomToken(12);
     ern.phone = person.phone || '';
     merk.ern = ern;
+    }
   }
 
   if (wunsch.kurskarte) {
@@ -760,7 +794,7 @@ async function dazuPruefen(env, wunsch, person, trainings, nurVideo) {
 
 /** Während der Zahlung: Zeit des Gesprächs halten, Kursbestellung ablegen. */
 async function dazuReservieren(env, dazu) {
-  if (dazu.merk && dazu.merk.ern) {
+  if (dazu.merk && dazu.merk.ern && dazu.merk.ern.key) {
     await env.VOUCHERS.put(dazu.merk.ern.key, JSON.stringify({ id: dazu.merk.ern.id, status: 'pending', art: 'ernaehrung' }), { expirationTtl: RESERVE_TTL });
   }
   if (dazu.kurs) await kursPutBestellung(env, 'niklas', dazu.kurs);
@@ -824,25 +858,46 @@ async function dazuFreigeben(env, dazu, b) {
   } catch (err) { console.error('Erstgespräch freigeben', err); }
 }
 
-/** Training verschoben: Das Gespräch direkt danach zieht mit. Ist die halbe Stunde dort belegt, wird die Zeit offen. */
+/** Training verschoben: Das Gespräch davor oder danach zieht mit. Ist die halbe Stunde dort belegt, geht es auf die andere Seite, sonst wird die Zeit offen. */
 async function dazuMitziehen(env, b, nb) {
   const alt = b.dazu && b.dazu.ern;
-  if (!alt || alt.art !== 'danach') return b.dazu;
+  if (!dazuVorOrt(alt)) return b.dazu;
   await dazuFreigeben(env, b.dazu, b);
-  const f = dazuFensterDanach(nb);
   const taken = await takenState(env, nb.date, nb.date);
   const alteZeiten = [b, alt].filter((x) => x.date === nb.date).map((x) => `${toMinutes(x.start)}-${toMinutes(x.end)}`);
   const busy = (taken.busy.get(nb.date) || []).filter(([v, t]) => !alteZeiten.includes(`${v}-${t}`));
-  if (toMinutes(nb.end) + DAZU_MINUTEN > DAZU_BIS || overlapsAny(f, busy)) return { ...b.dazu, ern: { art: 'offen' } };
-  const ern = { ...alt, date: nb.date, start: f.start, end: f.end, ort: `${nb.place}, ${nb.city}`,
-    key: `blockslot:${nb.date}:ernaehrung-${f.start.replace(':', '')}-${DAZU_MINUTEN}` };
-  await dazuGespraechFest(env, { ern }, nb);
-  return { ...b.dazu, ern };
+  for (const art of alt.art === 'davor' ? ['davor', 'danach'] : ['danach', 'davor']) {
+    const f = dazuFenster(nb, art);
+    if (!f || overlapsAny(f, busy)) continue;
+    const ern = { ...alt, art, date: nb.date, start: f.start, end: f.end, ort: `${nb.place}, ${nb.city}`, training: `${nb.date}|${nb.slot_id}`,
+      key: `blockslot:${nb.date}:ernaehrung-${f.start.replace(':', '')}-${DAZU_MINUTEN}` };
+    await dazuGespraechFest(env, { ern }, nb);
+    return { ...b.dazu, ern };
+  }
+  await dazuKarteOffen(env, b);
+  return { ...b.dazu, ern: { art: 'offen' } };
+}
+
+/** Gespräch hing an einem Kartentermin, der wegfällt oder nicht passt: Es steht auf der Karte wieder offen und lässt sich beim nächsten Termin dazunehmen. */
+async function dazuKarteOffen(env, b) {
+  if (!b.card_code || !dazuVorOrt(b.dazu && b.dazu.ern)) return;
+  const raw = await env.VOUCHERS.get(`voucher:${b.card_code}`);
+  if (!raw) return;
+  const v = JSON.parse(raw);
+  v.dazu = { ...(v.dazu || {}), ern: { art: 'spaeter', phone: b.phone || '' } };
+  await env.VOUCHERS.put(`voucher:${b.card_code}`, JSON.stringify(v));
+}
+
+/** Auf dieser Karte ist noch ein Erstgespräch offen, das zu einem Training dazu kann. */
+function dazuNochOffen(v) {
+  const e = v && v.dazu && v.dazu.ern;
+  return !!e && (e.art === 'spaeter' || e.art === 'offen');
 }
 
 function dazuErnText(e) {
   if (e.art === 'offen') return 'Zeit stimmen wir neu ab';
-  return `${fmtDate(e.date)}, ${e.start}–${e.end} Uhr, ${e.art === 'video' ? 'per Video' : 'direkt nach dem Training'}`;
+  if (e.art === 'spaeter') return 'vor oder nach einem deiner Trainings, die Zeit wählst du beim Buchen deiner Termine';
+  return `${fmtDate(e.date)}, ${e.start}–${e.end} Uhr, ${e.art === 'video' ? 'per Video (Google Meet)' : `direkt ${e.art === 'davor' ? 'vor' : 'nach'} dem Training`}`;
 }
 
 /** Zeilen für die Bestätigungsmails. */
@@ -975,6 +1030,7 @@ async function handleKarteCheckout(request, env) {
     voucher_cents: card.unitCents,
     open_cents: 0,
     created: new Date().toISOString(),
+    frist_h: MOVE_HOURS,   // FRIST-HOOK
     vorzeitig_at: consentAt,
     status: 'pending',
   }));
@@ -1053,6 +1109,7 @@ async function createCardFromSession(session, env) {
     sessions_total: card.sessions,
     sessions_used: 0,
     analyse_inkl: 1,   // KOERPERANALYSE-HOOK
+    frist_h: MOVE_HOURS,   // FRIST-HOOK
     unit_cents: card.unitCents,
     amount_cents: session.amount_total - (Number(m.dazu_cents) || 0),   // DAZU-HOOK: ohne die mitgekaufte Kurskarte
     currency: (session.currency || 'eur').toUpperCase(),
@@ -1076,6 +1133,7 @@ async function createCardFromSession(session, env) {
   for (const b of bookings) {
     b.status = 'confirmed';
     b.card_code = code;
+    if (dazu && dazuVorOrt(dazu.ern) && dazu.ern.training === `${b.date}|${b.slot_id}`) b.dazu = { ern: dazu.ern };   // DAZU-HOOK: zieht beim Verschieben mit
     b.session_id = session.id;
     b.pay_status = rec.pay_status;
     b.orig_date = b.date;
@@ -1092,7 +1150,7 @@ async function createCardFromSession(session, env) {
   await env.VOUCHERS.put(`session:${session.id}`, code, { expirationTtl: 60 * 60 * 24 * 90 });
   if (m.pending) await env.VOUCHERS.delete(`kartepending:${m.pending}`);
 
-  await dazuGespraechFest(env, dazu, { ...(bookings[0] || {}), name: rec.buyer_name, email: rec.buyer_email });   // DAZU-HOOK
+  await dazuGespraechFest(env, dazu, { ...(bookings.find((b) => b.dazu) || bookings[0] || {}), name: rec.buyer_name, email: rec.buyer_email });   // DAZU-HOOK
   await sendCardMail(rec, env, bookings);
   await sendCardOwnerMail(rec, env, bookings);
   for (const b of bookings) await calendarInsert(b, env);
@@ -1133,13 +1191,13 @@ function icsFor(b, env) {
     `DTEND:${stamp(end)}`,
     `SUMMARY:${esc(b.label + ' bei ' + cfg.siteName)}`,
     `LOCATION:${esc(b.place + ', ' + b.city)}`,
-    `DESCRIPTION:${esc(b.ics_text || b.label + ' mit ' + cfg.ownerName + '. Verschieben bis 12 Stunden vorher: ' + moveLink(b, env) + ' – kurzfristig: ' + cfg.ownerPhone)}`,
+    `DESCRIPTION:${esc(b.ics_text || b.label + ' mit ' + cfg.ownerName + '. Verschieben bis ' + fristStunden(b) + ' Stunden vorher: ' + moveLink(b, env) + ' – kurzfristig: ' + cfg.ownerPhone)}`,
     `ORGANIZER;CN=${esc(cfg.ownerName)}:mailto:${cfg.ownerEmail}`,
     'STATUS:CONFIRMED',
     'BEGIN:VALARM',
-    'TRIGGER:-P1D',
+    fristStunden(b) >= 24 && !b.ics_text ? 'TRIGGER:-P2D' : 'TRIGGER:-P1D',   // FRIST-HOOK: solange Verschieben noch geht
     'ACTION:DISPLAY',
-    `DESCRIPTION:${esc('Morgen: ' + b.label + ' in ' + b.city)}`,
+    `DESCRIPTION:${esc((fristStunden(b) >= 24 && !b.ics_text ? 'Übermorgen: ' : 'Morgen: ') + b.label + ' in ' + b.city)}`,
     'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR',
@@ -1196,43 +1254,50 @@ function overviewHtml(list, aktuell) {
 /* ------------------------------------------------------------------ */
 
 async function sendTomorrowReminders(env) {
-  const morgen = isoDate(new Date(Date.now() + 864e5));
-  const list = await env.VOUCHERS.list({ prefix: `booking:${morgen}:` });
+  // FRIST-HOOK: Bei 24 Stunden Frist kommt die Erinnerung schon zwei Tage vorher, solange Verschieben noch kostenlos ist.
+  // Wer kurzfristiger gebucht hat, bekommt sie wie bisher am Vortag.
+  for (const tage of [2, 1]) {
+    const tag = isoDate(new Date(Date.now() + tage * 864e5));
+    const list = await env.VOUCHERS.list({ prefix: `booking:${tag}:` });
 
-  for (const k of list.keys) {
-    try {
-      const raw = await env.VOUCHERS.get(k.name);
-      if (!raw) continue;
-      const b = JSON.parse(raw);
-      if (!b || b.status !== 'confirmed' || b.reminded) continue;
-      if (b.no_reminder) continue;
+    for (const k of list.keys) {
+      try {
+        const raw = await env.VOUCHERS.get(k.name);
+        if (!raw) continue;
+        const b = JSON.parse(raw);
+        if (!b || b.status !== 'confirmed' || b.reminded) continue;
+        if (b.no_reminder) continue;
+        if (tage === 2 && fristStunden(b) < 24) continue;
 
-      await sendReminderMail(b, env);
-      b.reminded = true;
-      await env.VOUCHERS.put(k.name, JSON.stringify(b));
-    } catch (err) {
-      console.error('Erinnerung fehlgeschlagen', k.name, err);
+        await sendReminderMail(b, env, tage);
+        b.reminded = true;
+        await env.VOUCHERS.put(k.name, JSON.stringify(b));
+      } catch (err) {
+        console.error('Erinnerung fehlgeschlagen', k.name, err);
+      }
     }
   }
 }
 
-async function sendReminderMail(b, env) {
+async function sendReminderMail(b, env, tage) {
   const cfg = config(env);
+  const wann = tage === 2 ? 'übermorgen' : 'morgen';
   const inner = `
     <p style="margin:0 0 18px">Hallo ${esc(firstName(b.name))},</p>
-    <p style="margin:0 0 22px">kurze Erinnerung: Wir sehen uns <b>morgen</b>.</p>
+    <p style="margin:0 0 22px">kurze Erinnerung: Wir sehen uns <b>${wann}</b>.</p>
     <table style="width:100%;border-collapse:collapse;margin-bottom:24px">
       ${row('Wann', `${fmtDate(b.date)}, ${b.start}–${b.end} Uhr`)}
       ${row('Wo', `${b.place}, ${b.city}`)}
       ${row('Was', b.label)}
+      ${dazuZeilen(b.dazu && b.dazu.ern && { ern: b.dazu.ern })}
     </table>
     ${moveHtmlSchlank(b, env)}
     `;
 
   await sendMail(env, {
     to: b.email,
-    subject: `Morgen ${b.start} Uhr: ${b.label} in ${b.city}`,
-    html: mailShellNeu('Morgen ist es soweit', inner, env),
+    subject: `${tage === 2 ? 'Übermorgen' : 'Morgen'} ${b.start} Uhr: ${b.label} in ${b.city}`,
+    html: mailShellNeu(tage === 2 ? 'Übermorgen ist es soweit' : 'Morgen ist es soweit', inner, env),
   });
 }
 
@@ -1492,7 +1557,7 @@ async function adminCancel(body, env) {
     await env.VOUCHERS.delete(key);
     await markFree([key], env);
     await calendarMarkVerfallen(b, env);
-    if (b.dazu) await dazuFreigeben(env, b.dazu, b);   // DAZU-HOOK
+    if (b.dazu) { await dazuFreigeben(env, b.dazu, b); await dazuKarteOffen(env, b); }   // DAZU-HOOK
     let mailVf = false;
     if (body.notify === true) {
       try { await sendVerfallenMail(b, env, String(body.grund || '')); mailVf = true; } catch (err) { console.error('Mail Verfallen', err); }
@@ -1609,7 +1674,7 @@ async function adminIssue(body, env) {
     if (!card) return json({ error: 'Diese Karte gibt es nicht.' }, 400);
     const rec = {
       kind: 'karte', code, token: randomToken(20), card: body.card, label: card.label,
-      sessions_total: card.sessions, sessions_used: 0, analyse_inkl: 1, unit_cents: card.unitCents,
+      sessions_total: card.sessions, sessions_used: 0, analyse_inkl: 1, frist_h: MOVE_HOURS, unit_cents: card.unitCents,
       amount_cents: card.totalCents, currency: 'EUR', buyer_name: name, buyer_email: email,
       created: now.toISOString(), expires: expiryDate(now, 1), status: 'active',
       redemptions: [], origin: 'manuell',
@@ -1821,7 +1886,7 @@ async function calendarInsert(b, env) {
 
 /** Eintrag einer Buchung aus dem Google Kalender löschen (beim Verschieben und Absagen). */
 async function calendarRemove(b, env, verschoben) {
-  if (!verschoben && b.dazu && b.dazu.ern) await dazuFreigeben(env, b.dazu, b);   // DAZU-HOOK: Absage gibt auch das Gespräch frei
+  if (!verschoben && b.dazu && b.dazu.ern) { await dazuFreigeben(env, b.dazu, b); await dazuKarteOffen(env, b); }   // DAZU-HOOK: Absage gibt auch das Gespräch frei
   if (!calendarReady(env)) return;
   try {
     const token = await googleToken(env);
@@ -1912,7 +1977,7 @@ async function handleRedeemCheck(request, env) {
       }, 200);
     }
     return json({
-      ok: true, kind: 'karte', code: v.voucher.code, label: v.voucher.label,
+      ok: true, kind: 'karte', code: v.voucher.code, label: v.voucher.label, frist_stunden: fristStunden(v.voucher),
       sessions_left: v.sessionsLeft, sessions_total: v.voucher.sessions_total,
       discount_cents: price, open_cents: 0,
     });
@@ -2022,6 +2087,7 @@ async function handleBook(request, env) {
   let amount = vollpreis;
   let voucherCode = '';
   let voucherApplied = 0;
+  let frist = MOVE_HOURS;   // FRIST-HOOK
 
   let cardCode = '';
   // KOERPERANALYSE-HOOK: Messung, die in der Karte steckt (verbraucht keine Trainingseinheit)
@@ -2052,6 +2118,7 @@ async function handleBook(request, env) {
       if (mitAnalyse) return json({ error: `Mit deiner ${v.voucher.label} buchst du die Körperanalyse als eigenen Termin. Bitte wähle sie hier ab.` }, 400);   // PLUS-HOOK
       // Eine Einheit der Karte deckt genau eine Trainingseinheit ab
       cardCode = v.voucher.code;
+      frist = fristStunden(v.voucher);   // FRIST-HOOK: es gilt, was beim Kauf der Karte galt
       voucherApplied = amount;
       amount = 0;
     } else {
@@ -2089,6 +2156,7 @@ async function handleBook(request, env) {
     voucher_cents: voucherApplied,
     open_cents: amount,
     created: new Date().toISOString(),
+    frist_h: frist,
     vorzeitig_at: cardCode || analyseCode ? '' : new Date().toISOString(),
     status: 'pending',
   };
@@ -2211,6 +2279,10 @@ async function handleCardMultiBook(body, person, env) {
   if (wished.error) return json({ error: wished.error }, 409);
 
   const code = v.voucher.code;
+  // DAZU-HOOK: Auf der Karte ist noch ein Erstgespräch offen, jetzt vor oder nach einem dieser Termine
+  const wunsch = dazuNochOffen(v.voucher) && dazuVorOrt(body.dazu && body.dazu.ernaehrung) ? { ernaehrung: body.dazu.ernaehrung } : null;
+  const dazu = await dazuPruefen(env, wunsch, person, wished.slots, false);
+  if (dazu.error) return json({ error: dazu.error, dazu: true }, 409);
   const now = new Date().toISOString();
   const bookings = wished.slots.map((slot) => ({
     id: randomToken(16),
@@ -2234,13 +2306,18 @@ async function handleCardMultiBook(body, person, env) {
     voucher_cents: cfg.trainingCents,
     open_cents: 0,
     created: now,
+    frist_h: fristStunden(v.voucher),   // FRIST-HOOK: es gilt, was beim Kauf der Karte galt
     status: 'confirmed',
   }));
 
+  const ern = dazu.merk && dazu.merk.ern;   // DAZU-HOOK
+  const mitGespraech = ern && bookings.find((b) => ern.training === `${b.date}|${b.slot_id}`);
+  if (mitGespraech) mitGespraech.dazu = { ern };
   for (const b of bookings) {
     await env.VOUCHERS.put(`booking:${b.date}:${b.slot_id}`, JSON.stringify(b));
     await indexBooking(b, env);
   }
+  if (mitGespraech) await dazuGespraechFest(env, { ern }, mitGespraech);
 
   // Karte einmal frisch lesen und alle Einheiten zusammen abziehen
   const raw = await env.VOUCHERS.get(`voucher:${code}`);
@@ -2251,6 +2328,7 @@ async function handleCardMultiBook(body, person, env) {
     card.redemptions.push({ date: b.date, booking_id: b.id, sessions: 1 });
   }
   if (card.sessions_used >= card.sessions_total) card.status = 'redeemed';
+  if (mitGespraech) card.dazu = { ...(card.dazu || {}), ern };   // DAZU-HOOK
   await env.VOUCHERS.put(`voucher:${code}`, JSON.stringify(card));
 
   // Die Buchung steht – Kalender und Mails dürfen sie nicht mehr kippen
@@ -2434,6 +2512,11 @@ async function handleWebhook(request, env, ctx) {
   // GEBUEHR-HOOK: Gebühr für kurzfristige Absage (Karte), danach wird abgesagt und die Einheit gutgeschrieben
   if ((session.metadata || {}).kind === 'absagegebuehr') {
     if (event.type === 'checkout.session.completed') ctx.waitUntil(kursAbsageGebuehrBezahlt(session, env, ctx));
+    return new Response('ok', { status: 200 });
+  }
+  // FRIST-HOOK: Gebühr fürs kurzfristige Verschieben im Personal Training
+  if ((session.metadata || {}).kind === 'verschiebegebuehr') {
+    if (event.type === 'checkout.session.completed') ctx.waitUntil(verschiebeGebuehrBezahlt(session, env));
     return new Response('ok', { status: 200 });
   }
   // KURSE-HOOK: Kurszahlungen haben ihre eigene Verarbeitung
@@ -2759,7 +2842,7 @@ async function sendCardMail(c, env, bookings) {
     ${bookingListHtml(bookings, env)}
     ${booked ? `<p style="margin:0 0 22px;font-size:14px;color:#9AA0AB">Jeder Termin h&auml;ngt als eigene Kalenderdatei an dieser Mail.</p>` : ''}
     <table style="width:100%;border-collapse:collapse;margin-bottom:24px">${rows}</table>
-    ${c.analyse_inkl ? '<p style="margin:0 0 22px">Eine <b>K&ouml;rperanalyse</b> ist bei deiner Karte dabei. Such dir daf&uuml;r im Mitgliederbereich einen Termin aus.</p>' : ''}
+    ${c.analyse_inkl ? '<p style="margin:0 0 22px">Eine <b>K&ouml;rperanalyse</b> ist bei deiner Karte dabei. Sie findet auf Anfrage innerhalb deines ersten Termins im Forged Studio statt. Sag mir einfach kurz Bescheid.</p>' : ''}
     <p style="margin:0 0 10px;text-align:center"><a href="${esc(mitglied)}" style="display:block;background:#EFB92E;color:#15171C;padding:16px 20px;font-weight:800;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;font-size:15px">Zum Mitgliederbereich</a></p>
     <p style="margin:0 0 22px;font-size:14px;line-height:1.6;text-align:center;color:#9AA0AB">Hier buchst du ${booked ? 'weitere' : 'deine'} Termine, siehst sie im &Uuml;berblick und verschiebst sie. Anmeldung mit deiner E-Mail-Adresse, du bekommst einen Code per Mail.</p>
     <p style="margin:0;font-size:12px;line-height:1.55;color:#9AA0AB"><b style="color:#ECE9E2">Im Anhang:</b> Widerrufsbelehrung mit Muster-Widerrufsformular und deiner Zustimmung zum vorzeitigen Beginn. Bitte bewahre sie auf.</p>`;
@@ -2771,7 +2854,7 @@ async function sendCardMail(c, env, bookings) {
     a.filename = `Termin-${b.date}-${b.start.replace(':', '')}.ics`;
     attachments.push(a);
   }
-  attachments.push(...dazuIcs(c.dazu, { ...((bookings || [])[0] || {}), name: c.buyer_name, email: c.buyer_email }, env));   // DAZU-HOOK
+  attachments.push(...dazuIcs(c.dazu, { ...((bookings || []).find((b) => b.dazu) || (bookings || [])[0] || {}), name: c.buyer_name, email: c.buyer_email }, env));   // DAZU-HOOK
   attachments.push({ path: `${cfg.siteOrigin}/pdf/Widerrufsbelehrung-Fitness-Donner.pdf`, filename: 'Widerrufsbelehrung Fitness Donner.pdf' });
 
   await sendMail(env, {
@@ -2866,6 +2949,7 @@ async function sendCardBookingsMail(bookings, card, env, alle, extra) {
       
       
       ${row('Noch frei', `${left} von ${card.sessions_total} Einheiten`)}
+      ${dazuZeilen((sorted.find((b) => b.dazu) || {}).dazu)}
       ${extra && extra.rechnungOffen ? row('Bezahlung', 'per Rechnung') : ''}
     </table>
     ${rechnungHinweisHtml(extra && extra.hinweis)}
@@ -2877,14 +2961,14 @@ async function sendCardBookingsMail(bookings, card, env, alle, extra) {
     
     
     ${weitere.length ? overviewHtml(alle, null) : ''}
-    ${moveHtmlSchlank(null, env)}
+    ${moveHtmlSchlank(null, env, card)}
     `;
 
   const attachments = [];
   for (const b of sorted) {
     const a = icsAttachment(b, env)[0];
     a.filename = `Termin-${b.date}-${b.start.replace(':', '')}.ics`;
-    attachments.push(a);
+    attachments.push(a, ...dazuIcs(b.dazu, b, env));
   }
 
   await sendMail(env, {
@@ -2906,7 +2990,8 @@ async function sendCardBookingsOwnerMail(bookings, card, env) {
     row('E-Mail', b.email) +
     (b.phone ? row('Telefon', b.phone) : '') +
     (b.note ? row('Nachricht', b.note) : '') +
-    row('Karte', `${card.code} · ${bookings.length} Einheiten eingelöst, ${left} frei`);
+    row('Karte', `${card.code} · ${bookings.length} Einheiten eingelöst, ${left} frei`) +
+    dazuZeilen((bookings.find((x) => x.dazu) || {}).dazu, true);
 
   await sendMail(env, {
     to: cfg.ownerEmail,
@@ -3348,7 +3433,7 @@ function holdId(v) {
 /** Merkt sich zu einer Zahlung, welche Termine dafür reserviert sind. */
 async function rememberReservation(hold, bookings, sessionId, pending, env, dazu) {
   const keys = bookings.map((b) => `booking:${b.date}:${b.slot_id}`);
-  const ern = dazu && dazu.ern;   // DAZU-HOOK
+  const ern = dazu && dazu.ern && dazu.ern.key ? dazu.ern : null;   // DAZU-HOOK
   if (ern) keys.push(ern.key);
   // Session-ID in die Reservierung schreiben – damit kann die Verwaltung sie sauber freigeben
   for (const b of bookings) {
@@ -3669,21 +3754,27 @@ async function refreshRating(env) {
 const INVOICE_FOOTER_SERVICE = 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.';
 const PHONE_ERROR = 'Bitte gib deine Telefonnummer an – falls kurzfristig etwas ist, erreiche ich dich so am schnellsten.';
 const CONSENT_ERROR = 'Bitte bestätige, dass das Training schon vor Ablauf der Widerrufsfrist beginnen darf.';
-const MOVE_HOURS = 12;          // bis so viele Stunden vorher selbst verschieben
+const MOVE_HOURS = 24;          // FRIST-HOOK: bis so viele Stunden vorher selbst verschieben, gilt für neue Buchungen und neue Karten
+const MOVE_HOURS_ALT = 12;      // vor der Umstellung gebucht: so stand es in den Bedingungen, das bleibt
+const MOVE_GEBUEHR_CENTS = 2500;   // danach kostet Verschieben pauschal 25 € (Niklas, 30.12.2026)
+const MOVE_GEBUEHR_BIS_H = 12;      // 25 € gelten bis 12 Stunden vorher, danach wird die volle Stunde berechnet (Niklas, 30.12.2026)
+/** Buchungen und Karten tragen ihre Frist (frist_h). Was älter ist, behält die zugesagten 12 Stunden. */
+function fristStunden(x) { return (x && Number(x.frist_h)) || MOVE_HOURS_ALT; }
+/** Was nach der kostenlosen Frist gilt, als Satzende. Alte Buchungen: nichts. */
+function fristDanach(x) { return fristStunden(x) >= 24 ? `, danach f&uuml;r ${fmtEur(MOVE_GEBUEHR_CENTS)}. Weniger als ${MOVE_GEBUEHR_BIS_H} Stunden vorher wird die volle Stunde berechnet` : ''; }
 const MOVE_MONTHS_SINGLE = 3;   // Einzeltermin: bis 3 Monate nach dem ursprünglichen Termin
 
 function moveLink(b, env) {
   return `${config(env).siteOrigin}/termin-verschieben.html?id=${encodeURIComponent(b.id)}`;
 }
 
-function moveHtml(b, env) {
+function moveHtml(b, env, bezug) {
   const cfg = config(env);
   return `
     <div style="border-top:1px solid #2E323B;margin-top:8px;padding-top:18px;margin-bottom:18px">
       <p style="margin:0 0 12px;font-size:14px;color:#9AA0AB">
-        Du kannst doch nicht? Bis ${MOVE_HOURS} Stunden vorher verschiebst du ${b ? 'deinen Termin' : 'jeden Termin'} selbst
-        ${b ? '' : '(Link neben dem Termin)'} und suchst dir direkt einen neuen aus. K&uuml;rzerfristig ruf mich bitte an:
-        ${esc(cfg.ownerPhone)}.
+        Du kannst doch nicht? Bis ${fristStunden(b || bezug)} Stunden vorher verschiebst du ${b ? 'deinen Termin' : 'jeden Termin'}
+        ${b ? '' : '(Link neben dem Termin)'} kostenlos selbst und suchst dir direkt einen neuen aus${fristDanach(b || bezug)}. Fragen? ${esc(cfg.ownerPhone)}.
       </p>
       ${b ? `<a href="${esc(moveLink(b, env))}" style="display:inline-block;border:1px solid #ECE9E2;color:#ECE9E2;padding:10px 18px;
         font-weight:700;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;font-size:13px">Termin verschieben</a>` : ''}
@@ -3727,7 +3818,8 @@ function addMonths(iso, n) {
 /** Was darf mit diesem Termin noch passieren? */
 async function moveRules(b, env) {
   const startsAt = berlinToUtc(b.date, b.start).getTime();
-  const deadline = startsAt - MOVE_HOURS * 3600e3;
+  const frist = fristStunden(b);   // FRIST-HOOK
+  const deadline = startsAt - frist * 3600e3;
   let maxDate = addMonths(b.orig_date || b.date, MOVE_MONTHS_SINGLE);
   if (b.card_code) {
     const raw = await env.VOUCHERS.get(`voucher:${b.card_code}`);
@@ -3736,8 +3828,15 @@ async function moveRules(b, env) {
   let reason = '';
   if (b.status !== 'confirmed') reason = 'Dieser Termin ist nicht (mehr) gebucht.';
   else if (Date.now() > startsAt) reason = 'Dieser Termin liegt schon in der Vergangenheit.';
-  else if (Date.now() > deadline) reason = `Der Termin beginnt in weniger als ${MOVE_HOURS} Stunden. Bitte ruf mich kurz an, dann finden wir eine Lösung.`;
-  return { canMove: !reason, reason, deadline, maxDate };
+  else if (Date.now() > deadline) {
+    reason = frist < 24 ? `Der Termin beginnt in weniger als ${frist} Stunden. Bitte ruf mich kurz an, dann finden wir eine Lösung.`
+      : Date.now() > startsAt - MOVE_GEBUEHR_BIS_H * 3600e3
+        ? `Der Termin beginnt in weniger als ${MOVE_GEBUEHR_BIS_H} Stunden. So kurzfristig wird die volle Stunde berechnet, verschieben geht nicht mehr. Kannst du nicht kommen, sag mir bitte trotzdem kurz Bescheid.`
+        : `Der Termin beginnt in weniger als ${frist} Stunden. Verschieben kostet jetzt ${fmtEur(MOVE_GEBUEHR_CENTS)}.`;
+  }
+  // Zu spät für kostenlos, aber noch gegen Gebühr
+  const gebuehr = frist >= 24 && b.status === 'confirmed' && Date.now() > deadline && Date.now() <= startsAt - MOVE_GEBUEHR_BIS_H * 3600e3;
+  return { canMove: !reason, reason, deadline, maxDate, frist, gebuehr };
 }
 
 /** GET /api/termin?id= – Termindaten für die Verschieben-Seite */
@@ -3753,7 +3852,7 @@ async function handleTerminInfo(url, env) {
     date: b.date, start: b.start, end: b.end, city: b.city, place: b.place, slot_id: b.slot_id,
     card: !!b.card_code,
     can_move: r.canMove, reason: r.reason,
-    deadline: new Date(r.deadline).toISOString(),
+    deadline: new Date(r.deadline).toISOString(), frist_stunden: r.frist, gebuehr_cents: r.gebuehr ? MOVE_GEBUEHR_CENTS : 0, moves: b.moves || 0,
     max_date: r.maxDate,
     phone: cfg.ownerPhone,
   });
@@ -3765,10 +3864,11 @@ async function handleMove(request, env) {
   const body = await request.json().catch(() => ({}));
   const hit = await findBooking(body.id, env);
   if (!hit) return json({ error: 'Diesen Termin habe ich nicht gefunden.' }, 404);
-  const { key: oldKey, b } = hit;
+  const { b } = hit;
 
   const r = await moveRules(b, env);
-  if (!r.canMove) return json({ error: r.reason }, 409);
+  if (!r.canMove && !r.gebuehr) return json({ error: r.reason }, 409);
+  await verschiebeHaltLoesen(env, b.id);   // eine angefangene Zahlung für diesen Termin gibt ihre Zeit zuerst frei
 
   const date = String(body.date || '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'Bitte einen neuen Termin auswählen.' }, 400);
@@ -3786,8 +3886,18 @@ async function handleMove(request, env) {
     return json({ error: 'Der neue Termin liegt zu weit in der Zukunft.' }, 400);
   }
 
+  const belegt = await verschiebeBelegt(env, b, slot);
+  if (belegt) return json({ error: belegt }, 409);
+  if (!r.canMove) return verschiebeGebuehr(env, b, slot);   // FRIST-HOOK: weniger als 24 Stunden vorher
+  const nb = await verschiebeAusfuehren(env, hit, slot);
+  return json({ ok: true, date: nb.date, start: nb.start, end: nb.end, city: nb.city, place: nb.place, label: nb.label });
+}
+
+/** Ist die neue Zeit frei? Leer = ja, sonst der Satz für den Kunden. */
+async function verschiebeBelegt(env, b, slot) {
+  const date = slot.date;
   const taken = await takenState(env, date, date);
-  if (taken.blocked.has(date)) return json({ error: 'An diesem Tag sind leider keine Termine möglich.' }, 409);
+  if (taken.blocked.has(date)) return 'An diesem Tag sind leider keine Termine möglich.';
   let busy = taken.busy.get(date) || [];
   if (date === b.date) {
     // der eigene alte Termin zählt nicht als Hindernis
@@ -3796,9 +3906,85 @@ async function handleMove(request, env) {
     busy = busy.filter(([f, t]) => (!skipped && f === of && t === ot) ? ((skipped = true), false) : true);
   }
   if (overlapsAny(slot, busy) || (await env.VOUCHERS.get(`booking:${slot.date}:${slot.slotId}`))) {
-    return json({ error: 'Dieser Termin ist gerade vergeben worden. Bitte wähl einen anderen.' }, 409);
+    return 'Dieser Termin ist gerade vergeben worden. Bitte wähl einen anderen.';
   }
+  return '';
+}
 
+/** Reservierte Zeit einer nicht abgeschlossenen Gebühr-Zahlung wieder freigeben. */
+async function verschiebeHaltLoesen(env, id) {
+  const key = await env.VOUCHERS.get(`verschiebhalt:${id}`);
+  if (!key) return;
+  await env.VOUCHERS.delete(key);
+  await env.VOUCHERS.delete(`verschiebhalt:${id}`);
+  await markFree([key], env);
+}
+
+/** FRIST-HOOK: Kurzfristig verschieben. Die neue Zeit wird gehalten, nach der Zahlung (Webhook) wird verschoben. */
+async function verschiebeGebuehr(env, b, slot) {
+  const cfg = config(env);
+  const wann = `${fmtDate(slot.date)}, ${slot.start} Uhr`;
+  const zurueck = `${cfg.siteOrigin}/termin-verschieben.html?id=${encodeURIComponent(b.id)}`;
+  const halt = `blockslot:${slot.date}:${slot.slotId}`;
+  await env.VOUCHERS.put(halt, JSON.stringify({ id: b.id, status: 'pending', art: 'verschieben' }), { expirationTtl: RESERVE_TTL });
+  await env.VOUCHERS.put(`verschiebhalt:${b.id}`, halt, { expirationTtl: RESERVE_TTL });
+  const q = new URLSearchParams();
+  q.set('mode', 'payment');
+  q.set('locale', 'de');
+  q.set('customer_email', b.email);
+  q.set('success_url', `${zurueck}&bezahlt=${Number(b.moves || 0) + 1}`);
+  q.set('cancel_url', zurueck);
+  q.set('line_items[0][quantity]', '1');
+  q.set('line_items[0][price_data][currency]', 'eur');
+  q.set('line_items[0][price_data][unit_amount]', String(MOVE_GEBUEHR_CENTS));
+  q.set('line_items[0][price_data][product_data][name]', 'Gebühr für kurzfristiges Verschieben');
+  q.set('line_items[0][price_data][product_data][description]', `${b.label}: ${fmtDate(b.date)}, ${b.start} Uhr, neu ${wann}`);
+  q.set('payment_intent_data[description]', `Verschiebegebühr ${b.label} ${b.date}`);
+  q.set('customer_creation', 'always');
+  q.set('invoice_creation[enabled]', 'true');
+  q.set('invoice_creation[invoice_data][description]', `Gebühr für kurzfristiges Verschieben: ${b.label}, ${fmtDate(b.date)}, ${b.start} Uhr`);
+  q.set('invoice_creation[invoice_data][footer]', INVOICE_FOOTER_SERVICE);
+  q.set('metadata[kind]', 'verschiebegebuehr');
+  q.set('metadata[booking_id]', b.id);
+  q.set('metadata[von]', `${b.date}|${b.slot_id}`);
+  q.set('metadata[neu_date]', slot.date);
+  q.set('metadata[neu_slot]', slot.slotId);
+  q.set('expires_at', String(Math.floor(Date.now() / 1000) + CHECKOUT_MINUTES * 60));
+  const session = await createCheckoutSession(env, q, PAY_TYPES_GIFT);
+  if (!session || !session.url) {
+    await verschiebeHaltLoesen(env, b.id);
+    return json({ error: 'Die Zahlung konnte gerade nicht gestartet werden. Bitte versuch es gleich noch einmal.' }, 502);
+  }
+  return json({ url: session.url, gebuehr_cents: MOVE_GEBUEHR_CENTS });
+}
+
+/** Gebühr bezahlt: jetzt verschieben. Klappt das nicht mehr, bekommt Niklas eine Mail zum Erstatten. */
+async function verschiebeGebuehrBezahlt(session, env) {
+  const m = session.metadata || {};
+  let grund = '';
+  try {
+    if (session.payment_status && session.payment_status !== 'paid') return;
+    const hit = await findBooking(m.booking_id, env);
+    if (!hit || hit.b.status !== 'confirmed') grund = 'Der Termin ist nicht mehr gebucht.';
+    else if (`${hit.b.date}|${hit.b.slot_id}` !== m.von) grund = 'Der Termin wurde inzwischen schon verschoben.';
+    else {
+      const slot = buchbareSlots(m.neu_date, hit.b.type, hit.b.mit_analyse).find((s) => s.slotId === m.neu_slot);
+      await verschiebeHaltLoesen(env, hit.b.id);
+      grund = slot ? await verschiebeBelegt(env, hit.b, slot) : 'Die neue Zeit gibt es nicht mehr.';
+      if (!grund) { await verschiebeAusfuehren(env, hit, slot, { gebuehr: Number(session.amount_total) || MOVE_GEBUEHR_CENTS }); return; }
+    }
+  } catch (err) { console.error('Verschiebegebühr', err); grund = grund || 'Technischer Fehler beim Verschieben.'; }
+  const cfg = config(env);
+  await sendMail(env, {
+    to: cfg.ownerEmail,
+    subject: 'Verschiebegebühr bezahlt, Termin aber nicht verschoben',
+    html: mailShell('Bitte kurz prüfen', `<p style="margin:0 0 14px">Eine Gebühr fürs Verschieben (${fmtEur(Number(session.amount_total) || MOVE_GEBUEHR_CENTS)}) ist bezahlt, das Verschieben ging aber nicht durch: ${esc(grund)}</p><p style="margin:0">Buchung ${esc(m.booking_id || '')}, Wunsch ${esc(m.neu_date || '')}, Stripe-Sitzung ${esc(session.id || '')}. Bitte kurz melden oder die Gebühr in Stripe erstatten.</p>`, env),
+  });
+}
+
+/** Buchung auf die neue Zeit umschreiben, samt Karte, Kalender und Mails. */
+async function verschiebeAusfuehren(env, hit, slot, opt) {
+  const { key: oldKey, b } = hit;
   const nb = Object.assign({}, b, {
     date: slot.date, slot_id: slot.slotId, start: slot.start, end: slot.end,
     minutes: slot.minutes, city: slot.city, place: slot.place,
@@ -3807,6 +3993,7 @@ async function handleMove(request, env) {
     moved_at: new Date().toISOString(),
     moved_from: `${b.date} ${b.start}`,
     reminded: false,
+    ...(opt && opt.gebuehr ? { verschiebegebuehr_cents: (b.verschiebegebuehr_cents || 0) + opt.gebuehr } : {}),
   });
   delete nb.gcal_id;
   if (b.dazu) nb.dazu = await dazuMitziehen(env, b, nb);   // DAZU-HOOK
@@ -3833,8 +4020,7 @@ async function handleMove(request, env) {
   } catch (err) { console.error('Kalender beim Verschieben', err); }
   try { await sendMovedMail(nb, b, env); } catch (err) { console.error('Mail Verschieben (Kunde)', err); }
   try { await sendMovedOwnerMail(nb, b, env); } catch (err) { console.error('Mail Verschieben (Inhaber)', err); }
-
-  return json({ ok: true, date: nb.date, start: nb.start, end: nb.end, city: nb.city, place: nb.place, label: nb.label });
+  return nb;
 }
 
 /**
@@ -3868,6 +4054,7 @@ async function sendMovedMail(nb, old, env) {
       ${row('Neu', `<b>${fmtDate(nb.date)}, ${nb.start}–${nb.end} Uhr</b>`)}
       ${row('Ort', `${esc(nb.place)}, ${esc(nb.city)}`)}
       ${row('Bisher', `<s>${fmtDate(old.date)}, ${old.start} Uhr</s>`)}
+      ${(nb.verschiebegebuehr_cents || 0) > (old.verschiebegebuehr_cents || 0) ? row('Gebühr', `${fmtEur(nb.verschiebegebuehr_cents - (old.verschiebegebuehr_cents || 0))}, kurzfristig verschoben, bezahlt`) : ''}
       ${row('Leistung', esc(nb.label))}
       ${dazuZeilen(nb.dazu && { ern: nb.dazu.ern })}
     </table>
@@ -3886,6 +4073,7 @@ async function sendMovedOwnerMail(nb, old, env) {
   const rows =
     row('Neu', `${fmtDate(nb.date)}, ${nb.start}–${nb.end} Uhr (${esc(nb.city)})`) +
     row('Bisher', `${fmtDate(old.date)}, ${old.start}–${old.end} Uhr`) +
+    ((nb.verschiebegebuehr_cents || 0) > (old.verschiebegebuehr_cents || 0) ? row('Gebühr', `${fmtEur(nb.verschiebegebuehr_cents - (old.verschiebegebuehr_cents || 0))} bezahlt`) : '') +
     row('Name', esc(nb.name)) +
     row('Telefon', esc(nb.phone || '–')) +
     row('E-Mail', esc(nb.email)) +
@@ -10206,7 +10394,7 @@ async function terminEintragen(body, env) {
     price_cents: cfg.trainingCents,
     voucher_code: '', card_code: karte ? karte.code : '', voucher_cents: karte ? cfg.trainingCents : 0,
     open_cents: 0,
-    created: new Date().toISOString(), vorzeitig_at: '',
+    created: new Date().toISOString(), vorzeitig_at: '', frist_h: karte ? fristStunden(karte) : MOVE_HOURS,   // FRIST-HOOK
     status: 'confirmed', manuell: mitKarte ? 'karte' : 'bar',
     reminded: body.keine_erinnerung === true,
     ...(body.mail === false && body.vergangen !== true && body.keine_erinnerung !== true ? { mail_offen: true } : {}),   // RECHNUNG-OFFEN
@@ -10720,7 +10908,7 @@ function karteMailHtml(env, o) {
     </td></tr></table>`}
     ${termine.length ? knopfHaupt : knopf2}
     ${termine.length && c.sessions_total > termine.length ? `<p style="margin:0 0 4px;font-size:13px;text-align:center"><a href="${esc(link)}" style="color:#B68500;font-weight:700">Weitere Termine buchen</a></p>` : ''}
-    <p style="margin:14px 0 6px;${klein}">Termine kannst du bis zu ${MOVE_HOURS} Stunden vorher verschieben.</p>
+    <p style="margin:14px 0 6px;${klein}">Termine kannst du bis ${fristStunden(c)} Stunden vorher kostenlos verschieben${fristDanach(c)}.</p>
     <p style="margin:0 0 6px;${klein}"><b style="color:#15171C">Im Anhang:</b> ${termine.length ? 'Kalenderdateien (.ics) zum Eintragen deiner Termine und die ' : 'die '}Widerrufsbelehrung mit Muster-Widerrufsformular (PDF). Bitte bewahre sie auf.</p>`;
   const pdf = o.zustimmung ? 'Widerrufsbelehrung-Fitness-Donner.pdf' : 'Widerrufsbelehrung-Personal-Training.pdf';
   return {
@@ -10957,7 +11145,7 @@ async function karteNeu(body, env) {
 
     const rec = {
       kind: 'karte', code, token: randomToken(20), card: body.card, label: karte.label,
-      sessions_total: karte.sessions, sessions_used: 0, analyse_inkl: 1, unit_cents: rechnen.unit, amount_cents: rechnen.cents, currency: 'EUR',
+      sessions_total: karte.sessions, sessions_used: 0, analyse_inkl: 1, frist_h: MOVE_HOURS, unit_cents: rechnen.unit, amount_cents: rechnen.cents, currency: 'EUR',
       buyer_name: name, buyer_email: email, created: jetzt.toISOString(), expires: gueltig, status: 'active',
       redemptions: [], origin: 'verwaltung', zahlart: zahlart, rechnung: inv.number || inv.id, rechnung_id: inv.id, ...kundePersonAusBody(body),   // KUNDE2-HOOK
       vorzeitig_zustimmung: !!body.zustimmung,
@@ -11335,7 +11523,7 @@ async function karteNeuOffen(body, name, email, karte, env) {
   const code = await uniqueCode(env);
   const rec = {
     kind: 'karte', code, token: randomToken(20), card: body.card, label: karte.label,
-    sessions_total: karte.sessions, sessions_used: 0, analyse_inkl: 1, unit_cents: rechnen.unit, amount_cents: rechnen.cents, currency: 'EUR',
+    sessions_total: karte.sessions, sessions_used: 0, analyse_inkl: 1, frist_h: MOVE_HOURS, unit_cents: rechnen.unit, amount_cents: rechnen.cents, currency: 'EUR',
     buyer_name: name, buyer_email: email, created: jetzt.toISOString(), expires: gueltig, status: 'active',
     redemptions: [], origin: 'verwaltung', zahlart: 'offen', zahlstatus: 'offen', rechnung: '', rechnung_id: '', ...kundePersonAusBody(body),   // KUNDE2-HOOK
   };
@@ -11413,11 +11601,11 @@ async function sendTermineListeMail(bookings, env, alle, extra) {
     ${rechnungHinweisHtml(extra && extra.hinweis)}
     <p style="margin:0 0 18px;font-size:14px;color:#9AA0AB">
       Jeder Termin h&auml;ngt als eigene Kalenderdatei an dieser Mail &ndash; einmal antippen, dann steht er
-      in deinem Kalender und erinnert dich selbst noch mal am Vortag.
+      in deinem Kalender und erinnert dich selbst noch mal vorher.
     </p>
     ${whatsappBlockHtml(bookings[0], env)}
     ${weitere.length ? overviewHtml(alle, null) : ''}
-    ${moveHtml(null, env)}
+    ${moveHtml(null, env, bookings[0])}
     <p style="margin:0;font-size:12px;color:#9ca3af">
       Am Tag vor jedem Termin schicke ich dir noch eine kurze Erinnerung. Magst du keine,
       antworte einfach auf diese Mail.
@@ -11535,7 +11723,7 @@ async function terminEintragenMehrere(body, env) {
       price_cents: cfg.trainingCents,
       voucher_code: '', card_code: karte ? karte.code : '', voucher_cents: karte ? cfg.trainingCents : 0,
       open_cents: 0,
-      created: new Date().toISOString(), vorzeitig_at: '',
+      created: new Date().toISOString(), vorzeitig_at: '', frist_h: karte ? fristStunden(karte) : MOVE_HOURS,   // FRIST-HOOK
       status: 'confirmed', manuell: mitKarte ? 'karte' : 'bar',
       reminded: false,
       ...(mailJetzt ? {} : { mail_offen: true }),
@@ -12123,7 +12311,7 @@ async function probeBestaetigungMail(b, env, credit, hinweis) {
     ${bezahlt ? probeHinweisHtml(hinweis) : ''}
     <p style="margin:0 0 18px;font-size:14px;color:#9AA0AB">
       Der Termin h&auml;ngt als Kalenderdatei an dieser Mail &ndash; einmal antippen, dann steht er
-      in deinem Kalender und erinnert dich selbst noch mal am Vortag.
+      in deinem Kalender und erinnert dich selbst noch mal vorher.
     </p>
     ${whatsappBlockHtml(b, env)}
     ${overviewHtml(alle, b)}
@@ -12184,7 +12372,7 @@ async function probeEintragen(body, env) {
     price_cents: price,
     voucher_code: '', card_code: '', voucher_cents: 0,
     open_cents: 0,
-    created: new Date().toISOString(), vorzeitig_at: '',
+    created: new Date().toISOString(), vorzeitig_at: '', frist_h: MOVE_HOURS,   // FRIST-HOOK
     status: 'confirmed', manuell: 'bar', zahlstatus: bezahlt ? 'bezahlt' : 'offen',
     reminded: false,
   };
@@ -13172,7 +13360,7 @@ async function ptCodePruefen(request, env) {
   });
 }
 
-/** Termin absagen (nur mit Karte, bis 12 Stunden vorher): Einheit kommt zurueck, Platz wird frei. */
+/** Termin absagen (nur mit Karte, bis zum Ende der Frist): Einheit kommt zurueck, Platz wird frei. */
 async function ptAbsagenRoute(request, env) {
   const body = await request.json().catch(() => ({}));
   const p = kursProviderAus(body.p);
@@ -13243,6 +13431,9 @@ async function ptMitgliedRoute(request, env) {
     kartenOut.push({
       code: v.code, label: v.label || 'Karte', anzahl: total, genutzt: used, frei: Math.max(0, total - used),
       bis: v.expires || '', abgelaufen: !!v.expires && v.expires < heute,
+      frist_stunden: fristStunden(v),   // FRIST-HOOK
+      ern_offen: dazuNochOffen(v) && !(v.expires && v.expires < heute),   // DAZU-HOOK
+      analyse_im_training: !!v.frist_h,   // neue Karten: Messung auf Anfrage innerhalb des ersten Termins
       analyse_frei: !!v.analyse_inkl && !v.analyse_booking && !(v.expires && v.expires < heute),
     });
     for (const red of v.redemptions || []) {
@@ -13319,7 +13510,7 @@ async function ptTerminSicht(b, env, heute) {
   const r = await moveRules(b, env);
   return {
     id: b.id, label: b.label, datum: b.date, start: b.start, ende: b.end, stadt: b.city, ort: b.place,
-    karte: !!b.card_code, verschiebbar: r.canMove, frist: r.deadline ? new Date(r.deadline).toISOString() : '',
+    karte: !!b.card_code, verschiebbar: r.canMove, gebuehr_cents: r.gebuehr ? MOVE_GEBUEHR_CENTS : 0, frist_stunden: r.frist, frist: r.deadline ? new Date(r.deadline).toISOString() : '',
   };
 }
 
@@ -13601,12 +13792,12 @@ function mnHell2(html) {
 }
 
 /** Schlanker Verschieben-Hinweis: gelber Knopf, eine Zeile darunter (b = null: Hinweis auf die Links neben den Terminen). */
-function moveHtmlSchlank(b, env) {
-  if (!b) return `<p style="margin:6px 0 0;font-size:13px;color:#9AA0AB">Verschieben: bis zu ${MOVE_HOURS} Stunden vor dem Termin &uuml;ber den Link neben dem Termin.</p>`;
+function moveHtmlSchlank(b, env, karte) {
+  if (!b) return `<p style="margin:6px 0 0;font-size:13px;color:#9AA0AB">Verschieben: kostenlos bis ${fristStunden(karte)} Stunden vorher &uuml;ber den Link neben dem Termin${fristDanach(karte)}.</p>`;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:14px 0 6px"><tr><td align="center" bgcolor="#EFB92E" style="background-color:#EFB92E">
       <a href="${esc(moveLink(b, env))}" style="display:block;background-color:#EFB92E;color:#15171C;font-weight:800;text-decoration:none;text-align:center;padding:16px 20px;letter-spacing:.06em;text-transform:uppercase;font-size:15px">Termin verschieben</a>
     </td></tr></table>
-    <p style="margin:0 0 6px;font-size:13px;text-align:center;color:#9AA0AB">bis zu ${MOVE_HOURS} Stunden vor dem Termin</p>`;
+    <p style="margin:0 0 6px;font-size:13px;text-align:center;color:#9AA0AB">kostenlos bis ${fristStunden(b)} Stunden vor dem Termin${fristDanach(b)}</p>`;
 }
 
 /** Heller Rahmen mit derselben Signatur wie mailShell. */
