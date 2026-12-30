@@ -627,3 +627,11 @@ html:not(.wahl) .slot-hero .hero-sub{display:none}
   .tk-dzw{padding:12px}
   .tk-frag{margin-top:16px}
 }
+
+/* Nach der Wahl steht nur noch das eigene Paket da */
+.tk-andere{display:none;justify-self:start;grid-column:1/-1}
+#ptTypes.is-eins .tk-type:not(.on),#ptTypes.is-eins .tk-inkl{display:none}
+.tk-types.is-eins .tk-andere{display:inline-block}
+@media(min-width:821px){#ptTypes.tk-types.is-eins{grid-template-columns:minmax(0,420px)}}
+@media(max-width:820px){#ptTypes [data-spar]{display:none}}
+@media(max-width:680px){.tk-ways{grid-template-columns:1fr 1fr}}
