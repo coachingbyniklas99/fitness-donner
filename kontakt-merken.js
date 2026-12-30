@@ -22,7 +22,7 @@
   var gespeichert = lesen();
   var lab = document.createElement('label');
   lab.className = 'km';
-  lab.innerHTML = '<input type="checkbox" id="merken"><span>Name, E-Mail und Telefon f&uuml;r zuk&uuml;nftige Buchungen merken</span>';
+  lab.innerHTML = '<input type="checkbox" id="merken"><span>F&uuml;rs n&auml;chste Mal in diesem Browser merken</span>';
   feld.parentNode.insertBefore(lab, feld.nextSibling);
   var box = lab.querySelector('input');
   box.checked = !!gespeichert;

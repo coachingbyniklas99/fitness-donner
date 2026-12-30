@@ -161,7 +161,7 @@ a.zb-i:focus-visible{outline:2px solid var(--blitz);outline-offset:2px}
 .cs-btns{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .cs-btns .btn-wa{background:#1d2a22;border:1px solid rgba(37,211,102,.45);color:#25D366;padding:14px 18px}
 .cs-btns .btn-wa svg{width:22px;height:22px}
-@media(max-width:700px){.cta-slim{padding:48px 0}.cs-btns .btn-blitz{flex:1 1 100%}.cs-btns .btn-ghost{flex:1 1 auto}}
+@media(max-width:700px){.cta-slim{padding:48px 0}.cs-btns .btn-blitz{flex:1 1 100%}.cs-btns .btn-ghost{flex:1 1 auto}.cs-btns #csChat{flex:1 1 100%}}
 
 /* Startseite: Bewertungen als Zitat-Buehne (wie Gesundheitstraining) */
 .rvx{position:relative;overflow:clip;background:var(--bg);padding:112px 0 104px;border-top:1px solid rgba(236,233,226,.08)}

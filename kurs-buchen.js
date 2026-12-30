@@ -262,7 +262,13 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   el('form').onsubmit = function (e) {
     e.preventDefault();
     clearError();
-    if (!el('widerrufOk').checked) { fail('Bitte bestätige den Hinweis vor dem Kauf.'); return; }
+    if (!el('widerrufOk').checked) {
+      var wb = el('widerrufBox'), wf = wb.querySelector('.tk-fehl');
+      if (!wf) { wf = document.createElement('p'); wf.className = 'tk-fehl'; wf.setAttribute('role', 'alert'); wb.appendChild(wf); el('widerrufOk').addEventListener('change', function () { if (wf.parentNode) wf.parentNode.removeChild(wf); }); }
+      wf.textContent = 'Setz hier bitte noch das Häkchen, dann geht es zur Zahlung.';
+      wb.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
     var btn = el('payBtn'), alt = btn.textContent;
     btn.disabled = true;
     btn.textContent = 'Moment …';
