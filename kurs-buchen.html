@@ -13,9 +13,9 @@
 <link rel="canonical" href="https://fitnessdonner.de/kurs-buchen.html">
 <link rel="stylesheet" href="style.css?v=63">
 <link rel="stylesheet" href="gutschein.css?v=5">
-<link rel="stylesheet" href="termin.css?v=24">
+<link rel="stylesheet" href="termin.css?v=25">
 <link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="kurs.css?v=6">
+<link rel="stylesheet" href="kurs.css?v=7">
 <script src="consent.js?v=4" defer></script>
 </head>
 <body>
@@ -130,12 +130,14 @@
       <div class="gs-field"><label for="phone">Telefon <span class="req">*</span></label><input type="tel" id="phone" required autocomplete="tel"><div class="small">Nur falls ein Termin ausf&auml;llt.</div></div>
 
       <div class="gs-field" id="gsField">
-        <label for="gutschein">Gutscheincode</label>
+        <details id="gsBox"><summary>Gutscheincode einl&ouml;sen</summary>
+        <label for="gutschein" class="sr-only">Gutscheincode</label>
         <div class="tk-voucher">
           <input type="text" id="gutschein" placeholder="FD-XXXX-XXXX" autocomplete="off">
           <button type="button" class="btn btn-ghost btn-sm" id="gsBtn">Einl&ouml;sen</button>
         </div>
         <div class="small" id="gsMsg"></div>
+        </details>
       </div>
 
       <div class="ku-box" id="mitBox" hidden>
@@ -202,7 +204,7 @@
 if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&!a.classList.contains('sub-toggle')){n.classList.remove('open');b.textContent='☰';}});}})();
 </script>
 <script src="kursplan.js?v=10"></script>
-<script src="kurs-buchen.js?v=7"></script>
+<script src="kurs-buchen.js?v=8"></script>
 <script src="kontakt-merken.js?v=3" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="menue.js?v=1" defer></script>

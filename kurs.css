@@ -155,3 +155,26 @@ body.ku-embed .wrap{padding:0 2px}
 .ku-ang .ku-ang-aktion .btn{width:100%;text-align:center;justify-content:center}
 .ku-ang .ku-flag{top:14px;right:14px;border-radius:999px;padding:5px 11px;z-index:2}
 @media(max-width:600px){.ku-ang{padding:24px 20px 20px}.ku-ang.mit-flag{padding-top:24px}.ku-ang .ku-ang-name{font-size:32px}}
+
+/* ---------- Am Handy kürzer (30.12.2026): alle Angebote auf einen Blick ---------- */
+#gsBox>summary,#regeln summary{display:block;padding:0;border:0;font-family:var(--body);font-size:15px;font-weight:400;letter-spacing:0;text-transform:none;text-decoration:underline;color:var(--bone);cursor:pointer}
+#gsBox>summary::after,#regeln summary::after{content:none}
+#gsBox,#regeln details{border:0;padding:0;margin:0}
+#gsBox[open]>summary{margin-bottom:10px}
+#regeln details[open] summary{margin-bottom:8px}
+@media(max-width:600px){
+  html.ku-weiter .ku-hero{display:none}
+  .ku-bild{display:none}
+  .ku-angebote{gap:12px}
+  .ku-ang{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:16px;border-radius:14px}
+  .ku-ang .ku-ico{display:none}
+  .ku-ang .ku-flag{position:static;grid-column:1/-1;grid-row:1;justify-self:start;margin-bottom:10px}
+  .ku-ang .ku-tag{grid-column:1/-1;margin-bottom:4px;letter-spacing:.12em}
+  .ku-ang .ku-ang-name{font-size:27px;margin:0;align-self:end}
+  .ku-ang .ku-ang-preis{font-size:27px;margin:0;text-align:right;align-self:end}
+  .ku-ang .ku-ang-preis small{display:block;margin:2px 0 0;font-size:12.5px;line-height:1.3}
+  .ku-ang .ku-pkt{grid-column:1/-1;margin:12px 0;font-size:14px}
+  .ku-ang .ku-pkt li{padding-bottom:5px}
+  .ku-ang:not(.erstes) .ku-pkt li:nth-child(n+3){display:none}
+  .ku-ang .ku-ang-aktion{grid-column:1/-1}
+}

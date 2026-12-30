@@ -668,3 +668,9 @@ input.tk-falsch{border-color:#E2574C!important}
 .tk-kasse-r #voucherField{padding:4px 0 0;margin:0}
 .tk-kasse .gs-row .gs-field{margin-bottom:0}
 .tk-kasse .gs-row{gap:16px;margin-bottom:18px}
+@media(max-width:680px){
+  .tk-loc{grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;padding:10px}
+  .tk-loc-media{aspect-ratio:4/3}
+  .tk-loc-note{display:none}
+}
+.tk-kasse-r .tk-summe{white-space:nowrap}

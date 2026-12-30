@@ -54,6 +54,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     if (n >= 2 && !S.termin) return;
     if (n >= 3 && !S.art) return;
     S.step = n;
+    document.documentElement.classList.toggle('ku-weiter', n > 1);
     Array.prototype.forEach.call(document.querySelectorAll('.tk-panel'), function (p) { p.hidden = Number(p.getAttribute('data-panel')) !== n; });
     Array.prototype.forEach.call(document.querySelectorAll('.tk-step'), function (b) {
       var s = Number(b.getAttribute('data-goto'));
@@ -229,7 +230,8 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     ];
     if (rabatt()) items.push('Gutschein ' + esc(S.gutschein.code) + ': −' + eur(rabatt()));
     el('orderList').innerHTML = items.map(function (x) { return '<li>' + x + '</li>'; }).join('');
-    el('regeln').innerHTML = '<b>So läuft es</b><ul>' + ((istKarte ? S.data.texte.regeln_karte : S.data.texte.regeln_ticket) || S.data.texte.regeln).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>';
+    el('regeln').innerHTML = '<details><summary>So läuft es: Absagen, Gültigkeit, Ersatz</summary><ul>' + ((istKarte ? S.data.texte.regeln_karte : S.data.texte.regeln_ticket) || S.data.texte.regeln).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></details>';
+    if (el('gutschein').value) el('gsBox').open = true;
     var aus = istKarte ? false : p.widerruf_ausgeschlossen;
     el('widerrufText').textContent = aus ? S.data.texte.widerruf_aus_vorher : '';
     el('widerrufText').hidden = !aus;
