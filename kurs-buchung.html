@@ -50,9 +50,9 @@
         <li class="n2-item"><a class="n2-top" href="gutschein.html">Gutscheine</a></li>
       </ul>
       <a class="n2-konto" href="mitglied.html" aria-label="Mitgliederbereich" title="Mitgliederbereich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
-      <a class="btn btn-blitz btn-sm n2-cta" href="termin-buchen.html">Termin buchen</a>
+      <a class="btn btn-blitz btn-sm n2-cta" href="termin-buchen.html?wahl=kurse">Termin buchen</a>
       <div class="n2-mob">
-        <a class="btn btn-blitz" href="termin-buchen.html?art=probe">Termin buchen &middot; Probetraining 39&nbsp;€</a>
+        <a class="btn btn-blitz" href="termin-buchen.html?wahl=kurse">Kurs buchen</a>
         <a class="n2-mg" href="mitglied.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Mitgliederbereich</a>
         <div class="n2-mob-row"><a href="tel:+491776311404">Anrufen</a><a href="https://wa.me/491776311404" target="_blank" rel="noopener">WhatsApp</a></div>
       </div>
@@ -90,6 +90,12 @@
 
       <div class="tk-cardnote" id="vFrage" hidden></div>
 
+      <div class="ku-kal" id="vErn" hidden>
+        <div class="ku-kal-titel">Jetzt noch dein Erstgespr&auml;ch Ern&auml;hrung</div>
+        <p>30 Minuten online, kostenlos und unverbindlich.</p>
+        <div class="ku-act"><a class="btn btn-blitz" href="https://niklas-fci48037.foodiary.app/termin/erstgespraech" target="_blank" rel="noopener">Kostenloses Erstgespr&auml;ch buchen</a></div>
+      </div>
+
       <div class="ku-kal" id="vKal" hidden>
         <div class="ku-kal-titel">In deinen Kalender</div>
         <p id="vKalText"></p>
@@ -123,6 +129,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   function eur(c) { var v = (c / 100).toFixed(2).replace('.', ','); return (v.slice(-3) === ',00' ? v.slice(0, -3) : v) + ' €'; }
   function dl(iso) { var d = new Date(iso + 'T12:00:00Z'); return WD[d.getUTCDay()] + ', ' + ('0' + d.getUTCDate()).slice(-2) + '.' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '.' + iso.slice(0, 4); }
   function fail(t) { el('error').textContent = t; el('error').hidden = false; el('loading').hidden = true; }
+  try { el('vErn').hidden = sessionStorage.getItem('fd_dazu') !== 'ernaehrung'; } catch (e) {}
   var DRAFT = null;
   try { DRAFT = JSON.parse(sessionStorage.getItem('fd_kurs') || 'null'); } catch (e) {}
   try { sessionStorage.removeItem('fd_kurs'); } catch (e) {}

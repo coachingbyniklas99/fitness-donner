@@ -13,6 +13,13 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   var S = { data: null, kurs: null, termin: null, art: '', mitTermin: true, gutschein: null, angebot: Q.get('angebot') || '', step: 1 };
   if (EMBED) document.body.classList.add('ku-embed');
 
+  // Kurse + Ernährung: Das Gespräch läuft über Foodiary, der Link steht nach der Kursbuchung auf der Bestätigungsseite
+  try {
+    if (Q.get('dazu') === 'ernaehrung') sessionStorage.setItem('fd_dazu', 'ernaehrung');
+    else if (Q.get('abgebrochen') !== '1') sessionStorage.removeItem('fd_dazu');
+    el('dazuErn').hidden = sessionStorage.getItem('fd_dazu') !== 'ernaehrung';
+  } catch (e) {}
+
   /* ---------- Hilfen ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function eur(c) { var v = (c / 100).toFixed(2).replace('.', ','); return (v.slice(-3) === ',00' ? v.slice(0, -3) : v) + ' €'; }

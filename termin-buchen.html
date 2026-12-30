@@ -23,8 +23,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=63">
 <link rel="stylesheet" href="gutschein.css?v=5">
-<link rel="stylesheet" href="termin.css?v=26">
-<link rel="stylesheet" href="auswahl.css?v=1">
+<link rel="stylesheet" href="termin.css?v=27">
+<link rel="stylesheet" href="auswahl.css?v=2">
 <script>
 /* Auswahl "Kurse, Personal Training oder Körperanalyse" bei jedem neuen Aufruf zeigen. Ausnahmen: Vorauswahl (?art=, ?code=), Rückkehr von der
    Zahlung (?abgebrochen) sowie Neuladen oder Zurück-Taste mitten in einer laufenden Buchung. */
@@ -34,7 +34,8 @@
     try { d = window.sessionStorage.getItem('fd_buchung'); } catch (e) {}
     var n = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
     var zurueck = !!n && (n.type === 'reload' || n.type === 'back_forward');
-    if (!q.get('art') && !q.get('code') && !q.get('abgebrochen') && !q.get('bereich') && !(d && zurueck)) document.documentElement.classList.add('wahl');
+    if (!q.get('art') && !q.get('code') && !q.get('abgebrochen') && !q.get('bereich') && !(d && zurueck && !JSON.parse(d).wahl)) document.documentElement.classList.add('wahl');
+    if (q.get('wahl')) document.documentElement.classList.add('wahl-vor');   // von einer Bereichsseite: der ist schon gewählt, das Foto entfällt
   } catch (e) {}
 })();
 </script>
@@ -126,12 +127,12 @@
     <p class="aw-hin">Du kannst auch mehrere Bereiche wählen.</p>
     <div class="aw-g" role="group" aria-labelledby="awH">
       <label class="aw-k"><input type="checkbox" name="bereich" value="pt"><img src="preis-pt-1000.webp" style="object-position:70% 32%" width="1000" height="667" alt="" decoding="async"><span class="aw-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="aw-t"><b>Personal Training</b><span>1:1 mit mir</span><i>Probetraining 39&nbsp;€</i></span></label>
+      <label class="aw-k aw-klein" id="awAnalyse"><input type="checkbox" name="bereich" value="analyse"><img src="ka-gespraech-640.webp" style="object-position:50% 30%" width="640" height="427" alt="" decoding="async"><span class="aw-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="aw-t"><b>Körperanalyse</b><span>Muskeln, Fett und Wasser messen</span><i data-aw-ka>39&nbsp;€</i></span></label>
       <label class="aw-k"><input type="checkbox" name="bereich" value="kurse"><img src="preis-kurse-1000.webp" style="object-position:55% 82%" width="1000" height="667" alt="" decoding="async"><span class="aw-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="aw-t"><b>Kurse</b><span>Gemeinsam trainieren in Solingen</span><i>ab 14&nbsp;€ pro Termin</i></span></label>
-      <label class="aw-k"><input type="checkbox" name="bereich" value="ernaehrung"><img src="preis-ekurs-1200.webp" style="object-position:100% 0" width="1200" height="800" alt="" decoding="async"><span class="aw-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="aw-t"><b>Ernährung</b><span>Online-Kurs oder Coaching</span><i>Erstgespräch 0&nbsp;€</i></span></label>
+      <label class="aw-k"><input type="checkbox" name="bereich" value="ernaehrung"><img src="preis-ekurs-1200.webp" style="object-position:100% 0" width="1200" height="800" alt="" decoding="async"><span class="aw-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="aw-t"><b>Ernährung</b><span>Online-Kurs oder Coaching</span><i>Erstgespräch kostenlos</i></span></label>
     </div>
     <div class="aw-f">
       <button class="btn btn-blitz aw-go" type="button" disabled>Wähl deine Bereiche</button>
-      <p class="aw-s">Nur messen? <button type="button" class="tk-ortlink" id="wahlAnalyse">K&ouml;rperanalyse, <span id="wahlAnalysePreis">39&nbsp;&euro;</span></button></p>
     </div>
   </div>
 </section>
@@ -290,6 +291,7 @@
           <p>Eine Karte f&uuml;r alle Kurse in Solingen. Diese Preise gelten nur f&uuml;r Kurse.</p>
         </div>
       </div>
+      <p class="tk-spaeter" id="kwVor" hidden></p>
       <div class="tk-kk" id="kursKarten"></div>
       <div id="kwHost">
         <div class="tk-kw" id="kursWahl" hidden>
@@ -522,7 +524,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       pay: pay === undefined ? !!(prev && prev.pay) : pay,
       step: state.step, type: state.type, way: state.way, city: state.city,
       chosen: slim(state.chosen), picked: state.picked.map(slim),
-      dazu: state.dazu, weg: state.weg, gesehen: state.gesehen, hier: state.hier, analyse: state.mitAnalyse, eins: state.eins,
+      wahl: document.documentElement.classList.contains('wahl'), dazu: state.dazu, weg: state.weg, gesehen: state.gesehen, hier: state.hier, analyse: state.mitAnalyse, eins: state.eins,
       cardCode: state.card ? state.card.code : '',
       voucherCode: state.card ? '' : el('voucher').value.trim(),
       name: el('name').value, email: el('email').value, phone: el('phone').value, note: el('note').value,
@@ -807,9 +809,9 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       if (p) p.textContent = eur(state.prices.probe);
       if (state.prices.analyse > 0) {
         document.querySelector('[data-price="analyse"]').textContent = eur(state.prices.analyse);
-        el('wahlAnalysePreis').textContent = eur(state.prices.analyse);
+        document.querySelector('[data-aw-ka]').textContent = eur(state.prices.analyse);
       } else {
-        el('wahlAnalyse').parentNode.hidden = true;
+        el('awAnalyse').hidden = true; el('awAnalyse').querySelector('input').checked = false;
         if (state.type === 'analyse') { state.nachLaden = null; typKlick('probe'); nurGewaehlt(false); goStep(1); }
       }
       Object.keys(state.cards).forEach(function (k) {
@@ -832,6 +834,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       state.geladen = true;
       goStep(state.step);
       if (state.nachLaden && state.prices.analyse > 0) state.nachLaden();
+      // Von der Startseite mit Körperanalyse, aber mit altem Entwurf: Haken nachziehen
+      if (draft && !neuGeladen && !aborted && query.get('analyse') === '1' && plusGeht() && !state.mitAnalyse) setzeAnalyse(true);
     })
     .catch(function () {
       el('slotLoading').hidden = true;
@@ -1430,6 +1434,10 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   }
   /* Erste Kurse gleich zur Kurskarte dazu: Der Worker bucht sie nach der Zahlung mit Einheiten der Karte */
   var KW_MAX = 3, kwAlle = null, kwLaedt = false, kwZahl = 5;
+  var kwLink = query0('k') && query0('d') ? query0('k') + '|' + query0('d') : '';   // auf der Kursseite schon ausgesucht
+  function kwVorher() { return (kwAlle || []).filter(function (k) { return k.kurs + '|' + k.datum === kwLink; })[0] || null; }
+  function kwText(k) { return k.titel + ', ' + kurzDate(k.datum) + ', ' + k.start + ' Uhr'; }
+  if (kwLink) kwLaden();
   function kwLaden() {
     if (kwAlle || kwLaedt) return;
     kwLaedt = true;
@@ -1441,6 +1449,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
         });
       });
       kwAlle.sort(function (a, b) { return (a.datum + a.start).localeCompare(b.datum + b.start); });
+      var v = kwVorher();
+      if (v) document.querySelector('.aw-k input[value="kurse"]').parentNode.querySelector('.aw-t span').textContent = kwText(v);
       renderSummary();
     }).catch(function () { kwLaedt = false; });
   }
@@ -1453,7 +1463,9 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     return dazuKarte() ? kwFrei().filter(function (k) { return w.indexOf(k.kurs + '|' + k.datum) >= 0; }).slice(0, KW_MAX) : [];
   }
   function renderKurse() {
-    var an = !!dazuKarte();
+    var an = !!dazuKarte(), vor = an ? null : kwVorher();
+    el('kwVor').hidden = !vor;
+    if (vor) el('kwVor').innerHTML = 'Dein Kurs: <b>' + esc(kwText(vor)) + '</b>. W&auml;hl eine Karte, dann ist er gleich mitgebucht.';
     if (an) kwLaden();
     var alle = an ? kwFrei() : [], da = kwGewaehlt();
     el('kursWahl').hidden = !alle.length;
@@ -1485,6 +1497,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     state.weg.kurse = dazuWunsch.indexOf('kurse') >= 0;
     state.weg.ern = dazuWunsch.indexOf('ernaehrung') >= 0;
     if (state.weg.ern) state.dazu.ern = true;
+    if (state.weg.kurse && kwLink && !(state.dazu.termine || []).length) state.dazu.termine = [kwLink];
     // Auf der Preisseite schon ausgesucht
     var kk = query0('kurskarte');
     if (state.weg.kurse && state.dazuInfo && state.dazuInfo.kurskarten.some(function (k) { return k.art === kk; })) state.dazu.kurse = kk;
@@ -2024,23 +2037,30 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   function typKlick(t) { document.querySelector('.tk-type[data-type="' + t + '"]').click(); }
   el('wahl').addEventListener('auswahl', function (e) {
     var w = e.detail;
-    if (w.indexOf('pt') < 0) return;   // ohne Personal Training: auf die passende Seite
+    var mitPt = w.indexOf('pt') >= 0, mitKa = w.indexOf('analyse') >= 0;
+    if (!mitPt && !mitKa) return;   // nur Kurse oder Ernährung: auf die passende Seite
     e.preventDefault();
-    dazuWunsch = w.filter(function (x) { return x !== 'pt'; });
+    dazuWunsch = w.filter(function (x) { return x !== 'pt' && x !== 'analyse'; });
     state.dazu.kurse = ''; state.dazu.ern = false; state.gesehen = {}; state.hier = {};
     dazuVorgabe();
-    ptOeffnen();
+    if (mitPt) ptOeffnen(mitKa); else analyseOeffnen();
     renderSummary();
   });
-  function ptOeffnen() {
+  function ptOeffnen(mitKa) {
     wahlSchliessen();
-    waehle(function () { if (state.type === 'analyse') typKlick('probe'); nurGewaehlt(false); goStep(1); });
+    waehle(function () {
+      if (state.type === 'analyse') typKlick('probe');
+      nurGewaehlt(false);
+      if (!state.geladen) state.mitAnalyse = mitKa;
+      else if (plusGeht() && state.mitAnalyse !== mitKa) setzeAnalyse(mitKa);
+      goStep(1);
+    });
   }
-  // Körperanalyse ist mit der Kachel schon gewählt: direkt zur Terminwahl
-  el('wahlAnalyse').onclick = function () {
+  // Nur Körperanalyse: das Paket steht fest, direkt zur Terminwahl
+  function analyseOeffnen() {
     wahlSchliessen();
     waehle(function () { typKlick('analyse'); goStep(2); });
-  };
+  }
   el('zurWahl').onclick = function (e) {
     e.preventDefault();
     document.documentElement.classList.add('wahl');
@@ -2058,7 +2078,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     var code = q.get('code');
     // Direkt vom Probetraining-Knopf (z. B. Preisseite): Schritt "Leistung" ist schon entschieden
     if (q.get('analyse') === '1' && plusGeht()) { state.mitAnalyse = true; state.city = 'Solingen'; }
-    if ((art === 'probe' || (q.get('von') === 'preise' && !isCard())) && !code) state.directStep = 2;
+    if ((art === 'probe' || art === 'analyse' || (q.get('von') === 'preise' && !isCard())) && !code) state.directStep = 2;
     if (code) {
       el('voucher').value = code;
       el('cardCodeInput').value = code;
@@ -2177,7 +2197,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="kontakt-merken.js?v=3" defer></script>
 <script src="menue.js?v=1" defer></script>
-<script src="auswahl.js?v=1" defer></script>
+<script src="auswahl.js?v=2" defer></script>
 <script src="nav2.js?v=2" defer></script>
 </body>
 </html>

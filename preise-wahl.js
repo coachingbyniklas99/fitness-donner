@@ -36,7 +36,7 @@
     $('prWas').textContent = rein.map(function (x) { return x.t; }).join(' + ');
     $('prSumme').textContent = summe ? eur(summe) : 'kostenlos';
     var pt = wahl.pt || wahl.analyse;
-    $('prGo').textContent = pt ? (istKarte() ? 'Weiter zur Buchung' : 'Weiter zum Termin') : wahl.kurse ? 'Weiter zu den Kursen' : 'Erstgespräch buchen';
+    $('prGo').textContent = pt ? (istKarte() ? 'Weiter zur Buchung' : 'Weiter zum Termin') : wahl.kurse ? 'Weiter zu den Kursen' : 'Kostenloses Erstgespräch buchen';
     document.body.classList.toggle('pr-an', !!rein.length);   // chat.js: „Frag Donny“ rückt über die Leiste
   }
   function ziel() {
@@ -45,7 +45,7 @@
       return 'termin-buchen.html?von=preise&bereich=pt&art=' + (wahl.pt || 'analyse') + (wahl.pt && wahl.analyse ? '&analyse=1' : '')
         + (dazu.length ? '&dazu=' + dazu.join(',') : '') + (wahl.kurse ? '&kurskarte=' + wahl.kurse : '');
     }
-    if (wahl.kurse) return wahl.ern ? 'kurse.html?dazu=ernaehrung#kursplan' : 'kurs-buchen.html';
+    if (wahl.kurse) return wahl.ern ? 'kurs-buchen.html?dazu=ernaehrung' : 'kurs-buchen.html';
     return ERST;
   }
   // Je Bereich ein Paket, noch einmal tippen nimmt es wieder heraus

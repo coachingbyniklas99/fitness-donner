@@ -725,3 +725,9 @@ input.tk-falsch{border-color:#E2574C!important}
 .tk-google b{font-size:19px;color:var(--bone)}
 .tk-google i{font-style:normal;font-size:19px;letter-spacing:.05em;color:#FBBC05}
 @media(max-width:600px){.tk-kw-k{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px}.tk-kw-k .z{grid-row:1}.tk-kw-k .n{grid-row:2;grid-column:1}.tk-kw-k .w{grid-row:1/span 2;grid-column:2}.tk-vk[data-v=kurse] .tk-vk-m{grid-column:1/-1}}
+
+/* Von einer Bereichsseite (?wahl=): ohne Foto, damit alle Bereiche und der Knopf auf einen Blick da sind */
+html.wahl.wahl-vor .slot-hero{display:none}
+@media(max-width:899px){html.wahl.wahl-vor .wahl-section{padding-top:26px}}
+.wahl-section h2+.aw-hin{margin-top:-14px}
+@media(max-width:899px){.wahl-section h2+.aw-hin{margin-top:-8px}}

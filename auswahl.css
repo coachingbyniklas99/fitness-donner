@@ -22,6 +22,21 @@
 .aw-go[disabled]{opacity:.45;cursor:default}
 .aw-s{color:var(--muted);font-size:15px}
 .aw-s a{color:var(--bone);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--blitz)}
+.aw-klein .aw-t{right:60px}
+.aw-klein .aw-h{top:50%;margin-top:-16px}
+@media(min-width:701px){
+  .aw-g{grid-template-rows:166px 96px}
+  .aw-g .aw-k{height:auto}
+  .aw-g .aw-k:nth-child(n+3){grid-row:1/span 2}
+  .aw-g .aw-k:nth-child(3){grid-column:2}
+  .aw-g .aw-k:nth-child(4){grid-column:3}
+  .aw-g .aw-klein{grid-column:1;grid-row:2}
+  .aw-klein img{left:45%;width:55%}
+  .aw-klein::after{background:linear-gradient(90deg,#15171C 45%,rgba(21,23,28,.7) 70%,rgba(21,23,28,.3))}
+  .aw-klein .aw-t{bottom:50%;transform:translateY(50%)}
+  .aw-klein .aw-t b{font-size:22px}
+  .aw-klein .aw-t span{display:none}
+}
 @media(max-width:700px){
   .aw-hin{font-size:14px;margin-top:4px}
   .aw-g{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}
@@ -33,6 +48,9 @@
   .aw-t span,.aw-t i{font-size:14px}
   .aw-t i{margin-top:2px}
   .aw-h{top:50%;margin-top:-16px}
+  .aw-k.aw-klein{height:74px}
+  .aw-klein .aw-t b{font-size:20px}
+  .aw-klein .aw-t span{display:none}
   .aw-f{gap:12px;margin-top:12px}
   .aw-go{width:100%;min-width:0}
   .aw-s{font-size:14px;width:100%;text-align:center}

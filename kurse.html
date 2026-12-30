@@ -314,9 +314,9 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
         <li class="n2-item"><a class="n2-top" href="gutschein.html">Gutscheine</a></li>
       </ul>
       <a class="n2-konto" href="mitglied.html" aria-label="Mitgliederbereich" title="Mitgliederbereich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
-      <a class="btn btn-blitz btn-sm n2-cta" href="termin-buchen.html">Termin buchen</a>
+      <a class="btn btn-blitz btn-sm n2-cta" href="termin-buchen.html?wahl=kurse">Termin buchen</a>
       <div class="n2-mob">
-        <a class="btn btn-blitz" href="termin-buchen.html?art=probe">Termin buchen &middot; Probetraining 39&nbsp;€</a>
+        <a class="btn btn-blitz" href="termin-buchen.html?wahl=kurse">Kurs buchen</a>
         <a class="n2-mg" href="mitglied.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Mitgliederbereich</a>
         <div class="n2-mob-row"><a href="tel:+491776311404">Anrufen</a><a href="https://wa.me/491776311404" target="_blank" rel="noopener">WhatsApp</a></div>
       </div>
@@ -346,8 +346,6 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
   <div class="wrap">
     <div class="eyebrow">Kursplan</div>
     <h2>Die <em>Termine.</em></h2>
-    <p class="ort-note" id="dazuErn" hidden><b>Kurse + Ern&auml;hrung:</b> Such dir hier deinen Kurs aus. Das kostenlose Erstgespr&auml;ch Ern&auml;hrung <a href="https://niklas-fci48037.foodiary.app/termin/erstgespraech" target="_blank" rel="noopener" style="color:var(--blitz);text-decoration:underline">buchst du hier dazu</a>.</p>
-    <script>if(/[?&]dazu=ernaehrung/.test(location.search)){document.getElementById('dazuErn').hidden=false;try{sessionStorage.setItem('fd_dazu','ernaehrung')}catch(e){}}</script>
     <div id="kursplanApp">
       <div class="kc-leer"><h3>Kursplan wird geladen &hellip;</h3></div>
       <noscript><p>F&uuml;r den Kursplan braucht dein Browser JavaScript. Du kannst mir auch <a href="https://wa.me/491776311404">per WhatsApp schreiben</a>.</p></noscript>
@@ -543,7 +541,8 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function dat(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function kurz(s) { var d = dat(s); return WK[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; }
-  function link(k, t) { return 'kurs-buchen.html?k=' + encodeURIComponent(k.id) + '&d=' + encodeURIComponent(t.datum); }
+  // Erst die Auswahl (Kurse sind angehakt, der Termin geht mit), Ausgebuchtes direkt zur Warteliste
+  function link(k, t) { return (t.buchbar !== false && t.frei > 0 ? 'termin-buchen.html?wahl=kurse&k=' : 'kurs-buchen.html?k=') + encodeURIComponent(k.id) + '&d=' + encodeURIComponent(t.datum); }
   function bildFor(k) {
     var txt = (k.ort || '') + ' ' + (k.titel || '') + ' ' + (k.kategorie || '');
     var isH = /pride|hyrox/i.test(txt), isP = /pulse|power|forged/i.test(txt);
@@ -635,7 +634,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
         + '<h3>' + esc(p.label) + '</h3><div class="amount">' + eur(p.cents) + '</div>'
         + '<div class="per">' + (karte ? p.termine + ' Kurse nach freier Wahl &middot; ' + eur(Math.round(p.cents / p.termine)) + ' pro Kurs' : 'ein einzelner Termin') + '</div>'
         + '<p class="desc">' + (karte ? 'Ohne feste Termine, mit Vorrang vor Einzeltickets. ' + d.gueltig_monate + ' Monate g&uuml;ltig.' : 'Wird ' + p.freischalt_tage + (Number(p.freischalt_tage) === 1 ? ' Tag' : ' Tage') + ' vor Kursbeginn freigeschaltet, falls noch Restpl&auml;tze da sind.') + '</p>'
-        + '<a class="btn ' + (a === 'karte10' ? 'btn-blitz' : 'btn-ghost') + '" href="kurs-buchen.html">' + (karte ? 'Karte kaufen' : 'Termin aussuchen') + '</a></div>');
+        + '<a class="btn ' + (a === 'karte10' ? 'btn-blitz' : 'btn-ghost') + '" href="termin-buchen.html?wahl=kurse">' + (karte ? 'Karte kaufen' : 'Termin aussuchen') + '</a></div>');
     });
     var kp = document.getElementById('kursPreise');
     if (kp) { kp.innerHTML = html.join(''); document.getElementById('kurspreise').hidden = false; }
