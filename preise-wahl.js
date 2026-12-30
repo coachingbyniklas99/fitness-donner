@@ -26,7 +26,7 @@
     });
     text('[data-ka]', istKarte() ? '0' + NB + '€' : eur(P.analyse.c));
     text('[data-ka-t]', istKarte() ? 'In deiner Karte einmal dabei, auf Anfrage innerhalb deines ersten Termins im Forged Studio.'
-      : 'Muskeln, Fett und Wasser, gemessen im Forged Studio. In der 4er- und 8er-Karte einmal dabei.');
+      : 'Muskeln, Fett und Wasser, gemessen im Forged Studio.');
     var rein = [];
     if (wahl.pt) rein.push(P[wahl.pt]);
     if (wahl.analyse) rein.push(P.analyse);
@@ -60,9 +60,52 @@
   });
   $('prGo').addEventListener('click', function () { location.href = ziel(); });
 
-  // Einstieg über alte Anker
+  // Am Handy: ein Bereich nach dem anderen, je Gruppe ein Paket sichtbar (am Rechner steht alles offen)
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.pr-tabs button'));
+  function tab(id) {
+    tabs.forEach(function (b) {
+      var an = b.dataset.tab === id;
+      b.setAttribute('aria-pressed', an);
+      $(b.dataset.tab).classList.toggle('is-an', an);
+    });
+  }
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () { tab(b.dataset.tab); if ($('preise').getBoundingClientRect().top < 0) $('preise').scrollIntoView(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-gruppe]'), function (g) {
+    var kn = Array.prototype.slice.call(g.querySelectorAll('.pr-seg button')), ka = Array.prototype.slice.call(g.querySelectorAll('.pr-k'));
+    g.zeige = function (n) {
+      kn.forEach(function (b, x) { b.setAttribute('aria-pressed', x === n); });
+      ka.forEach(function (t, x) { t.classList.toggle('is-an', x === n); });
+    };
+    kn.forEach(function (b, n) {
+      b.addEventListener('click', function () {
+        g.zeige(n);
+        // Ist aus der Gruppe schon etwas gewählt, wechselt die Auswahl mit
+        var neu = ka[n].querySelector('input');
+        if (neu && ka.some(function (t) { var f = t.querySelector('input'); return f && f.value === wahl[f.name]; })) { wahl[neu.name] = neu.value; zeichnen(); }
+      });
+    });
+  });
+  function zeigePaket(wert) {
+    felder.forEach(function (f) {
+      var g = f.value === wert && f.closest('[data-gruppe]');
+      if (g) g.zeige(Array.prototype.indexOf.call(g.querySelectorAll('.pr-k'), f.closest('.pr-k')));
+    });
+  }
+
+  // Einstieg über Anker, auch über die alten
   var MAP = { '#k-probe': 'probe', '#k-einzel': 'training', '#k-4er': 'karte4', '#k-8er': 'karte8' };
-  if (MAP[location.hash]) { wahl.pt = MAP[location.hash]; setTimeout(function () { $('personal-training').scrollIntoView(); }, 60); }
+  function anker(erst) {
+    var h = location.hash, id = MAP[h] || h === '#koerperanalyse' ? 'personal-training' : h.slice(1);
+    if (!tabs.some(function (b) { return b.dataset.tab === id; })) { if (erst) tab('personal-training'); return; }
+    tab(id);
+    if (MAP[h]) { wahl.pt = MAP[h]; zeigePaket(MAP[h]); zeichnen(); }
+    setTimeout(function () { (h === '#koerperanalyse' ? $('koerperanalyse') : $(id)).scrollIntoView(); }, 60);
+  }
+  $('preise').classList.add('is-tabs');
+  anker(true);
+  window.addEventListener('hashchange', function () { anker(); });
   window.addEventListener('pageshow', zeichnen);
   zeichnen();
 

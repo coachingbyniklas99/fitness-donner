@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=63">
-<link rel="stylesheet" href="preise.css?v=29">
+<link rel="stylesheet" href="preise.css?v=30">
 <link rel="stylesheet" href="stimmen.css?v=1">
 <script src="xmas.js?v=5"></script>
 <script src="consent.js?v=4" defer></script>
@@ -85,42 +85,61 @@
 
 <section class="pr-sec" id="preise">
   <div class="wrap">
+    <div class="pr-tabs" role="group" aria-label="Bereich w&auml;hlen"><button type="button" data-tab="personal-training" aria-pressed="true">Training</button><button type="button" data-tab="kurse" aria-pressed="false">Kurse</button><button type="button" data-tab="ernaehrung" aria-pressed="false">Ern&auml;hrung</button></div>
     <div class="pr-b" id="personal-training">
       <div class="pr-kopf"><img src="preis-pt-1000.webp" style="object-position:70% 30%" alt="" loading="lazy" decoding="async"><div><h2>Personal Training</h2><p>1:1 mit mir, 60 Minuten pro Einheit.</p></div></div>
-      <div class="pr-g g4" role="group" aria-label="Personal Training">
+      <div class="pr-zwei z3">
+        <div class="pr-gr"><h3>Zum Kennenlernen</h3><div class="pr-t">
         <label class="pr-k"><input type="checkbox" name="pt" value="probe"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">Probetraining<em>Für Neue</em></span><span class="pr-p"><span data-p="probe">39&nbsp;€</span></span><span class="pr-d">Wird auf dein erstes Training angerechnet.</span></label>
+        </div></div>
+        <div class="pr-gr" data-gruppe><h3>Weiter trainieren</h3><div class="pr-seg" role="group" aria-label="Einzelstunde oder Karte"><button type="button" aria-pressed="false">Einzeln</button><button type="button" aria-pressed="false">4er-Karte</button><button type="button" aria-pressed="true">8er-Karte</button></div><div class="pr-t">
         <label class="pr-k"><input type="checkbox" name="pt" value="training"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">Einzelstunde</span><span class="pr-p"><span data-p="training">119&nbsp;€</span></span><span class="pr-d">Du buchst, wann es dir passt.</span></label>
         <label class="pr-k"><input type="checkbox" name="pt" value="karte4"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">4er-Karte</span><span class="pr-p"><span data-p="karte4">109&nbsp;€</span></span><span class="pr-d">pro Stunde, <span data-ges="karte4">436&nbsp;€</span> gesamt<span data-spar="karte4">, du sparst 40&nbsp;€</span><i>1 Körperanalyse inklusive</i></span></label>
-        <label class="pr-k"><input type="checkbox" name="pt" value="karte8"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">8er-Karte<em>Bester Preis</em></span><span class="pr-p"><span data-p="karte8">99&nbsp;€</span></span><span class="pr-d">pro Stunde, <span data-ges="karte8">792&nbsp;€</span> gesamt<span data-spar="karte8">, du sparst 160&nbsp;€</span><i>1 Körperanalyse inklusive</i></span></label>
+        <label class="is-an pr-k"><input type="checkbox" name="pt" value="karte8"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">8er-Karte<em>Bester Preis</em></span><span class="pr-p"><span data-p="karte8">99&nbsp;€</span></span><span class="pr-d">pro Stunde, <span data-ges="karte8">792&nbsp;€</span> gesamt<span data-spar="karte8">, du sparst 160&nbsp;€</span><i>1 Körperanalyse inklusive</i></span></label>
+        </div></div>
       </div>
       <div class="pr-g g1" id="koerperanalyse">
-        <label class="pr-k is-breit"><input type="checkbox" name="analyse" value="1"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">Körperanalyse, 30 Minuten</span><span class="pr-p"><span data-ka>39&nbsp;€</span></span><span class="pr-d"><span data-ka-t>Muskeln, Fett und Wasser, gemessen im Forged Studio. In der 4er- und 8er-Karte einmal dabei.</span></span></label>
+        <label class="pr-k is-breit"><input type="checkbox" name="analyse" value="1"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">Körperanalyse<em>30 Minuten</em></span><span class="pr-p"><span data-ka>39&nbsp;€</span></span><span class="pr-d"><span data-ka-t>Muskeln, Fett und Wasser, gemessen im Forged Studio.</span></span></label>
       </div>
-      <p class="pr-info">Karten gelten 12 Monate. Verschieben ist bis 24 Stunden vorher kostenlos, bis 12 Stunden vorher kostet es 25&nbsp;€. Danach wird die volle Stunde berechnet.</p>
+      <details class="pr-mehr"><summary>Gültigkeit und Verschieben</summary><p>Karten gelten 12 Monate. Verschieben ist bis 24 Stunden vorher kostenlos, bis 12 Stunden vorher kostet es 25&nbsp;€. Danach wird die volle Stunde berechnet.</p></details>
     </div>
 
     <div class="pr-b" id="kurse">
       <div class="pr-kopf"><img src="preis-kurse-1000.webp" style="object-position:55% 62%" alt="" loading="lazy" decoding="async"><div><h2>Kurse</h2><p>Gemeinsam trainieren im Forged Studio in Solingen-Ohligs.</p></div></div>
-      <div class="pr-g g3" role="group" aria-label="Kurse">
+      <div class="pr-zwei z2">
+        <div class="pr-gr"><h3>Zum Reinschnuppern</h3><div class="pr-t">
         <a class="pr-k is-link" href="kurse.html#kursplan"><span class="pr-n">Einzelticket</span><span class="pr-p"><span data-p="ticket">18&nbsp;€</span></span><span class="pr-d">Ein Termin zum Reinschnuppern.<u>Im Kursplan aussuchen</u></span></a>
+        </div></div>
+        <div class="pr-gr" data-gruppe><h3>Regelmäßig dabei</h3><div class="pr-seg" role="group" aria-label="Karte wählen"><button type="button" aria-pressed="false">5er-Karte</button><button type="button" aria-pressed="true">10er-Karte</button></div><div class="pr-t">
         <label class="pr-k"><input type="checkbox" name="kurse" value="karte5"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">5er-Karte</span><span class="pr-p"><span data-p="karte5">80&nbsp;€</span></span><span class="pr-d">5 Termine, <span data-je="karte5">16&nbsp;€</span> pro Kurs, frei wählbar.</span></label>
-        <label class="pr-k"><input type="checkbox" name="kurse" value="karte10"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">10er-Karte<em>Bester Preis</em></span><span class="pr-p"><span data-p="karte10">140&nbsp;€</span></span><span class="pr-d">10 Termine, <span data-je="karte10">14&nbsp;€</span> pro Kurs, frei wählbar.</span></label>
+        <label class="is-an pr-k"><input type="checkbox" name="kurse" value="karte10"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">10er-Karte<em>Bester Preis</em></span><span class="pr-p"><span data-p="karte10">140&nbsp;€</span></span><span class="pr-d">10 Termine, <span data-je="karte10">14&nbsp;€</span> pro Kurs, frei wählbar.</span></label>
+        </div></div>
       </div>
-      <p class="pr-info">Karten gelten 12 Monate und haben Vorrang vor Einzeltickets.</p>
+      <details class="pr-mehr"><summary>Gültigkeit</summary><p>Karten gelten 12 Monate und haben Vorrang vor Einzeltickets.</p></details>
     </div>
 
     <div class="pr-b" id="ernaehrung">
       <div class="pr-kopf"><img src="sw-ernaehrung-960.webp" style="object-position:50% 45%" alt="" loading="lazy" decoding="async"><div><h2>Ernährung</h2><p>Online-Kurs oder persönliches Coaching. Krankenkassen geben oft etwas dazu.</p></div></div>
-      <div class="pr-kasse"><div class="kz" data-kasse="ekurs" data-zeit="einmalig, 8 Wochen"></div></div>
-      <div class="pr-g g4" role="group" aria-label="Ernährung">
+      <div class="pr-zwei z3">
+        <div class="pr-gr"><h3>Zum Kennenlernen</h3><div class="pr-t">
         <label class="pr-k"><input type="checkbox" name="ern" value="ern"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">Erstgespräch<em>Hier starten</em></span><span class="pr-p"><span>0&nbsp;€</span></span><span class="pr-d">30 Minuten, online oder vor oder nach deinem Training.</span></label>
-        <a class="pr-k is-link" href="https://niklas-fci48037.foodiary.app/online-kurs/starten" target="_blank" rel="noopener"><span class="pr-n">Online&#8209;Kurs<em>Kassenzuschuss</em></span><span class="pr-p"><span data-kassenpreis="ekurs">150&nbsp;€</span></span><span class="pr-d">Acht Einheiten in deinem Tempo, zertifiziert.<u>Direkt buchen</u></span></a>
+        </div></div>
+        <div class="pr-gr" data-gruppe><h3>Programme</h3><div class="pr-seg" role="group" aria-label="Programm wählen"><button type="button" aria-pressed="true">Online&#8209;Kurs</button><button type="button" aria-pressed="false">PLUS</button><button type="button" aria-pressed="false">PRO</button></div><div class="pr-t">
+        <a class="is-an pr-k is-link" href="https://niklas-fci48037.foodiary.app/online-kurs/starten" target="_blank" rel="noopener"><span class="pr-n">Online&#8209;Kurs<em>Kassenzuschuss</em></span><span class="pr-p"><span data-kassenpreis="ekurs">150&nbsp;€</span></span><span class="pr-d">Acht Einheiten in deinem Tempo, zertifiziert.<u>Direkt buchen</u></span></a>
         <label class="pr-k"><input type="checkbox" name="ern" value="plus"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">Coaching PLUS</span><span class="pr-p"><span data-kassenpreis="eplus">150&nbsp;€</span></span><span class="pr-d">Ernährungsplan, App und Online-Kurs.<i>Startet mit dem Erstgespräch</i></span></label>
         <label class="pr-k"><input type="checkbox" name="ern" value="pro"><span class="pr-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pr-n">Coaching PRO</span><span class="pr-p"><span data-kassenpreis="epro">300&nbsp;€</span></span><span class="pr-d">Alles aus PLUS, dazu Check-ins mit mir und ein zweiter Kurs.<i>Startet mit dem Erstgespräch</i></span></label>
+        </div></div>
       </div>
+      <div class="pr-kasse"><div class="kz" data-kasse="ekurs" data-zeit="einmalig, 8 Wochen"></div></div>
       <div hidden><div class="kz" data-kasse="eplus" data-zeit="einmalig, 12 Wochen"></div><div class="kz" data-kasse="epro" data-kurse="2" data-zeit="einmalig, 12 Wochen"></div></div>
       <p class="pr-info">Vertrag und Zahlung für Online-Kurs und Coaching laufen über meinen Partner Foodiary. Karten und Gutscheine von Fitness Donner gelten dort nicht. <a href="ernaehrung.html#angebote">Was ist drin?</a></p>
     </div>
+
+    <details class="pr-liste"><summary>Alle Preise als Liste</summary><table>
+      <tr><th colspan="2">Personal Training</th></tr><tr><td>Probetraining</td><td><span data-p="probe">39&nbsp;€</span></td></tr><tr><td>Einzelstunde</td><td><span data-p="training">119&nbsp;€</span></td></tr><tr><td>4er-Karte</td><td><span data-ges="karte4">436&nbsp;€</span></td></tr><tr><td>8er-Karte</td><td><span data-ges="karte8">792&nbsp;€</span></td></tr><tr><td>Körperanalyse einzeln</td><td><span data-p="analyse">39&nbsp;€</span></td></tr>
+      <tr><th colspan="2">Kurse</th></tr><tr><td>Einzelticket</td><td><span data-p="ticket">18&nbsp;€</span></td></tr><tr><td>5er-Karte</td><td><span data-p="karte5">80&nbsp;€</span></td></tr><tr><td>10er-Karte</td><td><span data-p="karte10">140&nbsp;€</span></td></tr>
+      <tr><th colspan="2">Ernährung</th></tr><tr><td>Erstgespräch</td><td>0&nbsp;€</td></tr><tr><td>Online-Kurs, 8 Wochen</td><td>150&nbsp;€</td></tr><tr><td>Coaching PLUS, 12 Wochen</td><td>150&nbsp;€</td></tr><tr><td>Coaching PRO, 12 Wochen</td><td>300&nbsp;€</td></tr>
+    </table></details>
 
     <p class="pr-frag">Unsicher, was passt? <a class="pr-wa" href="https://wa.me/491776311404" target="_blank" rel="noopener" aria-label="Frag mich per WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.27-1.38A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.13 15.07l-.3-.18-3.13.82.84-3.05-.2-.31A8.1 8.1 0 0 1 12.04 3.8Zm-3.1 4.1c-.17 0-.45.06-.69.32-.23.26-.9.88-.9 2.15s.92 2.5 1.05 2.67c.13.17 1.8 2.86 4.45 3.9 2.2.87 2.65.7 3.13.65.48-.04 1.54-.63 1.76-1.24.22-.6.22-1.13.15-1.24-.06-.1-.23-.17-.49-.3-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.58.13-.17.26-.67.85-.82 1.02-.15.17-.3.2-.56.07-.26-.13-1.1-.4-2.09-1.29-.77-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.07-.13-.58-1.4-.8-1.92-.2-.5-.42-.43-.58-.44h-.5Z"/></svg></a></p>
 
@@ -260,7 +279,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 })();
 </script>
 <script src="kassenrechner.js?v=5" defer></script>
-<script src="preise-wahl.js?v=1" defer></script>
+<script src="preise-wahl.js?v=2" defer></script>
 <script src="stimmen.js?v=1" defer></script>
 <script src="menue.js?v=1" defer></script>
 <script src="chat.js?v=9" defer></script>
