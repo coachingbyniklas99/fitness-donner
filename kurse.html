@@ -263,7 +263,7 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
   #kursplan{padding:64px 0 24px}
   .kc-grid{gap:56px;margin-top:36px}
   .ko{padding-top:64px}
-  .ko-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:34px -20px 0;padding:0 20px;scroll-padding-left:20px}
+  .ko-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:34px -18px 0;padding:0 18px;scroll-padding-left:18px}
   .ko-grid::-webkit-scrollbar{display:none}
   .ko-c{flex:0 0 84%;scroll-snap-align:start}
   .ko-dots{display:flex;justify-content:center;gap:8px;margin-top:22px}
@@ -314,9 +314,9 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
         <li class="n2-item"><a class="n2-top" href="gutschein.html">Gutscheine</a></li>
       </ul>
       <a class="n2-konto" href="mitglied.html" aria-label="Mitgliederbereich" title="Mitgliederbereich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
-      <a class="btn btn-blitz btn-sm n2-cta" href="termin-buchen.html">Termin buchen</a>
+      <a class="btn btn-blitz btn-sm n2-cta" href="termin-buchen.html?wahl=kurse">Termin buchen</a>
       <div class="n2-mob">
-        <a class="btn btn-blitz" href="termin-buchen.html">Termin buchen &middot; Probetraining 39&nbsp;€</a>
+        <a class="btn btn-blitz" href="termin-buchen.html?wahl=kurse">Kurs buchen</a>
         <a class="n2-mg" href="mitglied.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Mitgliederbereich</a>
         <div class="n2-mob-row"><a href="tel:+491776311404">Anrufen</a><a href="https://wa.me/491776311404" target="_blank" rel="noopener">WhatsApp</a></div>
       </div>
@@ -416,7 +416,7 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
         <div class="rv-score">
           <b data-g-rating>5,0</b>
           <div><div class="rv-stars" aria-label="5 von 5 Sternen">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-          <div class="rv-sub"><strong><span data-g-count>95</span> Bewertungen</strong> auf Google</div></div>
+          <div class="rv-sub"><strong><span data-g-count>97</span> Bewertungen</strong> auf Google</div></div>
         </div>
         <a class="rv-g" href="https://www.google.com/maps?cid=329045397772977203" target="_blank" rel="noopener">Alle Rezensionen auf Google &rarr;</a>
       </div>
@@ -541,7 +541,8 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function dat(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function kurz(s) { var d = dat(s); return WK[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; }
-  function link(k, t) { return 'kurs-buchen.html?k=' + encodeURIComponent(k.id) + '&d=' + encodeURIComponent(t.datum); }
+  // Erst die Auswahl (Kurse sind angehakt, der Termin geht mit), Ausgebuchtes direkt zur Warteliste
+  function link(k, t) { return (t.buchbar !== false && t.frei > 0 ? 'termin-buchen.html?wahl=kurse&k=' : 'kurs-buchen.html?k=') + encodeURIComponent(k.id) + '&d=' + encodeURIComponent(t.datum); }
   function bildFor(k) {
     var txt = (k.ort || '') + ' ' + (k.titel || '') + ' ' + (k.kategorie || '');
     var isH = /pride|hyrox/i.test(txt), isP = /pulse|power|forged/i.test(txt);
@@ -633,7 +634,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
         + '<h3>' + esc(p.label) + '</h3><div class="amount">' + eur(p.cents) + '</div>'
         + '<div class="per">' + (karte ? p.termine + ' Kurse nach freier Wahl &middot; ' + eur(Math.round(p.cents / p.termine)) + ' pro Kurs' : 'ein einzelner Termin') + '</div>'
         + '<p class="desc">' + (karte ? 'Ohne feste Termine, mit Vorrang vor Einzeltickets. ' + d.gueltig_monate + ' Monate g&uuml;ltig.' : 'Wird ' + p.freischalt_tage + (Number(p.freischalt_tage) === 1 ? ' Tag' : ' Tage') + ' vor Kursbeginn freigeschaltet, falls noch Restpl&auml;tze da sind.') + '</p>'
-        + '<a class="btn ' + (a === 'karte10' ? 'btn-blitz' : 'btn-ghost') + '" href="kurs-buchen.html">' + (karte ? 'Karte kaufen' : 'Termin aussuchen') + '</a></div>');
+        + '<a class="btn ' + (a === 'karte10' ? 'btn-blitz' : 'btn-ghost') + '" href="termin-buchen.html?wahl=kurse">' + (karte ? 'Karte kaufen' : 'Termin aussuchen') + '</a></div>');
     });
     var kp = document.getElementById('kursPreise');
     if (kp) { kp.innerHTML = html.join(''); document.getElementById('kurspreise').hidden = false; }
@@ -644,7 +645,7 @@ if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="menue.js?v=1" defer></script>
-<script src="chat.js?v=8" defer></script>
+<script src="chat.js?v=9" defer></script>
 <script src="nav2.js?v=2" defer></script>
 </body>
 </html>

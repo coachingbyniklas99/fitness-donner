@@ -1,0 +1,58 @@
+/* „Womit fangen wir an?“: drei Bereiche, mehrere wählbar (Startseite und termin-buchen.html), Verhalten in auswahl.js */
+.aw h2{font-size:clamp(28px,3.4vw,44px);line-height:1.06}
+.aw-hin{margin-top:8px;color:var(--muted);font-size:15px}
+.aw-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.aw-k{position:relative;display:block;height:250px;overflow:hidden;cursor:pointer;border:1px solid rgba(236,233,226,.2);background:#15171C;color:var(--bone);transition:border-color .2s}
+.aw-k:hover{border-color:rgba(239,185,46,.6)}
+.aw-k input{position:absolute;opacity:0;width:1px;height:1px}
+.aw-k img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.aw-k::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(21,23,28,.97) 0,rgba(21,23,28,.76) 45%,rgba(21,23,28,.05) 88%)}
+.aw-t{position:absolute;z-index:2;left:20px;right:16px;bottom:16px}
+.aw-t b{display:block;font-family:var(--display);font-weight:400;font-size:31px;line-height:1.1;text-transform:uppercase}
+.aw-t span{display:block;font-size:15px;line-height:1.35;color:#D5D6DA}
+.aw-t i{display:block;margin-top:5px;font-style:normal;font-weight:700;font-size:15px;color:var(--blitz)}
+.aw-h{position:absolute;z-index:3;top:14px;right:14px;width:32px;height:32px;border:2px solid rgba(236,233,226,.75);border-radius:50%;background:rgba(21,23,28,.6);display:flex;align-items:center;justify-content:center;transition:.2s}
+.aw-h svg{width:18px;height:18px;opacity:0;color:#15171C}
+.aw-k:has(input:checked){border-color:var(--blitz);box-shadow:inset 0 0 0 2px var(--blitz)}
+.aw-k:has(input:checked) .aw-h{background:var(--blitz);border-color:var(--blitz)}
+.aw-k:has(input:checked) .aw-h svg{opacity:1}
+.aw-k:has(input:focus-visible){outline:3px solid var(--blitz);outline-offset:3px}
+.aw-f{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:18px}
+.aw-go{min-width:340px;text-align:center;justify-content:center}
+.aw-go[disabled]{opacity:.45;cursor:default}
+.aw-s{color:var(--muted);font-size:15px}
+.aw-s a{color:var(--bone);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--blitz)}
+.aw-klein .aw-t{right:60px}
+.aw-klein .aw-h{top:50%;margin-top:-16px}
+@media(min-width:701px){
+  .aw-g{grid-template-rows:166px 96px}
+  .aw-g .aw-k{height:auto}
+  .aw-g .aw-k:nth-child(n+3){grid-row:1/span 2}
+  .aw-g .aw-k:nth-child(3){grid-column:2}
+  .aw-g .aw-k:nth-child(4){grid-column:3}
+  .aw-g .aw-klein{grid-column:1;grid-row:2}
+  .aw-klein img{left:45%;width:55%}
+  .aw-klein::after{background:linear-gradient(90deg,#15171C 45%,rgba(21,23,28,.7) 70%,rgba(21,23,28,.3))}
+  .aw-klein .aw-t{bottom:50%;transform:translateY(50%)}
+  .aw-klein .aw-t b{font-size:22px}
+  .aw-klein .aw-t span{display:none}
+}
+@media(max-width:700px){
+  .aw-hin{font-size:14px;margin-top:4px}
+  .aw-g{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}
+  .aw-k{height:112px}
+  .aw-k img{left:38%;width:62%}
+  .aw-k::after{background:linear-gradient(90deg,#15171C 38%,rgba(21,23,28,.72) 64%,rgba(21,23,28,.15))}
+  .aw-t{left:16px;right:58px;bottom:50%;transform:translateY(50%)}
+  .aw-t b{font-size:25px}
+  .aw-t span,.aw-t i{font-size:14px}
+  .aw-t i{margin-top:2px}
+  .aw-h{top:50%;margin-top:-16px}
+  .aw-k.aw-klein{height:74px}
+  .aw-klein .aw-t b{font-size:20px}
+  .aw-klein .aw-t span{display:none}
+  .aw-f{gap:12px;margin-top:12px}
+  .aw-go{width:100%;min-width:0}
+  .aw-s{font-size:14px;width:100%;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){.aw-k,.aw-h{transition:none}}

@@ -184,7 +184,7 @@
 
   function start(box) {
     var id = box.dataset.kasse, preis = document.querySelector('[data-kassenpreis="' + id + '"]');
-    var lab = e('label', '', 'Deine Krankenkasse'), feld = e('div', 'kz-feld'), inp = e('input'), list = e('div', 'kz-liste'), out = e('div', 'kz-out');
+    var lab = e('label', '', 'Deine Krankenkasse' + (box.dataset.fuer ? ' für ' + box.dataset.fuer : '')), feld = e('div', 'kz-feld'), inp = e('input'), list = e('div', 'kz-liste'), out = e('div', 'kz-out');
     var gewaehlt = null, reihe = [], markiert = -1;
     inp.type = 'text'; inp.id = 'kz-' + id; inp.placeholder = 'Kasse eintippen, z. B. AOK'; inp.autocomplete = 'off'; inp.spellcheck = false;
     inp.setAttribute('autocorrect', 'off'); inp.setAttribute('enterkeyhint', 'done');

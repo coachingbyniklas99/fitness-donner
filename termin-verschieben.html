@@ -13,7 +13,7 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="style.css?v=63">
 <link rel="stylesheet" href="gutschein.css?v=3">
-<link rel="stylesheet" href="termin.css?v=17">
+<link rel="stylesheet" href="termin.css?v=22">
 <script src="consent.js?v=4" defer></script>
 </head>
 <body>
@@ -50,7 +50,7 @@
       <a class="n2-konto" href="mitglied.html" aria-label="Mitgliederbereich" title="Mitgliederbereich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
       <a class="btn btn-blitz btn-sm n2-cta" href="termin-buchen.html">Termin buchen</a>
       <div class="n2-mob">
-        <a class="btn btn-blitz" href="termin-buchen.html">Termin buchen &middot; Probetraining 39&nbsp;€</a>
+        <a class="btn btn-blitz" href="termin-buchen.html">Termin buchen</a>
         <a class="n2-mg" href="mitglied.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Mitgliederbereich</a>
         <div class="n2-mob-row"><a href="tel:+491776311404">Anrufen</a><a href="https://wa.me/491776311404" target="_blank" rel="noopener">WhatsApp</a></div>
       </div>
@@ -61,7 +61,7 @@
   <div class="wrap">
     <div class="eyebrow">Dein Termin</div>
     <h1>Termin<br>verschieben.</h1>
-    <p class="hero-sub">Bis 12&nbsp;Stunden vorher verschiebst du deinen Termin selbst &ndash; such dir einfach einen neuen aus.</p>
+    <p class="hero-sub">Such dir einfach eine neue Zeit aus.</p>
   </div>
 </header>
 
@@ -75,6 +75,7 @@
         <h3 id="cLabel">Personal Training</h3>
         <div class="tk-line"><span class="k">Bisher</span><span class="v" id="cWhen"></span></div>
         <div class="tk-line"><span class="k">Wo</span><span class="v" id="cWhere"></span></div>
+        <div class="tk-line" id="cFristRow"><span class="k">Kosten</span><span class="v" id="cFrist"></span></div>
         <div class="tk-line" id="cLimitRow"><span class="k">Verschieben bis</span><span class="v" id="cLimit"></span></div>
       </div>
     </div>
@@ -151,9 +152,26 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function fail(t) { el('loading').hidden = true; var e = el('error'); e.textContent = t; e.hidden = false; }
 
+  function euro(c) { return (c / 100).toFixed(2).replace('.', ',').replace(',00', '') + ' \u20ac'; }
+  function knopf() { return info && info.gebuehr_cents ? euro(info.gebuehr_cents) + ' zahlen und verschieben' : 'Termin verschieben'; }
   var info = null, chosen = null, allSlots = [], showAllCities = false, dayLimit = 10;
 
   if (!id) return fail('Der Link ist unvollst\u00e4ndig. Bitte nutz den Knopf \u201eTermin verschieben\u201c aus deiner Best\u00e4tigungsmail.');
+
+  // Zurück von der Zahlung der Gebühr: Verschoben wird, sobald sie bestätigt ist
+  var nach = Number(new URLSearchParams(location.search).get('bezahlt')) || 0, versuche = 0;
+  if (nach) return warte();
+  function warte() {
+    fetch(API_BASE + '/api/termin?id=' + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.ok && d.moves >= nach) {
+        el('loading').hidden = true;
+        el('dWhen').textContent = longDate(d.date) + ', ' + d.start + '\u2013' + d.end + ' Uhr';
+        el('dWhere').textContent = d.place + ', ' + d.city;
+        el('done').hidden = false;
+      } else if (++versuche < 15) setTimeout(warte, 2000);
+      else fail('Deine Zahlung ist da, das Verschieben dauert noch einen Moment. Die Best\u00e4tigung kommt per E-Mail. Falls nicht, ruf mich an: 0177 6311404.');
+    }).catch(function () { if (++versuche < 15) setTimeout(warte, 2000); });
+  }
 
   Promise.all([
     fetch(API_BASE + '/api/termin?id=' + encodeURIComponent(id)).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); }),
@@ -167,14 +185,19 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     el('cWhen').textContent = longDate(info.date) + ', ' + info.start + '\u2013' + info.end + ' Uhr';
     el('cWhere').textContent = info.place + ', ' + info.city;
     el('cLimit').textContent = longDate(info.max_date) + (info.card ? ' (Ablauf deiner Karte)' : '');
+    el('cFrist').textContent = info.gebuehr_cents
+      ? euro(info.gebuehr_cents) + ', weil es weniger als ' + info.frist_stunden + ' Stunden bis zum Termin sind'
+      : 'kostenlos bis ' + info.frist_stunden + ' Stunden vorher' + (info.frist_stunden >= 24 ? ', bis 12 Stunden vorher 25 \u20ac, danach volle Stunde' : '');
     el('current').hidden = false;
-    if (!info.can_move) {
+    if (info.gebuehr_cents) el('moveBtn').textContent = euro(info.gebuehr_cents) + ' zahlen und verschieben';
+    if (!info.can_move && !info.gebuehr_cents) {
+      el('cFristRow').hidden = true;
       el('cLimitRow').hidden = true;
       el('blockedText').textContent = info.reason;
       el('blocked').hidden = false;
       return;
     }
-    allSlots = ((info.type === 'analyse' ? res[1].analyse_slots : res[1].slots) || []).filter(function (s) {
+    allSlots = ((info.type === 'analyse' ? res[1].analyse_slots : info.mit_analyse ? res[1].plus_slots : res[1].slots) || []).filter(function (s) {
       return s.date <= info.max_date && !(s.date === info.date && s.slotId === info.slot_id);
     });
     render();
@@ -225,7 +248,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     }).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
       .then(function (res) {
         if (res.s !== 200) {
-          btn.disabled = false; btn.textContent = 'Termin verschieben';
+          btn.disabled = false; btn.textContent = knopf();
           var e = el('error'); e.textContent = res.d.error || 'Das hat nicht geklappt.'; e.hidden = false;
           if (res.s === 409) {
             allSlots = allSlots.filter(function (s) { return !(s.date === chosen.date && s.slotId === chosen.slotId); });
@@ -234,13 +257,14 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
           window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
         }
+        if (res.d.url) { location.href = res.d.url; return; }   // weniger als 24 Stunden vorher: erst die Gebühr
         el('current').hidden = true; el('picker').hidden = true;
         el('dWhen').textContent = longDate(res.d.date) + ', ' + res.d.start + '\u2013' + res.d.end + ' Uhr';
         el('dWhere').textContent = res.d.place + ', ' + res.d.city;
         el('done').hidden = false;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       })
-      .catch(function () { btn.disabled = false; btn.textContent = 'Termin verschieben'; fail('Keine Verbindung. Bitte versuch es noch einmal.'); });
+      .catch(function () { btn.disabled = false; btn.textContent = knopf(); fail('Keine Verbindung. Bitte versuch es noch einmal.'); });
   };
 })();
 </script>

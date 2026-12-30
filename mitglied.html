@@ -16,7 +16,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="style.css?v=63">
 <link rel="stylesheet" href="gutschein.css?v=5">
-<link rel="stylesheet" href="termin.css?v=17">
+<link rel="stylesheet" href="termin.css?v=22">
 
 <link rel="stylesheet" href="kurs.css?v=3">
 <link rel="stylesheet" href="kursplan.css?v=6">
@@ -580,8 +580,8 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
   function analyseHtml() {
     var k = analyseKarte(), preis = ((S.ptSlots && S.ptSlots.prices) || {}).analyse || 0;
     if (!k && !preis) return '';
-    return '<div class="ku-box mg-hint" style="margin-top:12px"><b>K&ouml;rperanalyse' + (k ? ' ist bei deiner ' + esc(k.label) + ' dabei' : ' &middot; ' + euro(preis)) + '.</b> 30 Minuten im Forged Studio.'
-      + '<div class="ku-act" style="margin-top:12px">' + (k ? '<button type="button" class="btn btn-blitz" data-analyse="1">Termin ausw&auml;hlen</button>' : '<a class="btn btn-ghost" href="termin-buchen.html?art=analyse">K&ouml;rperanalyse buchen</a>') + ' <a class="ku-glink" href="koerperanalyse.html">Was wird gemessen?</a></div></div>';
+    return '<div class="ku-box mg-hint" style="margin-top:12px"><b>K&ouml;rperanalyse' + (k ? ' ist bei deiner ' + esc(k.label) + ' dabei' : ' &middot; ' + euro(preis)) + '.</b> ' + (k && k.analyse_im_training ? 'Sie findet auf Anfrage innerhalb deines ersten Termins im Forged Studio statt.' : '30 Minuten im Forged Studio.')
+      + '<div class="ku-act" style="margin-top:12px">' + (k && k.analyse_im_training ? '<a class="btn btn-ghost" href="https://wa.me/491776311404" target="_blank" rel="noopener">Kurz anfragen</a>' : k ? '<button type="button" class="btn btn-blitz" data-analyse="1">Termin ausw&auml;hlen</button>' : '<a class="btn btn-ghost" href="termin-buchen.html?art=analyse">K&ouml;rperanalyse buchen</a>') + ' <a class="ku-glink" href="koerperanalyse.html">Was wird gemessen?</a></div></div>';
   }
   function analyseKnopf(box) {
     var b = box.querySelector('[data-analyse]'); if (b) b.onclick = function () { ptBuchen(true); };
@@ -595,7 +595,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var nutz = ptNutzbar(), zeig = ptAnzeige(), termine = pt.termine || [];
     if (!zeig && !termine.length) {
       h += '<p class="gs-sub mg-pt-intro">Such dir ein Angebot aus. Ein Probetraining ist der leichteste Einstieg.</p>' + ptAngebote(pt.probe_moeglich !== false) + analyseHtml()
-        + '<a class="mg-konto-zeile" href="termin-buchen.html">PT-Karte mit anderer E-Mail? Code eingeben<span aria-hidden="true">&rsaquo;</span></a>';
+        + '<a class="mg-konto-zeile" href="termin-buchen.html?art=training">PT-Karte mit anderer E-Mail? Code eingeben<span aria-hidden="true">&rsaquo;</span></a>';
       box.innerHTML = h; analyseKnopf(box); return;
     }
     if (zeig) {
@@ -610,16 +610,17 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     if (termine.length) {
       var n = termine[0];
       h += '<div class="mg-sek"><h2>Dein n&auml;chster Termin</h2></div><div class="mg-pt-next"><div class="mg-pt-d">' + ptZeit(n) + '</div><div class="mg-pt-o">' + esc(n.label || 'Personal Training') + (ptOrt(n) ? ' &middot; ' + ptOrt(n) : '') + '</div>'
-        + (n.verschiebbar ? '<div class="mg-pt-btns"><a class="btn btn-ghost" href="termin-verschieben.html?id=' + encodeURIComponent(n.id) + '">Verschieben</a>' + (n.karte ? '<button type="button" class="btn btn-ghost" data-ptabs="' + esc(n.id) + '">Absagen</button>' : '') + '</div>' : '<p class="small mg-note">Verschieben und Absagen sind nicht mehr m&ouml;glich, weil weniger als 12 Stunden bis zum Termin bleiben. Bei Fragen schreib mir kurz per WhatsApp.</p>') + '</div>';
+        + (n.verschiebbar ? '<div class="mg-pt-btns"><a class="btn btn-ghost" href="termin-verschieben.html?id=' + encodeURIComponent(n.id) + '">Verschieben</a>' + (n.karte ? '<button type="button" class="btn btn-ghost" data-ptabs="' + esc(n.id) + '">Absagen</button>' : '') + '</div>' : n.gebuehr_cents ? '<div class="mg-pt-btns"><a class="btn btn-ghost" href="termin-verschieben.html?id=' + encodeURIComponent(n.id) + '">Verschieben f&uuml;r ' + euro(n.gebuehr_cents) + '</a></div><p class="small mg-note">Kostenlos ging es bis ' + n.frist_stunden + ' Stunden vorher.</p>'
+          : '<p class="small mg-note">Verschieben und Absagen sind nicht mehr m&ouml;glich, weil weniger als 12 Stunden bis zum Termin bleiben. ' + (n.frist_stunden >= 24 ? 'Kommst du nicht, wird die volle Stunde berechnet. Sag mir bitte trotzdem kurz per WhatsApp Bescheid.' : 'Bei Fragen schreib mir kurz per WhatsApp.') + '</p>') + '</div>';
       if (termine.length > 1) h += '<ul class="ku-termine mg-pt-mehr">' + termine.slice(1).map(function (t) {
         return '<li><div><div class="d">' + esc(t.label || 'Personal Training') + '</div><div class="z">' + ptZeit(t) + (t.verschiebbar ? ' <a class="ku-glink" href="termin-verschieben.html?id=' + encodeURIComponent(t.id) + '">Verschieben</a>' + (t.karte ? ' <button type="button" class="ku-glink mg-pt-lnk" data-ptabs="' + esc(t.id) + '">Absagen</button>' : '') : '') + '</div></div></li>';
       }).join('') + '</ul>';
-      h += '<p class="small mg-note">Verschieben und Absagen sind kostenlos bis 12&nbsp;Stunden vor dem Termin. Bei einer Absage kommt die Einheit zur&uuml;ck auf deine Karte und der Platz wird frei. Einen direkt bezahlten Einzeltermin sagst du bitte per WhatsApp ab: <a href="https://wa.me/491776311404">0177&nbsp;6311404</a>.</p>';
+      h += '<p class="small mg-note">Verschieben und Absagen sind kostenlos bis ' + (termine[0].frist_stunden || 12) + '&nbsp;Stunden vor dem Termin' + (termine[0].frist_stunden >= 24 ? ', bis 12&nbsp;Stunden vorher kostet Verschieben 25&nbsp;&euro;, danach wird die volle Stunde berechnet' : '') + '. Bei einer Absage kommt die Einheit zur&uuml;ck auf deine Karte und der Platz wird frei. Einen direkt bezahlten Einzeltermin sagst du bitte per WhatsApp ab: <a href="https://wa.me/491776311404">0177&nbsp;6311404</a>.</p>';
     } else if (zeig) h += '<p class="gs-sub mg-pt-intro">Du hast gerade keinen Personal-Training-Termin gebucht.</p>';
     if (nutz) h += '<button type="button" class="btn btn-blitz mg-pt-cta" data-ptbuch="1">Neuen Termin buchen</button>';
     h += analyseHtml();
     h += '<details class="mg-alt mg-pt-neu"' + (nutz ? '' : ' open') + '><summary>Neue Karte kaufen</summary>' + ptAngebote(pt.probe_moeglich !== false && !zeig) + '</details>'
-      + '<a class="mg-konto-zeile" href="termin-buchen.html">PT-Karte mit anderer E-Mail? Code eingeben<span aria-hidden="true">&rsaquo;</span></a>';
+      + '<a class="mg-konto-zeile" href="termin-buchen.html?art=training">PT-Karte mit anderer E-Mail? Code eingeben<span aria-hidden="true">&rsaquo;</span></a>';
     box.innerHTML = h;
     var cta = box.querySelector('[data-ptbuch]'); if (cta) cta.onclick = function () { ptBuchen(); };
     analyseKnopf(box);
@@ -655,6 +656,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     return Promise.all([a, b]).then(function () { renderPT(); ptStartListe(); });
   }
   function ptZu() { kaufZu(); }
+  function halb(t, d) { var m = Number(t.slice(0, 2)) * 60 + Number(t.slice(3)) + d; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); }
   function ptBuchen(analyse) {
     clear();
     var karte = analyse ? analyseKarte() : ptNutzbar(), box = el('mKauf'), pf = (S.card && S.card.profil) || {};
@@ -667,7 +669,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
       slots.forEach(function (s) { if (!tage[s.date]) { tage[s.date] = []; order.push(s.date); } tage[s.date].push(s); });
       order.sort();
       if (!order.length) { box.innerHTML = '<h3 id="kTitel">Termin buchen</h3><p>Gerade sind keine Termine frei. Schreib mir gern per WhatsApp: <a href="https://wa.me/491776311404">0177&nbsp;6311404</a>.</p><div class="ku-act"><button type="button" class="btn btn-ghost" id="ptZu">Schlie&szlig;en</button></div>'; el('ptZu').onclick = ptZu; return; }
-      var tag = order[0], wahl = null;
+      var tag = order[0], wahl = null, ern = '';   // ern: offenes Erstgespräch Ernährung davor oder danach
       var orte = {}; slots.forEach(function (s) { orte[(s.place || '') + '|' + (s.city || '')] = 1; });
       var mehrOrte = Object.keys(orte).length > 1;
       function zeichne() {
@@ -679,18 +681,23 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
             return '<button type="button" aria-pressed="' + !!(wahl && wahl.slotId === s.slotId) + '" class="mg-zeit' + (wahl && wahl.slotId === s.slotId ? ' on' : '') + '" data-slot="' + esc(s.slotId) + '"><b>' + esc(s.start) + '</b><small>' + (mehrOrte ? esc(s.place || s.city || '') : esc(s.minutes || '') + ' Min.') + '</small></button>';
           }).join('') + '</div>'
           + (wahl ? '<div class="mg-pt-sum"><b>' + esc(dl(wahl.date)) + ', ' + esc(wahl.start) + '&ndash;' + esc(wahl.end) + ' Uhr</b><span>' + esc([wahl.place, wahl.city].filter(function (x) { return x; }).join(', ')) + '</span></div>' : '')
+          + (wahl && !analyse && karte.ern_offen ? '<div class="mg-pt-ern"><b>Erstgespr&auml;ch Ern&auml;hrung dazu?</b><small>30 Minuten vor Ort, kostenlos.</small><div class="mg-zeiten">' + [['davor', 'Davor', halb(wahl.start, -30), wahl.start], ['danach', 'Danach', wahl.end, halb(wahl.end, 30)], ['', 'Sp\u00e4ter', '', '']].map(function (x) {
+            var geht = !x[0] || wahl[x[0]];
+            return '<button type="button" aria-pressed="' + (ern === x[0]) + '" class="mg-zeit' + (ern === x[0] ? ' on' : '') + '" data-ern="' + x[0] + '"' + (geht ? '' : ' disabled') + '><b>' + x[1] + '</b><small>' + (!geht ? 'nicht frei' : x[2] ? x[2] + '\u2013' + x[3] : 'andermal') + '</small></button>';
+          }).join('') + '</div></div>' : '')
           + (pf.phone ? '' : '<div class="gs-field"><label for="ptTel">Telefon</label><input id="ptTel" type="tel" autocomplete="tel"></div>')
           + '<div class="ku-act"><button type="button" class="btn btn-blitz" id="ptGo"' + (wahl ? '' : ' disabled') + '>' + (analyse ? 'Verbindlich buchen' : 'Mit Karte buchen') + '</button><button type="button" class="btn btn-ghost" id="ptZu">Abbrechen</button></div>'
-          + '<p class="small mg-note">Kostenlos verschieben bis 12&nbsp;Stunden vor dem Termin.</p>';
+          + '<p class="small mg-note">Kostenlos verschieben bis ' + (karte.frist_stunden || 12) + '&nbsp;Stunden vor dem Termin' + (karte.frist_stunden >= 24 ? ', bis 12&nbsp;Stunden vorher f&uuml;r 25&nbsp;&euro;, danach wird die volle Stunde berechnet' : '') + '.</p>';
         Array.prototype.forEach.call(box.querySelectorAll('[data-tag]'), function (b) { b.onclick = function () { tag = b.getAttribute('data-tag'); wahl = null; zeichne(); }; });
-        Array.prototype.forEach.call(box.querySelectorAll('[data-slot]'), function (b) { b.onclick = function () { wahl = zeiten.filter(function (s) { return s.slotId === b.getAttribute('data-slot'); })[0]; zeichne(); }; });
+        Array.prototype.forEach.call(box.querySelectorAll('[data-slot]'), function (b) { b.onclick = function () { wahl = zeiten.filter(function (s) { return s.slotId === b.getAttribute('data-slot'); })[0]; ern = wahl && karte.ern_offen ? (wahl.danach ? 'danach' : wahl.davor ? 'davor' : '') : ''; zeichne(); }; });
+        Array.prototype.forEach.call(box.querySelectorAll('[data-ern]'), function (b) { b.onclick = function () { ern = b.getAttribute('data-ern'); zeichne(); }; });
         el('ptZu').onclick = ptZu;
         if (S.ptMeld) { ptFehler(S.ptMeld); S.ptMeld = ''; }
         el('ptGo').onclick = function () {
           var g = el('ptGo'), tel = pf.phone || (el('ptTel') ? el('ptTel').value.trim() : '');
           if (!tel) { ptFehler('Bitte gib deine Telefonnummer an.'); return; }
           g.disabled = true; g.textContent = 'Moment \u2026';
-          fetch(API_BASE + '/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ type: analyse ? 'analyse' : 'training', voucherCode: karte.code, name: pf.name || (S.card && S.card.name) || '', email: S.email, phone: tel }, analyse ? { slotId: wahl.slotId, date: wahl.date } : { slots: [{ slotId: wahl.slotId, date: wahl.date }] })) })
+          fetch(API_BASE + '/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ type: analyse ? 'analyse' : 'training', voucherCode: karte.code, name: pf.name || (S.card && S.card.name) || '', email: S.email, phone: tel }, analyse ? { slotId: wahl.slotId, date: wahl.date } : Object.assign({ slots: [{ slotId: wahl.slotId, date: wahl.date }] }, ern ? { dazu: { ernaehrung: { art: ern, slotId: wahl.slotId, date: wahl.date } } } : {}))) })
             .then(function (r) { return r.json().then(function (x) { return { s: r.status, d: x }; }); })
             .then(function (r) {
               if (r.s === 200) { ptZu(); note('<b>Gebucht.</b> ' + esc(dl(wahl.date)) + ', ' + esc(wahl.start) + ' Uhr. Die Best&auml;tigung kommt per Mail.'); ladePT(); return; }

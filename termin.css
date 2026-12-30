@@ -411,3 +411,323 @@ html:not(.wahl) .slot-hero .hero-sub{display:none}
 }
 .tk-mehr summary{text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;display:block;padding:0;border:0}
 .tk-mehr summary::after,.tk-mehr summary::before{content:none}
+
+/* ---------- Buchung wie im Shop (30.12.2026): ein Schritt je Paket, Warenkorb, Vorschläge ---------- */
+/* Leiste oben: alle Schritte mit Namen, auch am Handy */
+.tk-weg{gap:0;align-items:stretch;padding-top:0;padding-bottom:0}
+.tk-weg .tk-step{flex:1 1 0;min-width:0;justify-content:center;gap:10px;padding:15px 6px 13px;border-bottom:4px solid var(--line);
+  font-size:14px;letter-spacing:.03em;line-height:1.15;text-align:left}
+.tk-weg .tk-step .n{width:28px;height:28px;flex:0 0 28px;font-weight:800}
+.tk-weg .tk-step.is-done{border-bottom-color:rgba(239,185,46,.5)}
+.tk-weg .tk-step.is-now{border-bottom-color:var(--blitz);color:var(--blitz)}
+@media(max-width:820px){
+  .tk-weg{padding-left:8px;padding-right:8px}
+  .tk-weg .tk-step{flex-direction:column;justify-content:flex-start;gap:5px;padding:9px 1px 7px;font-size:10.5px;letter-spacing:0;text-align:center;text-transform:none;font-weight:700}
+  .tk-weg .tk-step .n{width:24px;height:24px;flex:0 0 24px;font-size:12px}
+  .tk-weg .tk-step.is-done .n{font-size:0}
+  .tk-weg .tk-step:not(.is-now) .l{display:block}
+}
+
+/* Kopf je Paket: Foto und großer Name, damit klar ist, wozu die Preise gehören */
+.tk-kopf{position:relative;overflow:hidden;margin:-38px -32px 24px;min-height:190px;display:flex;align-items:flex-end;border-bottom:3px solid var(--blitz)}
+.tk-kopf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tk-kopf::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#15171C 8%,rgba(21,23,28,.82) 45%,rgba(21,23,28,.12))}
+.tk-kopf-t{position:relative;z-index:1;padding:24px 32px 22px}
+.tk-kopf-n{display:block;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--blitz)}
+.gs-form .tk-kopf h2{font-size:clamp(34px,4.4vw,52px);line-height:1.08;margin:6px 0 0}
+.tk-kopf p{margin:8px 0 0;font-size:16px;line-height:1.45;color:var(--bone);max-width:46ch}
+.tk-kopf p b{color:var(--blitz);font-weight:700}
+.tk-kopf.is-schlank{min-height:0;margin:0 0 18px;border:0;overflow:visible}
+.tk-kopf.is-schlank::after{content:none}
+.tk-kopf.is-schlank .tk-kopf-t{padding:0}
+.gs-form .tk-kopf.is-schlank h2{font-size:clamp(26px,3.4vw,38px)}
+.tk-hilfe{margin:20px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+.tk-hilfe a{color:var(--blitz);text-decoration:underline;text-underline-offset:3px}
+.tk-zurueck{display:inline-block;margin:20px 22px 0 0;padding:8px 0;background:none;border:0;cursor:pointer;font:inherit;font-size:14px;color:var(--muted)}
+.tk-zurueck:hover{color:var(--blitz)}
+.tk-ohne{text-decoration:underline;text-underline-offset:3px}
+
+/* Kacheln: vier Angebote nebeneinander */
+@media(min-width:821px){
+  #ptTypes{grid-template-columns:repeat(4,1fr)}
+  #ptTypes .tk-type{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;padding-top:30px}
+  #ptTypes .tk-type[hidden]{display:none}
+  #ptTypes .tk-inkl{margin-top:auto}
+  #ptTypes .tk-inkl{position:relative;top:4px}
+  #ptTypes .tk-type-desc{margin-bottom:14px}
+}
+.tk-kasse-r p.small{font-size:13px!important;line-height:1.5;color:var(--muted)}
+.tk-mehr summary{font-family:var(--body)}
+.tk-kk{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tk-inkl{display:inline-block;margin-top:12px;padding:6px 10px;background:var(--blitz);color:#15171C;font-size:12.5px;font-weight:800;line-height:1.25}
+
+/* Körperanalyse: dazunehmen oder schon dabei */
+.tk-zusatz{grid-column:1/-1}
+.tk-zk{position:relative;display:flex;align-items:center;gap:16px;border:1px dashed rgba(239,185,46,.7);background:rgba(239,185,46,.06);padding:16px 18px;cursor:pointer}
+.tk-zk:hover{border-style:solid}
+.tk-zk.on,.tk-zk.is-inkl{border-style:solid;border-color:var(--blitz);background:rgba(239,185,46,.12)}
+.tk-zk.is-inkl{cursor:default}
+.tk-zk input{position:absolute;opacity:0;width:1px;height:1px}
+.tk-zk:has(input:focus-visible){outline:3px solid var(--blitz);outline-offset:3px}
+.tk-zk-h{flex:0 0 32px;width:32px;height:32px;border:2px solid var(--blitz);display:flex;align-items:center;justify-content:center}
+.tk-zk-h svg{width:20px;height:20px;color:#15171C;opacity:0}
+.tk-zk.on .tk-zk-h,.tk-zk.is-inkl .tk-zk-h{background:var(--blitz)}
+.tk-zk.on .tk-zk-h svg,.tk-zk.is-inkl .tk-zk-h svg{opacity:1}
+.tk-zk-t{flex:1;min-width:0}
+.tk-zk-t b{display:block;font-size:17px;line-height:1.3;color:var(--bone)}
+.tk-zk-t span{display:block;margin-top:3px;font-size:14px;line-height:1.45;color:var(--muted)}
+.tk-zk-p{font-family:var(--display);font-size:26px;line-height:1.1;color:var(--blitz);white-space:nowrap}
+.tk-zk-p s,.tk-po-p s{font-size:.72em;color:#7c818b;margin-right:8px}
+
+/* Zeit fürs Erstgespräch */
+.tk-dz-wahl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tk-dz-wahl:empty{display:none}
+.tk-dzw{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--bone);padding:14px 16px;cursor:pointer;font:inherit}
+.tk-dzw:hover{border-color:var(--bone)}
+.tk-dzw.on{border-color:var(--blitz);background:rgba(239,185,46,.09)}
+.tk-dzw .h{display:block;font-size:16px;font-weight:700}
+.tk-dzw.on .h{color:var(--blitz)}
+.tk-dzw .d{display:block;margin-top:2px;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.tk-dz-zeit{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin-bottom:12px}
+.tk-dz-zeit select{width:100%;min-width:0;min-height:50px;padding:0 10px;font:inherit;font-size:16px;color:var(--bone);background:#15171C;border:1px solid var(--line);border-radius:0}
+.tk-ernwahl .small{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+
+/* Kasse: links Vorschläge und Daten, rechts der Warenkorb */
+.tk-kasse{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+.tk-kasse[hidden]{display:none}
+.tk-kasse-l{display:grid;gap:22px}
+.tk-kasse .gs-form{padding:28px 26px}
+.tk-kasse .gs-form h2{margin:0 0 18px;line-height:1.15}
+.tk-kasse-r{border-color:rgba(239,185,46,.55);position:sticky;top:calc(var(--navh,72px) + 74px)}
+.tk-po{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+.tk-po:first-child{border-top:0;padding-top:0}
+.tk-po img{flex:0 0 60px;width:60px;height:60px;object-fit:cover}
+.tk-po-t{flex:1;min-width:0}
+.tk-po-t b{display:block;font-size:15.5px;line-height:1.3;color:var(--bone)}
+.tk-po-t span{display:block;margin-top:2px;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.tk-po-p{font-size:16px;font-weight:700;white-space:nowrap}
+.tk-po-k{display:flex;gap:16px;margin-top:4px}
+.tk-po-k button{background:none;border:0;padding:4px 0;cursor:pointer;font:inherit;font-size:13px;color:var(--blitz);text-decoration:underline;text-underline-offset:3px}
+.tk-po.is-ab .tk-po-t b,.tk-po.is-ab .tk-po-p{color:#7fd18a}
+.tk-kasse-r #voucherField{border-top:1px solid var(--line);padding-top:16px;margin:4px 0 0}
+.tk-kasse-r .tk-voucher input{min-width:0}
+.tk-summe{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.tk-summe span{font-size:16px;font-weight:700}
+.tk-summe b{font-family:var(--display);font-weight:400;font-size:42px;line-height:1.05;color:var(--blitz);text-align:right}
+.tk-gut{list-style:none;margin:12px 0 0;padding:0}
+.tk-gut li{position:relative;padding:3px 0 3px 22px;font-size:13.5px;line-height:1.45;color:#c9cbd0}
+.tk-gut li::before{content:"\2713";position:absolute;left:0;color:var(--blitz);font-weight:800}
+.tk-kaufen{width:100%;min-height:58px;justify-content:center;text-align:center}
+.tk-kaufen:disabled{opacity:.6}
+.tk-sicher{margin-top:10px;font-size:12px;line-height:1.5;color:var(--muted);text-align:center}
+.tk-vor{border-color:rgba(239,185,46,.55)}
+.tk-vk{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:6px 16px;align-items:center;border:1px solid var(--line);background:var(--bg);margin-top:12px;padding-right:16px}
+.tk-vk:first-child{margin-top:0}
+.tk-vk.on{border-color:var(--blitz)}
+.tk-vk img{width:96px;height:100%;min-height:96px;object-fit:cover;object-position:38% 50%}
+.tk-vk-t{padding:14px 0}
+.tk-vk-t b{display:block;font-size:16px;line-height:1.3;color:var(--bone)}
+.tk-vk-t span{display:block;margin-top:3px;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.tk-vk-k{display:grid;gap:8px;justify-items:stretch;padding:12px 0}
+.tk-vk-k button{min-height:42px;padding:8px 14px;border:1px solid var(--blitz);background:none;color:var(--blitz);cursor:pointer;font:inherit;font-size:14px;font-weight:700;white-space:nowrap}
+.tk-vk-k button.on{background:var(--blitz);color:#15171C}
+@media(hover:hover){.tk-vk-k button:hover{background:var(--blitz);color:#15171C}}
+.tk-vk-k button.weg{border-color:transparent;min-height:32px;padding:4px 0;font-weight:400;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.tk-vk-k button.weg:hover{background:none;color:var(--blitz)}
+.tk-vk-m .tk-dz-wahl:empty{display:none}
+.tk-vk-m{grid-column:1/-1;padding:4px 0 14px 16px}
+
+/* Leiste unten: Warenkorb mit laufender Summe */
+.tk-korb{position:sticky;bottom:0;z-index:35;display:flex;align-items:center;gap:22px;border:1px solid var(--blitz);background:#1B1E25;padding:14px 20px;box-shadow:0 -14px 30px rgba(10,11,14,.55)}
+.tk-korb[hidden]{display:none}
+.tk-korb-t{flex:1;min-width:0}
+.tk-korb-t b{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tk-korb-t span{display:block;margin-top:2px;font-size:16px;font-weight:700;line-height:1.35;color:var(--bone)}
+.tk-korb-p{font-family:var(--display);font-size:34px;line-height:1.1;color:var(--blitz);white-space:nowrap}
+.tk-korb .btn{min-width:230px;justify-content:center;text-align:center}
+.tk-korb .btn:disabled{opacity:.45;cursor:default}
+.wahl-section .aw-g{margin-top:18px}
+
+@media(max-width:980px){.tk-kasse{grid-template-columns:minmax(0,1fr)}.tk-kasse-r{position:static}}
+@media(max-width:820px){
+  .tk-section{padding-bottom:0}
+  .tk-kopf{margin:-20px -16px 14px;min-height:122px}
+  .tk-kopf img{left:30%;width:70%}
+  .tk-kopf::after{background:linear-gradient(90deg,#15171C 32%,rgba(21,23,28,.72) 62%,rgba(21,23,28,.2))}
+  .tk-kopf-t{padding:14px 16px 13px}
+  .tk-kopf-n{font-size:12px;letter-spacing:.06em}
+  .gs-form .tk-kopf h2{font-size:31px;margin-top:3px}
+  .tk-kopf p{margin-top:4px;font-size:14px;line-height:1.4}
+  .tk-kopf.is-schlank{margin:0 0 12px}
+  .gs-form .tk-kopf.is-schlank h2{font-size:25px}
+  .tk-zurwahl{margin-bottom:10px}
+  .tk-kk{grid-template-columns:1fr;gap:10px}
+  .tk-type:has(.tk-flag) .tk-flag{grid-row:1;grid-column:1}
+  .tk-type:has(.tk-flag) .tk-type-price{grid-row:1/span 3}
+  .tk-type .tk-inkl{grid-column:1/-1;justify-self:start;margin-top:8px;padding:4px 8px}
+  .tk-zusatz{margin-top:-4px}
+  .tk-zk{gap:12px;padding:12px 14px}
+  .tk-zk-h{flex-basis:28px;width:28px;height:28px}
+  .tk-zk-t b{font-size:15.5px}
+  .tk-zk-t span{font-size:13px;line-height:1.4}
+  .tk-zk-p{font-size:22px;text-align:right}
+  .tk-zk-p s{display:block;margin:0;font-size:15px}
+  .tk-kasse,.tk-kasse-l{gap:14px}
+  .tk-kasse .gs-form{padding:18px 16px}
+  .tk-kasse .gs-form h2{margin:0 0 12px}
+  .tk-vk{grid-template-columns:76px minmax(0,1fr);gap:0 12px;padding-right:12px;margin-top:10px}
+  .tk-vk img{width:76px;grid-row:1/3}
+  .tk-vk-t{padding:10px 0 8px}
+  .tk-vk-t b{font-size:15px}
+  .tk-vk-t span{font-size:13px;line-height:1.4}
+  .tk-vk-k{display:flex;flex-wrap:wrap;padding:0 0 12px}
+  .tk-vk-k button{font-size:13.5px;padding:8px 11px}
+  .tk-vk-m{padding:0 0 12px 12px}
+  .tk-korb{margin:0 -16px;border-left:0;border-right:0;border-bottom:0;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+  .tk-korb-t{display:none}
+  .tk-korb-p{font-size:28px}
+  .tk-korb-p::before{content:"Warenkorb";display:block;font-family:var(--body);font-size:11px;letter-spacing:.03em;color:var(--muted);margin-bottom:2px}
+  .tk-korb .btn{flex:1;min-width:0;min-height:50px;padding-left:10px;padding-right:10px}
+}
+@media(max-width:360px){.tk-dz-wahl{grid-template-columns:1fr}.tk-weg .tk-step{font-size:9.8px}}
+
+/* ---------- Rückmeldung vom 30.12.2026: klarer Kopf der Terminwahl, Gespräch vor oder nach dem Training, Termine einklappen ---------- */
+.tk-banner{display:flex;align-items:center;gap:18px;margin:-38px -32px 22px;padding:22px 32px;background:var(--blitz);color:#15171C}
+.tk-banner svg{flex:0 0 46px;width:46px;height:46px}
+.tk-banner span{display:block;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.gs-form .tk-banner h2{margin:4px 0 0;font-size:clamp(27px,3.2vw,40px);line-height:1.1;color:#15171C}
+.tk-frag{display:flex;align-items:center;gap:12px;font-size:15px}
+.tk-wa{flex:0 0 46px;width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--blitz);color:var(--blitz)}
+.tk-wa svg{width:26px;height:26px}
+.tk-wa:hover{background:var(--blitz);color:#15171C}
+.tk-dz-ort{margin:0 0 14px}
+.tk-dz-ort[hidden]{display:none}
+.tk-dz-f{margin:4px 0 8px;font-size:15px;font-weight:700;color:var(--bone)}
+.tk-dz-tage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tk-dz-tage[hidden]{display:none}
+.tk-dz-tage .tk-dzw{padding:10px 12px}
+.tk-dz-tage .tk-dzw .h{font-size:14.5px}
+.tk-dz-seite{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tk-dzw:disabled{opacity:.42;cursor:default;border-color:var(--line)}
+
+.tk-dz-info{margin:0 0 14px;padding:12px 14px;border-left:3px solid var(--blitz);background:rgba(239,185,46,.08);font-size:14.5px;line-height:1.5;color:var(--bone)}
+.tk-dz-info[hidden]{display:none}
+.tk-po-d{margin-top:4px}
+.tk-po-d summary{font-family:var(--body);text-transform:none;letter-spacing:0;border:0;display:inline-flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;list-style:none;font-size:13.5px;font-weight:700;color:var(--blitz)}
+.tk-po-d summary::-webkit-details-marker{display:none}
+.tk-po-d summary::after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.tk-po-d[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.tk-po-d ol{margin:4px 0 6px;padding:0 0 0 20px;font-size:13.5px;line-height:1.6;color:#c9cbd0}
+@media(max-width:820px){
+  .tk-banner{gap:12px;margin:-20px -16px 14px;padding:13px 16px}
+  .tk-banner svg{flex-basis:34px;width:34px;height:34px}
+  .tk-banner span{font-size:12px;letter-spacing:.05em}
+  .gs-form .tk-banner h2{font-size:23px;margin-top:2px}
+  .tk-dz-tage{grid-template-columns:1fr 1fr}
+  .tk-dzw{padding:12px}
+  .tk-frag{margin-top:16px}
+}
+
+/* Nach der Wahl steht nur noch das eigene Paket da */
+.tk-andere{display:none;justify-self:start;grid-column:1/-1}
+#ptTypes.is-eins .tk-type:not(.on),#ptTypes.is-eins .tk-inkl{display:none}
+.tk-types.is-eins .tk-andere{display:inline-block}
+@media(min-width:821px){#ptTypes.tk-types.is-eins{grid-template-columns:minmax(0,420px)}}
+@media(max-width:820px){#ptTypes [data-spar]{display:none}}
+@media(max-width:680px){.tk-ways{grid-template-columns:1fr 1fr}}
+
+/* ---------- Kasse aufgeräumt (30.12.2026): Daten zuerst, Hinweise am Feld, Freiwilliges eingeklappt ---------- */
+.tk-kurz{display:none}
+.tk-fehl{margin:8px 0 14px!important;padding:10px 14px;background:rgba(226,87,76,.14);border-left:3px solid #E2574C;color:#FFC9C4!important;font-size:15px!important;line-height:1.4}
+input.tk-falsch{border-color:#E2574C!important}
+.gs-check.tk-falsch+.tk-fehl{margin-top:18px!important}
+.gs-check.tk-falsch{outline:2px solid #E2574C;outline-offset:8px}
+.tk-kasse #consentBox{gap:13px}
+.tk-kasse #consentBox input{width:24px;height:24px;margin-top:0}
+.tk-kasse #consentBox label{font-size:13.5px;line-height:1.5;color:#c9cbd0;cursor:pointer}
+.tk-kasse .tk-notiz>summary,.tk-kasse .tk-code>summary{font-size:15px;padding:10px 0;color:var(--bone)}
+.tk-kasse .tk-notiz .gs-field{margin:8px 0 0}
+.tk-kasse .tk-code .tk-voucher{margin-top:6px}
+@media(max-width:980px){
+  .tk-kurz{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:12px 16px;background:var(--card,#1D2027);border:1px solid rgba(239,185,46,.55);color:var(--bone);font:inherit;text-align:left;cursor:pointer}
+  .tk-kurz b{display:block;font-size:15px;line-height:1.35}
+  .tk-kurz small{display:block;margin-top:2px;font-size:13px;color:var(--muted);text-decoration:underline}
+  .tk-kurz strong{flex:none;font-family:var(--display);font-weight:400;font-size:26px;color:var(--blitz)}
+  #korbBox{scroll-margin-top:calc(var(--navh,72px) + 74px)}
+}
+/* Am Handy zählt der Schritt, nicht das Kopfbild: Kalender und Pakete stehen sofort im Blick */
+@media(max-width:899px){html:not(.wahl) .slot-hero{display:none}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tk-kasse .tk-mails{border:0;background:none;padding:14px 0 0;margin-top:14px;border-top:1px solid var(--line)}
+.tk-kasse .tk-mails p.tk-mails-werb{border:0;padding:0;margin-top:8px}
+.tk-kasse .tk-mails-title{display:none}
+.tk-kasse details.tk-mehr{border:0;padding:0;margin:0}
+.tk-kasse .tk-code>summary{text-align:left;color:var(--muted)}
+.tk-kasse-r #voucherField{padding:4px 0 0;margin:0}
+.tk-kasse .gs-row .gs-field{margin-bottom:0}
+.tk-kasse .gs-row{gap:16px;margin-bottom:18px}
+@media(max-width:680px){
+  .tk-loc{grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;padding:10px}
+  .tk-loc-media{aspect-ratio:4/3}
+  .tk-loc-note{display:none}
+}
+.tk-kasse-r .tk-summe{white-space:nowrap}
+
+/* ---------- Rückmeldung 30.12.2026 (2): Termin bestätigen, Kurse mitbuchen, Symbole statt Text ---------- */
+.tk-time{position:relative}
+.tk-ok{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:#1F9D55;color:#fff;display:grid;place-items:center}
+.tk-ok svg{width:15px;height:15px}
+.tk-sheet{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:18px}
+.tk-sheet[hidden]{display:none}
+.tk-sheet-bg{position:absolute;inset:0;background:rgba(10,11,14,.72)}
+.tk-sheet-box{position:relative;width:100%;max-width:440px;background:var(--panel);border:1px solid var(--blitz);padding:28px 26px 24px;text-align:center}
+.tk-sheet-e{font-size:15px;font-weight:700;color:var(--blitz)}
+.tk-sheet-box h3{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.15;text-transform:uppercase;margin:8px 0 6px}
+.tk-sheet-box p{margin:0;font-size:16px;color:#c9cbd0}
+.tk-sheet-k{display:grid;gap:10px;margin-top:22px}
+.tk-sheet-k .btn{width:100%;min-height:50px;justify-content:center;text-align:center}
+.tk-sheet-ok{display:none;width:64px;height:64px;margin:0 auto 12px}
+.tk-sheet-ok circle{fill:#1F9D55}
+.tk-sheet-ok path{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:0}
+.tk-sheet.is-ok .tk-sheet-ok{display:block;animation:tkPop .3s ease-out}
+.tk-sheet.is-ok .tk-sheet-ok path{animation:tkHaken .35s .12s ease-out backwards}
+.tk-sheet.is-ok .tk-sheet-e{color:#4CC985}
+.tk-sheet.is-ok .tk-sheet-box{border-color:#1F9D55}
+@keyframes tkPop{from{transform:scale(.6);opacity:0}}
+@keyframes tkHaken{from{stroke-dashoffset:40}}
+@media(prefers-reduced-motion:reduce){.tk-sheet.is-ok .tk-sheet-ok,.tk-sheet.is-ok .tk-sheet-ok path{animation:none}}
+@media(max-width:600px){.tk-sheet{align-items:flex-end;padding:0}.tk-sheet-box{max-width:none;border-width:1px 0 0;padding:24px 18px calc(18px + env(safe-area-inset-bottom))}}
+#plusHier{margin:0 0 16px}
+#plusHier .tk-zk{margin:0}
+.tk-spaeter{margin:0 0 18px;font-size:14.5px;line-height:1.5;color:#c9cbd0}
+.tk-spaeter a{color:var(--blitz);text-decoration:underline;text-underline-offset:3px}
+.tk-kw{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.tk-kw-t{font-size:17px;color:var(--bone)}
+.tk-kw-p{margin:4px 0 14px;font-size:14.5px;line-height:1.5;color:#c9cbd0}
+#kwListe{display:grid;gap:8px}
+.tk-kw-k{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:4px 14px;align-items:center;width:100%;padding:11px 14px;border:1px solid var(--line);background:var(--bg);color:var(--bone);font:inherit;text-align:left;cursor:pointer}
+.tk-kw-k .z b{display:block;font-size:15px}
+.tk-kw-k .z span{display:block;font-size:13px;color:var(--muted)}
+.tk-kw-k .n{font-size:15px;line-height:1.35}
+.tk-kw-k .n small{display:block;font-size:12.5px;color:var(--blitz)}
+.tk-kw-k .w{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--blitz);white-space:nowrap}
+.tk-kw-k .w svg{width:16px;height:16px}
+.tk-kw-k.on{border-color:#1F9D55;background:rgba(31,157,85,.14)}
+.tk-kw-k.on .w{color:#4CC985}
+.tk-kw-k:disabled{opacity:.45;cursor:default}
+#kwMehr{margin-top:12px;color:var(--blitz);text-decoration:underline;font-size:14px}
+.tk-vk .tk-kw{margin-top:0;padding-top:12px}
+.tk-kasse .tk-recht{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 18px}
+.tk-recht a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.tk-sicher img{display:block;width:100%;max-width:330px;height:auto;margin:16px auto 0}
+.tk-google{display:flex;align-items:center;justify-content:center;gap:9px;margin:18px 0 0}
+.tk-google img{width:24px;height:24px}
+.tk-google b{font-size:19px;color:var(--bone)}
+.tk-google i{font-style:normal;font-size:19px;letter-spacing:.05em;color:#FBBC05}
+@media(max-width:600px){.tk-kw-k{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px}.tk-kw-k .z{grid-row:1}.tk-kw-k .n{grid-row:2;grid-column:1}.tk-kw-k .w{grid-row:1/span 2;grid-column:2}.tk-vk[data-v=kurse] .tk-vk-m{grid-column:1/-1}}
+
+/* Von einer Bereichsseite (?wahl=): ohne Foto, damit alle Bereiche und der Knopf auf einen Blick da sind */
+html.wahl.wahl-vor .slot-hero{display:none}
+@media(max-width:899px){html.wahl.wahl-vor .wahl-section{padding-top:26px}}
+.wahl-section h2+.aw-hin{margin-top:-14px}
+@media(max-width:899px){.wahl-section h2+.aw-hin{margin-top:-8px}}

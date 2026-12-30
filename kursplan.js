@@ -5,6 +5,7 @@
      daten:    Antwort von GET /api/kurse (oder null, solange noch nichts da ist),
      onBuchen: function (kurs, termin) { … }   // Klick auf „Kurs buchen“
      tag:      'YYYY-MM-DD' (optional, vorausgewählter Tag)
+     gewaehlt: 'kurs|datum' (optional, bekommt den grünen Haken), knopf: Text auf dem Knopf (optional)
    })
    Ohne aktive Kurse zeigt der Plan trotzdem die Tage – mit dem Hinweis, dass der Kursplan bald steht. */
 (function () {
@@ -135,15 +136,15 @@
         html += '<div class="kp-leer">An diesem Tag gibt es keine Kurse.' + (n ? '<br><button type="button" class="btn btn-ghost btn-sm" data-kp-tag="' + n + '">Nächster Kurstag: ' + kurz(n) + '</button>' : '') + '</div>';
       } else {
         html += '<div class="kp-zeilen">' + liste.map(function (x) {
-          var k = x.k, t = x.t, tags = opts.karte ? [] : moeglich(k, t);
-          return '<div class="kp-zeile' + (t.abgesagt ? ' aus' : '') + '">' + bild(k)
+          var k = x.k, t = x.t, an = !!opts.gewaehlt && opts.gewaehlt === k.id + '|' + t.datum;
+          return '<div class="kp-zeile' + (t.abgesagt ? ' aus' : '') + (an ? ' an' : '') + '">' + bild(k)
             + '<div class="kp-zeit-box"><div class="kp-zeit">' + esc(t.start) + ' – ' + esc(t.ende) + '</div>'
             + '</div>'
             + '<div class="kp-name"><b>' + esc(k.titel) + '</b><span>' + esc(k.kategorie ? k.kategorie + ' · ' : '') + 'mit ' + esc(k.anbieterin) + '</span>'
             + (kurzText(k) ? '<p class="kp-kurz">' + esc(kurzText(k)) + '</p>' : '')
             + '<button type="button" class="kp-mehr-btn" data-kp-mehr="' + esc(k.id + '|' + t.datum) + '" aria-expanded="' + (S.offen === k.id + '|' + t.datum) + '">' + (S.offen === k.id + '|' + t.datum ? 'Weniger' : 'Mehr erfahren') + '</button></div>'
             + '<div class="kp-ort"><b>' + esc(ortText(k)) + '</b>' + (k.raum ? '<span class="kp-raum">' + esc(k.raum) + '</span>' : '') + '</div>'
-            + '<div class="kp-aktion">' + pill(t) + (t.abgesagt ? '' : '<button type="button" class="btn btn-blitz btn-sm" data-kp-buchen="' + esc(k.id + '|' + t.datum) + '">' + (opts.karte ? 'Mit Karte buchen' : 'Kurs buchen') + '</button>') + '</div>'
+            + '<div class="kp-aktion">' + pill(t) + (t.abgesagt ? '' : '<button type="button" class="btn ' + (an ? 'kp-an' : 'btn-blitz') + ' btn-sm" data-kp-buchen="' + esc(k.id + '|' + t.datum) + '">' + (an ? '&#10003; Gew&auml;hlt' : opts.karte ? 'Mit Karte buchen' : opts.knopf && t.frei < 1 ? 'Warteliste' : opts.knopf || 'Kurs buchen') + '</button>') + '</div>'
             + (S.offen === k.id + '|' + t.datum ? mehrBox(k) : '') + '</div>';
         }).join('') + '</div>';
       }
