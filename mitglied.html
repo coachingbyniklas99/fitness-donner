@@ -595,7 +595,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var nutz = ptNutzbar(), zeig = ptAnzeige(), termine = pt.termine || [];
     if (!zeig && !termine.length) {
       h += '<p class="gs-sub mg-pt-intro">Such dir ein Angebot aus. Ein Probetraining ist der leichteste Einstieg.</p>' + ptAngebote(pt.probe_moeglich !== false) + analyseHtml()
-        + '<a class="mg-konto-zeile" href="termin-buchen.html">PT-Karte mit anderer E-Mail? Code eingeben<span aria-hidden="true">&rsaquo;</span></a>';
+        + '<a class="mg-konto-zeile" href="termin-buchen.html?art=training">PT-Karte mit anderer E-Mail? Code eingeben<span aria-hidden="true">&rsaquo;</span></a>';
       box.innerHTML = h; analyseKnopf(box); return;
     }
     if (zeig) {
@@ -620,7 +620,7 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     if (nutz) h += '<button type="button" class="btn btn-blitz mg-pt-cta" data-ptbuch="1">Neuen Termin buchen</button>';
     h += analyseHtml();
     h += '<details class="mg-alt mg-pt-neu"' + (nutz ? '' : ' open') + '><summary>Neue Karte kaufen</summary>' + ptAngebote(pt.probe_moeglich !== false && !zeig) + '</details>'
-      + '<a class="mg-konto-zeile" href="termin-buchen.html">PT-Karte mit anderer E-Mail? Code eingeben<span aria-hidden="true">&rsaquo;</span></a>';
+      + '<a class="mg-konto-zeile" href="termin-buchen.html?art=training">PT-Karte mit anderer E-Mail? Code eingeben<span aria-hidden="true">&rsaquo;</span></a>';
     box.innerHTML = h;
     var cta = box.querySelector('[data-ptbuch]'); if (cta) cta.onclick = function () { ptBuchen(); };
     analyseKnopf(box);
