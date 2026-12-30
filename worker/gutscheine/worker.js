@@ -544,12 +544,14 @@ async function handleSlots(env) {
         const startsAt = berlinToUtc(date, s.start).getTime();
         if (startsAt < earliest || startsAt > latest) continue;
         if (overlapsAny(s, busy)) continue;
+        if (!overlapsAny(dazuFensterDanach(s), busy)) s.danach = true;   // DAZU-HOOK: halbe Stunde danach ist frei
         liste.push(s);
       }
     }
   }
 
   return json({
+    dazu: await dazuAngebot(env, taken),   // DAZU-HOOK
     slots: out,
     analyse_slots: analyse,
     locations: LOCATIONS,
@@ -585,6 +587,7 @@ async function takenState(env, fromDate, toDate) {
   ]);
   for (const k of s.keys) blocked.add(k.name.slice('block:'.length));
   for (const k of bs.keys) {
+    if (freed[k.name] && !(await env.VOUCHERS.get(k.name))) continue;   // DAZU-HOOK: gerade freigegeben
     // blockslot:<datum>:<ort>-<hhmm>-<dauer>
     const m = /^blockslot:(\d{4}-\d{2}-\d{2}):[a-z]+-(\d{4})-(\d+)$/.exec(k.name);
     if (!m) continue;
@@ -619,6 +622,242 @@ function slotPrefix(city) {
   return String(city).toLowerCase()
     .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
     .replace(/[^a-z]/g, '').slice(0, 6);
+}
+
+/* ------------------------------------------------------------------ */
+/* DAZU-HOOK: Kurskarte und Erstgespräch Ernährung gleich mitbuchen     */
+/* ------------------------------------------------------------------ */
+/* Personal Training, Karte oder Körperanalyse und dazu
+ *   - eine Kurskarte (5er/10er): zweite Position in derselben Stripe-Zahlung, danach entsteht die Karte wie sonst auch
+ *   - ein kostenloses Erstgespräch Ernährung (30 Minuten): direkt nach dem Training oder als Video-Gespräch.
+ *     Es sperrt nur die Zeit (blockslot:…) und steht als "dazu" an der Buchung bzw. Karte.
+ * Verträge über PLUS, PRO oder den Online-Kurs entstehen hier nicht, die schließt die Person direkt mit Foodiary. */
+
+const DAZU_MINUTEN = 30;
+/* Zeiten für das Video-Gespräch, gleich wie die Verfügbarkeit in Foodiary (Stand 30.12.2026). Wochentag 1 = Montag */
+const DAZU_VIDEO_ZEITEN = {
+  1: [['18:30', '21:00']],
+  2: [['08:00', '11:00']],
+  3: [['12:00', '16:00']],
+  4: [['10:00', '11:00'], ['13:30', '15:30']],
+  5: [['09:00', '12:00']],
+};
+const DAZU_VIDEO_TAGE = 28;   // so weit im Voraus wählbar
+const DAZU_LEAD_LINK = 'https://coach.foodiary.app/dashboard/leads/all';
+
+async function dazuAngebot(env, taken) {
+  const s = await kursSettings(env, 'niklas');
+  const cfg = await liveConfig(env);
+  const ab = Date.now() + cfg.bookingLeadHours * 3600e3;
+  const zeiten = [];
+  for (let i = 0; i <= Math.min(DAZU_VIDEO_TAGE, cfg.bookingHorizonDays); i++) {
+    const date = isoDate(new Date(Date.now() + i * 864e5));
+    if (taken.blocked.has(date)) continue;
+    const busy = taken.busy.get(date) || [];
+    for (const z of dazuVideoZeiten(date)) {
+      if (berlinToUtc(date, z.start).getTime() < ab || overlapsAny(z, busy)) continue;
+      zeiten.push(z);
+    }
+  }
+  return {
+    kurskarten: Object.keys(s.karten).map((art) => ({ art, label: s.karten[art].label, termine: s.karten[art].termine, cents: s.karten[art].cents })),
+    ernaehrung: { minuten: DAZU_MINUTEN, video: zeiten },
+  };
+}
+
+/** Halbe Stunden für das Video-Gespräch an einem Tag, ohne Rücksicht auf Belegung. */
+function dazuVideoZeiten(date) {
+  const tag = new Date(date + 'T12:00:00Z').getUTCDay();
+  const out = [];
+  for (const [von, bis] of DAZU_VIDEO_ZEITEN[tag] || []) {
+    for (let m = toMinutes(von); m + DAZU_MINUTEN <= toMinutes(bis); m += DAZU_MINUTEN) {
+      const start = fromMinutes(m);
+      out.push({ date, start, end: fromMinutes(m + DAZU_MINUTEN), slotId: `ernaehrung-${start.replace(':', '')}-${DAZU_MINUTEN}` });
+    }
+  }
+  return out;
+}
+
+function dazuFensterDanach(slot) {
+  const von = toMinutes(slot.end);
+  return { start: slot.end, end: fromMinutes(von + DAZU_MINUTEN) };
+}
+
+/** Prüft die Zusatzwünsche. trainings = Termine dieser Buchung, nurVideo = Kartenkauf (kein fester Termin nötig). */
+async function dazuPruefen(env, wunsch, person, trainings, nurVideo) {
+  const leer = { cents: 0, merk: null, kurs: null };
+  if (!wunsch || typeof wunsch !== 'object') return leer;
+  const cfg = await liveConfig(env);
+  const merk = {};
+  let kurs = null, cents = 0;
+
+  if (wunsch.ernaehrung) {
+    const w = wunsch.ernaehrung;
+    let ern;
+    if (w.art === 'danach' && !nurVideo) {
+      const t = trainings[0];
+      const f = dazuFensterDanach(t);
+      ern = { art: 'danach', date: t.date, start: f.start, end: f.end, ort: `${t.place}, ${t.city}` };
+    } else if (w.art === 'video') {
+      const date = String(w.date || '').slice(0, 10);
+      const slot = /^\d{4}-\d{2}-\d{2}$/.test(date) && dazuVideoZeiten(date).find((x) => x.slotId === w.slotId);
+      if (!slot) return { error: 'Bitte wähle eine Zeit für das Erstgespräch Ernährung.' };
+      const ab = berlinToUtc(date, slot.start).getTime();
+      if (ab < Date.now() + cfg.bookingLeadHours * 3600e3 || ab > Date.now() + cfg.bookingHorizonDays * 864e5) {
+        return { error: 'Diese Zeit für das Erstgespräch geht leider nicht. Bitte wähle eine andere.' };
+      }
+      ern = { art: 'video', date, start: slot.start, end: slot.end, ort: 'per Video' };
+    } else return { error: 'Bitte wähle, wann das Erstgespräch Ernährung sein soll.' };
+
+    const taken = await takenState(env, ern.date, ern.date);
+    const busy = (taken.busy.get(ern.date) || []).concat(
+      trainings.filter((t) => t.date === ern.date).map((t) => [toMinutes(t.start), toMinutes(t.end)]));
+    ern.key = `blockslot:${ern.date}:ernaehrung-${ern.start.replace(':', '')}-${DAZU_MINUTEN}`;
+    if (taken.blocked.has(ern.date) || overlapsAny(ern, busy) || (await env.VOUCHERS.get(ern.key))) {
+      return { error: 'Die Zeit für das Erstgespräch Ernährung ist gerade vergeben worden. Bitte wähle eine andere.' };
+    }
+    ern.id = randomToken(12);
+    ern.phone = person.phone || '';
+    merk.ern = ern;
+  }
+
+  if (wunsch.kurskarte) {
+    const s = await kursSettings(env, 'niklas');
+    const c = s.karten[String(wunsch.kurskarte)];
+    if (!c) return { error: 'Diese Kurskarte gibt es nicht.' };
+    const jetzt = new Date().toISOString();
+    kurs = {
+      id: randomToken(16), token: randomToken(24), provider: 'niklas', art: String(wunsch.kurskarte), label: c.label, flex: true, anzahl: c.termine,
+      kurs: '', kurs_titel: 'Alle Kurse', termine: [],
+      preis_cents: c.cents, gutschein: null, offen_cents: c.cents, status: 'reserviert',
+      kunde: { name: person.name, email: person.email, phone: person.phone }, created: jetzt,
+      gueltig_bis: addMonths(kursHeute(Date.now()), s.gueltig_monate),
+      widerruf_ausgeschlossen: false, vorzeitig_at: jetzt, texte_version: KURS_TEXTE.version, hold: '', erstattungen: [],
+      mit_training: true,
+    };
+    cents = c.cents;
+    merk.kurs = { order: kurs.id, label: c.label, termine: c.termine, cents: c.cents, bis: kurs.gueltig_bis };
+  }
+  return { cents, kurs, merk: merk.ern || merk.kurs ? merk : null };
+}
+
+/** Während der Zahlung: Zeit des Gesprächs halten, Kursbestellung ablegen. */
+async function dazuReservieren(env, dazu) {
+  if (dazu.merk && dazu.merk.ern) {
+    await env.VOUCHERS.put(dazu.merk.ern.key, JSON.stringify({ id: dazu.merk.ern.id, status: 'pending', art: 'ernaehrung' }), { expirationTtl: RESERVE_TTL });
+  }
+  if (dazu.kurs) await kursPutBestellung(env, 'niklas', dazu.kurs);
+}
+
+/** Kurskarte als eigene Position in die Stripe-Zahlung legen. */
+function dazuInZahlung(params, dazu, nr) {
+  if (!dazu.kurs) return;
+  const o = dazu.kurs, li = `line_items[${nr}]`;
+  params.set(`${li}[quantity]`, '1');
+  params.set(`${li}[price_data][currency]`, 'eur');
+  params.set(`${li}[price_data][unit_amount]`, String(o.offen_cents));
+  params.set(`${li}[price_data][product_data][name]`, `${o.label} für Kurse`);
+  params.set(`${li}[price_data][product_data][description]`, `${o.anzahl} Kurstermine nach freier Wahl, gültig bis ${fmtDate(o.gueltig_bis)}`);
+  for (const k of ['payment_intent_data[description]', 'invoice_creation[invoice_data][description]']) {
+    params.set(k, `${params.get(k)} + ${o.label} für Kurse`);
+  }
+  params.set('metadata[dazu_order]', o.id);
+  params.set('metadata[dazu_cents]', String(o.offen_cents));
+}
+
+/** Bezahlt oder kostenlos bestätigt: das Gespräch bekommt seine Zeit fest und steht im Kalender. */
+async function dazuGespraechFest(env, dazu, b) {
+  const e = dazu && dazu.ern;
+  if (!e || !e.key) return;
+  try {
+    await env.VOUCHERS.put(e.key, JSON.stringify({ id: e.id, status: 'fest', art: 'ernaehrung' }));
+    await calendarInsert(dazuTermin(e, b), env);
+  } catch (err) { console.error('Erstgespräch Ernährung', err); }
+}
+
+/** Das Gespräch in der Form einer Buchung, nur für den Kalendereintrag. */
+function dazuTermin(e, b) {
+  return {
+    id: e.id, label: `Erstgespräch Ernährung${e.art === 'video' ? ' (Video)' : ''}`, date: e.date, start: e.start, end: e.end,
+    slot_id: `ernaehrung-${e.start.replace(':', '')}-${DAZU_MINUTEN}`, place: e.art === 'video' ? 'Video-Gespräch' : (b.place || ''), city: e.art === 'video' ? 'online' : (b.city || ''),
+    name: b.name || '', email: b.email || '', phone: b.phone || e.phone || '', note: '', open_cents: 0,
+  };
+}
+
+/** Nach der Zahlung: aus der vorgemerkten Bestellung wird die Kurskarte (mit eigener Mail und Code). */
+async function dazuKursFest(env, session) {
+  const id = (session.metadata || {}).dazu_order;
+  if (!id) return;
+  try {
+    const p = kursProvider('niklas');
+    const o = await kursGetBestellung(env, p.id, id);
+    if (!o) { console.error('Kurskarte zur Buchung fehlt', id); return; }
+    if (o.status !== 'bestaetigt') await kursKarteBezahlt(env, p, o, session);
+  } catch (err) { console.error('Kurskarte zur Buchung', err); }
+}
+
+/** Zeit wieder freigeben. b nur bei einer Absage: dann auch den Kalendereintrag löschen. */
+async function dazuFreigeben(env, dazu, b) {
+  const e = dazu && dazu.ern;
+  if (!e || !e.key) return;
+  try {
+    await env.VOUCHERS.delete(e.key);
+    await markFree([e.key], env);
+    if (b) await calendarRemove(dazuTermin(e, b), env, true);
+  } catch (err) { console.error('Erstgespräch freigeben', err); }
+}
+
+/** Training verschoben: Das Gespräch direkt danach zieht mit. Ist die halbe Stunde dort belegt, wird die Zeit offen. */
+async function dazuMitziehen(env, b, nb) {
+  const alt = b.dazu && b.dazu.ern;
+  if (!alt || alt.art !== 'danach') return b.dazu;
+  await dazuFreigeben(env, b.dazu, b);
+  const f = dazuFensterDanach(nb);
+  const taken = await takenState(env, nb.date, nb.date);
+  const alteZeiten = [b, alt].filter((x) => x.date === nb.date).map((x) => `${toMinutes(x.start)}-${toMinutes(x.end)}`);
+  const busy = (taken.busy.get(nb.date) || []).filter(([v, t]) => !alteZeiten.includes(`${v}-${t}`));
+  if (toMinutes(f.end) >= 24 * 60 || overlapsAny(f, busy)) return { ...b.dazu, ern: { art: 'offen' } };
+  const ern = { ...alt, date: nb.date, start: f.start, end: f.end, ort: `${nb.place}, ${nb.city}`,
+    key: `blockslot:${nb.date}:ernaehrung-${f.start.replace(':', '')}-${DAZU_MINUTEN}` };
+  await dazuGespraechFest(env, { ern }, nb);
+  return { ...b.dazu, ern };
+}
+
+function dazuErnText(e) {
+  if (e.art === 'offen') return 'Zeit stimmen wir neu ab';
+  return `${fmtDate(e.date)}, ${e.start}–${e.end} Uhr, ${e.art === 'video' ? 'per Video' : 'direkt nach dem Training'}`;
+}
+
+/** Zeilen für die Bestätigungsmails. */
+function dazuZeilen(dazu, inhaber) {
+  if (!dazu) return '';
+  const e = dazu.ern, k = dazu.kurs;
+  return (e ? row('Erstgespräch Ernährung', esc(dazuErnText(e)) + (inhaber
+      ? `${e.phone ? `<br>Telefon ${esc(e.phone)}` : ''}<br><a href="${DAZU_LEAD_LINK}" style="color:#EFB92E">In Foodiary als eigenen Lead anlegen</a>`
+      : (e.art === 'video' ? '<br>Den Link schicke ich dir vorher per Mail.' : ''))) : '') +
+    (k ? row('Kurse', `${esc(k.label)}, ${k.termine} Termine · ${fmtEur(k.cents)}${inhaber ? '' : '<br>Den Code dazu bekommst du in einer eigenen Mail.'}`) : '');
+}
+
+/** Kalenderdatei für das Gespräch, hängt an der Bestätigungsmail. */
+function dazuIcs(dazu, b, env) {
+  const e = dazu && dazu.ern;
+  if (!e || !e.date) return [];
+  const a = icsAttachment({ ...dazuTermin(e, b), ics_text: `Kostenloses Erstgespräch Ernährung, ${DAZU_MINUTEN} Minuten. Verschieben: einfach melden.` }, env)[0];
+  a.filename = `Erstgespraech-Ernaehrung-${e.date}.ics`;
+  return [a];
+}
+
+function dazuCents(dazu) {
+  return (dazu && dazu.kurs && dazu.kurs.cents) || 0;
+}
+
+/** Für die Bestätigungsseite. */
+function dazuSicht(dazu) {
+  if (!dazu) return null;
+  return {
+    ernaehrung: dazu.ern ? { art: dazu.ern.art, date: dazu.ern.date || '', start: dazu.ern.start || '', end: dazu.ern.end || '' } : null,
+    kurs: dazu.kurs ? { label: dazu.kurs.label, termine: dazu.kurs.termine, formatted: fmtEur(dazu.kurs.cents) } : null,
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -694,6 +933,10 @@ async function handleKarteCheckout(request, env) {
   const wished = await checkWishedSlots(body.slots, card.sessions, env);
   if (wished.error) return json({ error: wished.error }, 409);
 
+  // DAZU-HOOK: Kurskarte und Erstgespräch Ernährung in derselben Zahlung
+  const dazu = await dazuPruefen(env, body.dazu, { name, email, phone: clean(body.phone, 40) }, wished.slots, true);
+  if (dazu.error) return json({ error: dazu.error, dazu: true }, 400);
+
   const pending = randomToken(18);
   const bookings = wished.slots.map((slot) => ({
     id: randomToken(16),
@@ -723,9 +966,10 @@ async function handleKarteCheckout(request, env) {
   for (const b of bookings) {
     await env.VOUCHERS.put(`booking:${b.date}:${b.slot_id}`, JSON.stringify(b), { expirationTtl: RESERVE_TTL });
   }
+  await dazuReservieren(env, dazu);
   await env.VOUCHERS.put(
     `kartepending:${pending}`,
-    JSON.stringify({ card: body.card, name, email, bookings }),
+    JSON.stringify({ card: body.card, name, email, bookings, dazu: dazu.merk }),
     { expirationTtl: 3600 }
   );
 
@@ -759,17 +1003,19 @@ async function handleKarteCheckout(request, env) {
   params.set('metadata[buyer_name]', name);
   params.set('metadata[pending]', pending);
   params.set('metadata[vorzeitig_at]', consentAt);
+  dazuInZahlung(params, dazu, 1);
   params.set('expires_at', String(Math.floor(Date.now() / 1000) + CHECKOUT_MINUTES * 60));
 
   const session = await createCheckoutSession(env, params, PAY_TYPES);
   if (!session || !session.url) {
     for (const b of bookings) await env.VOUCHERS.delete(`booking:${b.date}:${b.slot_id}`);
     await env.VOUCHERS.delete(`kartepending:${pending}`);
+    await dazuFreigeben(env, dazu.merk);
     console.error('Stripe-Session (Karte) fehlgeschlagen', session);
     return json({ error: 'Die Zahlung konnte nicht gestartet werden. Bitte später erneut versuchen.' }, 502);
   }
-  await rememberReservation(hold, bookings, session.id, pending, env);
-  await abbruchMerken(env, 'k' + pending, { art: `${card.label} Personal Training`, name, email, phone: clean(body.phone, 40), termin: bookings.length ? `${fmtDate(bookings[0].date)}, ${bookings[0].start} Uhr` + (bookings.length > 1 ? ` (+${bookings.length - 1})` : '') : '', cents: card.totalCents });   // ABBRUCH-HOOK
+  await rememberReservation(hold, bookings, session.id, pending, env, dazu.merk);
+  await abbruchMerken(env, 'k' + pending, { art: `${card.label} Personal Training`, name, email, phone: clean(body.phone, 40), termin: bookings.length ? `${fmtDate(bookings[0].date)}, ${bookings[0].start} Uhr` + (bookings.length > 1 ? ` (+${bookings.length - 1})` : '') : '', cents: card.totalCents + dazu.cents });   // ABBRUCH-HOOK
   return json({ url: session.url });
 }
 
@@ -791,7 +1037,7 @@ async function createCardFromSession(session, env) {
     sessions_used: 0,
     analyse_inkl: 1,   // KOERPERANALYSE-HOOK
     unit_cents: card.unitCents,
-    amount_cents: session.amount_total,
+    amount_cents: session.amount_total - (Number(m.dazu_cents) || 0),   // DAZU-HOOK: ohne die mitgekaufte Kurskarte
     currency: (session.currency || 'eur').toUpperCase(),
     buyer_name: m.buyer_name || '',
     buyer_email: session.customer_details?.email || session.customer_email || '',
@@ -807,6 +1053,8 @@ async function createCardFromSession(session, env) {
   // gleich mitgebuchte Termine bestätigen
   const pendingRaw = m.pending ? await env.VOUCHERS.get(`kartepending:${m.pending}`) : null;
   const bookings = pendingRaw ? (JSON.parse(pendingRaw).bookings || []) : [];
+  const dazu = pendingRaw ? JSON.parse(pendingRaw).dazu : null;   // DAZU-HOOK
+  if (dazu) rec.dazu = dazu;
 
   for (const b of bookings) {
     b.status = 'confirmed';
@@ -827,9 +1075,11 @@ async function createCardFromSession(session, env) {
   await env.VOUCHERS.put(`session:${session.id}`, code, { expirationTtl: 60 * 60 * 24 * 90 });
   if (m.pending) await env.VOUCHERS.delete(`kartepending:${m.pending}`);
 
+  await dazuGespraechFest(env, dazu, { ...(bookings[0] || {}), name: rec.buyer_name, email: rec.buyer_email });   // DAZU-HOOK
   await sendCardMail(rec, env, bookings);
   await sendCardOwnerMail(rec, env, bookings);
   for (const b of bookings) await calendarInsert(b, env);
+  await dazuKursFest(env, session);   // DAZU-HOOK
 }
 
 
@@ -866,7 +1116,7 @@ function icsFor(b, env) {
     `DTEND:${stamp(end)}`,
     `SUMMARY:${esc(b.label + ' bei ' + cfg.siteName)}`,
     `LOCATION:${esc(b.place + ', ' + b.city)}`,
-    `DESCRIPTION:${esc(b.label + ' mit ' + cfg.ownerName + '. Verschieben bis 12 Stunden vorher: ' + moveLink(b, env) + ' – kurzfristig: ' + cfg.ownerPhone)}`,
+    `DESCRIPTION:${esc(b.ics_text || b.label + ' mit ' + cfg.ownerName + '. Verschieben bis 12 Stunden vorher: ' + moveLink(b, env) + ' – kurzfristig: ' + cfg.ownerPhone)}`,
     `ORGANIZER;CN=${esc(cfg.ownerName)}:mailto:${cfg.ownerEmail}`,
     'STATUS:CONFIRMED',
     'BEGIN:VALARM',
@@ -1126,7 +1376,9 @@ async function adminState(url, env) {
       const parts = k.name.slice('blockslot:'.length);
       const date = parts.slice(0, 10);
       const slotId = parts.slice(11);
-      const s = slotsForDate(date).find((x) => x.slotId === slotId);
+      let s = slotsForDate(date).find((x) => x.slotId === slotId);
+      const m = /^ernaehrung-(\d{2})(\d{2})-(\d+)$/.exec(slotId);   // DAZU-HOOK: Erstgespräch Ernährung
+      if (m) s = { start: `${m[1]}:${m[2]}`, end: fromMinutes(Number(m[1]) * 60 + Number(m[2]) + Number(m[3])), city: 'Erstgespräch Ernährung' };
       return { date, slotId, start: s ? s.start : '', end: s ? s.end : '', city: s ? s.city : '' };
     }).filter((x) => x.date >= today).sort((a, b) => String(a.date + a.start).localeCompare(String(b.date + b.start))),
     settings: {
@@ -1223,6 +1475,7 @@ async function adminCancel(body, env) {
     await env.VOUCHERS.delete(key);
     await markFree([key], env);
     await calendarMarkVerfallen(b, env);
+    if (b.dazu) await dazuFreigeben(env, b.dazu, b);   // DAZU-HOOK
     let mailVf = false;
     if (body.notify === true) {
       try { await sendVerfallenMail(b, env, String(body.grund || '')); mailVf = true; } catch (err) { console.error('Mail Verfallen', err); }
@@ -1550,7 +1803,8 @@ async function calendarInsert(b, env) {
 }
 
 /** Eintrag einer Buchung aus dem Google Kalender löschen (beim Verschieben und Absagen). */
-async function calendarRemove(b, env) {
+async function calendarRemove(b, env, verschoben) {
+  if (!verschoben && b.dazu && b.dazu.ern) await dazuFreigeben(env, b.dazu, b);   // DAZU-HOOK: Absage gibt auch das Gespräch frei
   if (!calendarReady(env)) return;
   try {
     const token = await googleToken(env);
@@ -1816,6 +2070,14 @@ async function handleBook(request, env) {
     status: 'pending',
   };
 
+  // DAZU-HOOK: Kurskarte und Erstgespräch Ernährung in derselben Buchung
+  const dazu = await dazuPruefen(env, body.dazu, { name, email, phone }, [slot], false);
+  if (dazu.error) return json({ error: dazu.error, dazu: true }, 400);
+  if (dazu.cents && promoApplied) return json({ error: 'Ein Aktionscode lässt sich nicht mit einer Kurskarte zusammen bezahlen. Bitte wähle die Kurskarte ab und kaufe sie danach einzeln.', dazu: true }, 400);
+  if (dazu.cents && analyseCode) return json({ error: 'Deine Körperanalyse steckt schon in deiner Karte. Bitte wähle die Kurskarte ab und kaufe sie danach einzeln.', dazu: true }, 400);
+  if (dazu.cents && body.vorzeitig !== true) return json({ error: CONSENT_ERROR }, 400);
+  if (dazu.merk) booking.dazu = dazu.merk;
+
   // WV-HOOK: Der Rabatt wird von Stripe abgezogen (discounts), die Buchung merkt sich ihn nur
   if (promoApplied) {
     booking.promo_code = promoApplied.code;
@@ -1826,7 +2088,7 @@ async function handleBook(request, env) {
 
   // Der Slot wird sofort reserviert, damit in der Zahlstrecke niemand dazwischenkommt.
   // Bricht die Zahlung ab, läuft die Reservierung nach 30 Minuten von selbst aus.
-  if (amount <= 0) {
+  if (amount <= 0 && !dazu.cents) {
     booking.status = 'confirmed';
     if (analyseCode) {
       const a = await analyseKarte(analyseCode, env);   // frisch lesen: nicht zweimal einlösen
@@ -1842,6 +2104,7 @@ async function handleBook(request, env) {
   }
 
   await env.VOUCHERS.put(key, JSON.stringify(booking), { expirationTtl: RESERVE_TTL });
+  await dazuReservieren(env, dazu);
 
   const params = new URLSearchParams();
   params.set('mode', 'payment');
@@ -1871,17 +2134,20 @@ async function handleBook(request, env) {
   params.set('metadata[kind]', 'booking');
   params.set('metadata[booking_key]', key);
   params.set('metadata[booking_id]', booking.id);
+  if (amount <= 0) for (const k of [...params.keys()]) if (k.startsWith('line_items[0]')) params.delete(k);
+  dazuInZahlung(params, dazu, amount > 0 ? 1 : 0);
   if (promoApplied) params.set('discounts[0][promotion_code]', promoApplied.id);   // WV-HOOK
   params.set('expires_at', String(Math.floor(Date.now() / 1000) + CHECKOUT_MINUTES * 60));
 
   const session = await createCheckoutSession(env, params, PAY_TYPES);
   if (!session || !session.url) {
     await env.VOUCHERS.delete(key);
+    await dazuFreigeben(env, dazu.merk);
     console.error('Stripe-Session (Buchung) fehlgeschlagen', session);
     return json({ error: 'Die Zahlung konnte nicht gestartet werden. Bitte später erneut versuchen.' }, 502);
   }
-  await rememberReservation(hold, [booking], session.id, '', env);
-  await abbruchMerken(env, 'b' + booking.id, { art: booking.label, name, email, phone, termin: `${fmtDate(date)}, ${slot.start} Uhr, ${slot.city}`, cents: booking.open_cents });   // ABBRUCH-HOOK
+  await rememberReservation(hold, [booking], session.id, '', env, dazu.merk);
+  await abbruchMerken(env, 'b' + booking.id, { art: booking.label, name, email, phone, termin: `${fmtDate(date)}, ${slot.start} Uhr, ${slot.city}`, cents: booking.open_cents + dazu.cents });   // ABBRUCH-HOOK
   return json({ status: 'payment', url: session.url });
 }
 
@@ -1983,12 +2249,13 @@ async function confirmBookingFromSession(session, env) {
   const raw = await env.VOUCHERS.get(m.booking_key);
   if (!raw) {
     console.error('Buchung zur Session nicht gefunden', m.booking_key);
+    await dazuKursFest(env, session);   // DAZU-HOOK: bezahlt ist bezahlt, die Kurskarte kommt trotzdem
     return;
   }
   const booking = JSON.parse(raw);
   booking.status = 'confirmed';
   booking.session_id = session.id;
-  booking.paid_cents = session.amount_total;
+  booking.paid_cents = session.amount_total - (Number(m.dazu_cents) || 0);   // DAZU-HOOK: ohne die Kurskarte
   booking.pay_status = session.payment_status || 'paid';   // 'unpaid' = Lastschrift noch unterwegs
   delete booking.stripe_session;
 
@@ -1998,6 +2265,7 @@ async function confirmBookingFromSession(session, env) {
   await env.VOUCHERS.put(`bsession:${session.id}`, m.booking_key, { expirationTtl: 60 * 60 * 24 * 90 });
   await applyVoucherRedemption(booking, env);
   await afterBookingConfirmed(booking, env);
+  await dazuKursFest(env, session);   // DAZU-HOOK
 }
 
 /** Eingelösten Betrag auf dem Gutschein vermerken. */
@@ -2028,6 +2296,7 @@ async function afterBookingConfirmed(booking, env) {
   let credit = null;
   if (type.oncePerEmail) await env.VOUCHERS.put(`once:${booking.type}:${booking.email}`, booking.date);
   if (type.credit) credit = await createProbeCredit(booking, env);
+  await dazuGespraechFest(env, booking.dazu, booking);   // DAZU-HOOK
   await calendarInsert(booking, env);
   const alle = await upcomingFor(booking.email, env);
   await sendBookingMail(booking, env, credit, alle);
@@ -2088,10 +2357,11 @@ async function handleBookingLookup(url, env) {
     city: b.city,
     place: b.place,
     name: b.name,
-    paid_formatted: fmtEur(b.open_cents),
+    paid_formatted: fmtEur(b.open_cents + dazuCents(b.dazu)),   // DAZU-HOOK: samt Kurskarte
     voucher_code: b.voucher_code,
     card_code: b.card_code || '',
     voucher_formatted: b.voucher_cents ? fmtEur(b.voucher_cents) : '',
+    dazu: dazuSicht(b.dazu),   // DAZU-HOOK
   });
 }
 
@@ -2136,6 +2406,10 @@ async function handleWebhook(request, env, ctx) {
     if (event.type === 'checkout.session.completed') ctx.waitUntil(kursConfirmFromSession(session, env));
     else ctx.waitUntil(kursPayStatus(session, event.type, env));
     return new Response('ok', { status: 200 });
+  }
+  // DAZU-HOOK: Lastschrift über Training und Kurskarte zusammen, auch die Kursbestellung bekommt den Zahlstatus
+  if ((session.metadata || {}).dazu_order && event.type !== 'checkout.session.completed') {
+    ctx.waitUntil(kursPayStatus({ ...session, metadata: { provider: 'niklas', order: session.metadata.dazu_order } }, event.type, env));
   }
   // Lastschrift: Der Termin steht schon seit checkout.session.completed.
   // Hier kommt nur noch die Nachricht, ob das Geld wirklich eingegangen ist.
@@ -2246,10 +2520,11 @@ async function handleVoucherLookup(url, env) {
       sessions_used: v.sessions_used,
       sessions_left: v.sessions_total - v.sessions_used,
       unit_formatted: fmtEur(v.unit_cents),
-      amount_formatted: fmtEur(v.amount_cents),
+      amount_formatted: fmtEur(v.amount_cents + (sessionId ? dazuCents(v.dazu) : 0)),   // DAZU-HOOK: samt Kurskarte
       buyer_name: v.buyer_name,
       created: v.created,
       expires: v.expires,
+      dazu: dazuSicht(v.dazu),   // DAZU-HOOK
     });
   }
 
@@ -2437,7 +2712,8 @@ async function sendCardMail(c, env, bookings) {
   const mitglied = `${cfg.siteOrigin}/mitglied.html`;
   const rows =
     row('Karte', `${c.label} · ${c.sessions_total} Einheiten`) +
-    row('Einlösbar bis', fmtDate(c.expires));
+    row('Einlösbar bis', fmtDate(c.expires)) +
+    dazuZeilen(c.dazu);
 
   // Kurz gehalten: kein Code mehr (Buchung läuft über den Mitgliederbereich), Widerrufsbelehrung als PDF im Anhang
   const inner = `
@@ -2460,6 +2736,7 @@ async function sendCardMail(c, env, bookings) {
     a.filename = `Termin-${b.date}-${b.start.replace(':', '')}.ics`;
     attachments.push(a);
   }
+  attachments.push(...dazuIcs(c.dazu, { ...((bookings || [])[0] || {}), name: c.buyer_name, email: c.buyer_email }, env));   // DAZU-HOOK
   attachments.push({ path: `${cfg.siteOrigin}/pdf/Widerrufsbelehrung-Fitness-Donner.pdf`, filename: 'Widerrufsbelehrung Fitness Donner.pdf' });
 
   await sendMail(env, {
@@ -2479,6 +2756,7 @@ async function sendCardOwnerMail(c, env, bookings) {
     row('E-Mail', c.buyer_email) +
     row('Bezahlt', fmtEur(c.amount_cents)) +
     row('Termine gebucht', `${(bookings || []).length} von ${c.sessions_total}`) +
+    dazuZeilen(c.dazu, true) +
     row('Einlösbar bis', fmtDate(c.expires));
 
   await sendMail(env, {
@@ -2499,6 +2777,7 @@ async function sendBookingMail(b, env, credit, alle, extra) {
     '' +
     (b.voucher_code && b.voucher_cents ? row('Gutschein', `${b.voucher_code} · ${fmtEur(b.voucher_cents)} angerechnet`) : '') +
     (b.promo_code ? row('Aktionscode', `${esc(b.promo_code)} · ${fmtEur(b.promo_cents)} Rabatt`) : '') +
+    dazuZeilen(b.dazu) +
     (extra && extra.rechnungOffen ? row('Bezahlung', 'per Rechnung') : (b.open_cents > 0 ? row('Noch zu zahlen', fmtEur(b.open_cents)) : ''));
 
   const inner = `
@@ -2529,7 +2808,7 @@ async function sendBookingMail(b, env, credit, alle, extra) {
     to: b.email,
     subject: `Termin bestätigt: ${b.label} am ${fmtDate(b.date)}`,
     html: mailShellNeu('Termin bestätigt', inner, env),
-    attachments: icsAttachment(b, env),
+    attachments: icsAttachment(b, env).concat(dazuIcs(b.dazu, b, env)),   // DAZU-HOOK
   });
 }
 
@@ -2615,6 +2894,7 @@ async function sendBookingOwnerMail(b, env) {
     (b.note ? row('Nachricht', b.note) : '') +
     (b.card_code ? row('Karte', `${b.card_code} · eine Einheit`) : '') +
     (b.voucher_code && b.voucher_cents ? row('Gutschein', `${b.voucher_code} · ${fmtEur(b.voucher_cents)}`) : '') +
+    dazuZeilen(b.dazu, true) +
     row('Bezahlt', b.open_cents > 0 ? fmtEur(b.open_cents) : 'über Karte/Gutschein');
 
   await sendMail(env, {
@@ -3031,8 +3311,10 @@ function holdId(v) {
 }
 
 /** Merkt sich zu einer Zahlung, welche Termine dafür reserviert sind. */
-async function rememberReservation(hold, bookings, sessionId, pending, env) {
+async function rememberReservation(hold, bookings, sessionId, pending, env, dazu) {
   const keys = bookings.map((b) => `booking:${b.date}:${b.slot_id}`);
+  const ern = dazu && dazu.ern;   // DAZU-HOOK
+  if (ern) keys.push(ern.key);
   // Session-ID in die Reservierung schreiben – damit kann die Verwaltung sie sauber freigeben
   for (const b of bookings) {
     b.stripe_session = sessionId;
@@ -3042,7 +3324,7 @@ async function rememberReservation(hold, bookings, sessionId, pending, env) {
   }
   if (!hold) return;
   await env.VOUCHERS.put(`hold:${hold}`, JSON.stringify({
-    keys, ids: bookings.map((b) => b.id), session: sessionId, pending: pending || '',
+    keys, ids: bookings.map((b) => b.id).concat(ern ? [ern.id] : []), session: sessionId, pending: pending || '',
   }), { expirationTtl: RESERVE_TTL });
 }
 
@@ -3492,6 +3774,7 @@ async function handleMove(request, env) {
     reminded: false,
   });
   delete nb.gcal_id;
+  if (b.dazu) nb.dazu = await dazuMitziehen(env, b, nb);   // DAZU-HOOK
   const newKey = `booking:${nb.date}:${nb.slot_id}`;
 
   await env.VOUCHERS.put(newKey, JSON.stringify(nb));
@@ -3510,7 +3793,7 @@ async function handleMove(request, env) {
   }
 
   try {
-    await calendarRemove(b, env);
+    await calendarRemove(b, env, true);
     await calendarInsert(nb, env);
   } catch (err) { console.error('Kalender beim Verschieben', err); }
   try { await sendMovedMail(nb, b, env); } catch (err) { console.error('Mail Verschieben (Kunde)', err); }
@@ -3551,6 +3834,7 @@ async function sendMovedMail(nb, old, env) {
       ${row('Ort', `${esc(nb.place)}, ${esc(nb.city)}`)}
       ${row('Bisher', `<s>${fmtDate(old.date)}, ${old.start} Uhr</s>`)}
       ${row('Leistung', esc(nb.label))}
+      ${dazuZeilen(nb.dazu && { ern: nb.dazu.ern })}
     </table>
     
     ${moveHtmlSchlank(nb, env)}`;
@@ -9821,6 +10105,7 @@ async function terminVerschieben(body, env) {
     reminded: false,
   });
   delete nb.gcal_id;
+  if (b.dazu) nb.dazu = await dazuMitziehen(env, b, nb);   // DAZU-HOOK
 
   await env.VOUCHERS.put(newKey, JSON.stringify(nb));
   await env.VOUCHERS.delete(oldKey);
@@ -9839,7 +10124,7 @@ async function terminVerschieben(body, env) {
 
   let mail = false;
   try {
-    await calendarRemove(b, env);
+    await calendarRemove(b, env, true);
     await calendarInsert(nb, env);
   } catch (err) { console.error('Kalender beim Verschieben (Verwaltung)', err); }
   if (body.mail !== false) {

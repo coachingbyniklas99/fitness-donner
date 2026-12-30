@@ -346,6 +346,8 @@ a.kc-row:hover{background:rgba(239,185,46,.07)}
   <div class="wrap">
     <div class="eyebrow">Kursplan</div>
     <h2>Die <em>Termine.</em></h2>
+    <p class="ort-note" id="dazuErn" hidden><b>Kurse + Ern&auml;hrung:</b> Such dir hier deinen Kurs aus. Das kostenlose Erstgespr&auml;ch Ern&auml;hrung <a href="https://niklas-fci48037.foodiary.app/termin/erstgespraech" target="_blank" rel="noopener" style="color:var(--blitz);text-decoration:underline">buchst du hier dazu</a>.</p>
+    <script>if(/[?&]dazu=ernaehrung/.test(location.search)){document.getElementById('dazuErn').hidden=false;try{sessionStorage.setItem('fd_dazu','ernaehrung')}catch(e){}}</script>
     <div id="kursplanApp">
       <div class="kc-leer"><h3>Kursplan wird geladen &hellip;</h3></div>
       <noscript><p>F&uuml;r den Kursplan braucht dein Browser JavaScript. Du kannst mir auch <a href="https://wa.me/491776311404">per WhatsApp schreiben</a>.</p></noscript>

@@ -23,7 +23,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v=63">
 <link rel="stylesheet" href="gutschein.css?v=5">
-<link rel="stylesheet" href="termin.css?v=19">
+<link rel="stylesheet" href="termin.css?v=20">
+<link rel="stylesheet" href="auswahl.css?v=1">
 <script>
 /* Auswahl "Kurse, Personal Training oder Körperanalyse" bei jedem neuen Aufruf zeigen. Ausnahmen: Vorauswahl (?art=, ?code=), Rückkehr von der
    Zahlung (?abgebrochen) sowie Neuladen oder Zurück-Taste mitten in einer laufenden Buchung. */
@@ -119,34 +120,18 @@
 </header>
 
 <!-- Auswahl: Kurse, Personal Training oder Körperanalyse -->
-<section class="wahl-section" id="wahl">
+<section class="wahl-section aw" id="wahl">
   <div class="wrap">
-    <h2>Was darf es sein?</h2>
-    <div class="wahl-grid">
-      <a class="wahl-kachel" href="kurse.html" id="wahlKurse">
-        <span class="tk-type-name">Kurse</span>
-        <span class="wahl-preis">ab 14&nbsp;&euro; <small>pro Termin</small></span>
-        <span class="tk-type-desc">Gemeinsam trainieren in Solingen. Einzelticket oder Karte, mit Karte zahlst du weniger.</span>
-        <span class="wahl-go">Zum Kursplan &rarr;</span>
-      </a>
-      <button type="button" class="wahl-kachel" id="wahlPt">
-        <span class="tk-type-name">Personal Training</span>
-        <span class="wahl-preis">ab 39&nbsp;&euro;</span>
-        <span class="tk-type-desc">60 Minuten 1:1 mit mir, mit Probetraining. Solingen, K&ouml;ln oder Neuss.</span>
-        <span class="wahl-go">Termin aussuchen &rarr;</span>
-      </button>
-      <button type="button" class="wahl-kachel" id="wahlAnalyse">
-        <span class="tk-type-name">K&ouml;rperanalyse</span>
-        <span class="wahl-preis" id="wahlAnalysePreis">39&nbsp;&euro;</span>
-        <span class="tk-type-desc">30 Minuten Messung mit SECA: Muskeln, Fett und Wasser. Im Forged Studio Solingen.</span>
-        <span class="wahl-go">Termin aussuchen &rarr;</span>
-      </button>
-      <a class="wahl-kachel" href="https://niklas-fci48037.foodiary.app/termin/erstgespraech" id="wahlErnaehrung">
-        <span class="tk-type-name">Ern&auml;hrung</span>
-        <span class="wahl-preis">0&nbsp;&euro; <small>Erstgespr&auml;ch</small></span>
-        <span class="tk-type-desc">30 Minuten Kennenlernen, danach entscheidest du dich f&uuml;r ein Coaching. Den Termin buchst du bei unserem Partner Foodiary.</span>
-        <span class="wahl-go">Zum Erstgespr&auml;ch &rarr;</span>
-      </a>
+    <h2 id="awH">Womit fangen wir an?</h2>
+    <p class="aw-hin">Du kannst auch mehrere Bereiche wählen.</p>
+    <div class="aw-g" role="group" aria-labelledby="awH">
+      <label class="aw-k"><input type="checkbox" name="bereich" value="pt"><img src="preis-pt-1000.webp" style="object-position:70% 32%" width="1000" height="667" alt="" decoding="async"><span class="aw-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="aw-t"><b>Personal Training</b><span>1:1 mit mir</span><i>Probetraining 39&nbsp;€</i></span></label>
+      <label class="aw-k"><input type="checkbox" name="bereich" value="kurse"><img src="preis-kurse-1000.webp" style="object-position:55% 82%" width="1000" height="667" alt="" decoding="async"><span class="aw-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="aw-t"><b>Kurse</b><span>Gemeinsam trainieren in Solingen</span><i>ab 14&nbsp;€ pro Termin</i></span></label>
+      <label class="aw-k"><input type="checkbox" name="bereich" value="ernaehrung"><img src="preis-ekurs-1200.webp" style="object-position:100% 0" width="1200" height="800" alt="" decoding="async"><span class="aw-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="aw-t"><b>Ernährung</b><span>Online-Kurs oder Coaching</span><i>Erstgespräch 0&nbsp;€</i></span></label>
+    </div>
+    <div class="aw-f">
+      <button class="btn btn-blitz aw-go" type="button" disabled>Wähl deine Bereiche</button>
+      <p class="aw-s">Nur messen? <button type="button" class="tk-ortlink" id="wahlAnalyse">K&ouml;rperanalyse, <span id="wahlAnalysePreis">39&nbsp;&euro;</span></button></p>
     </div>
   </div>
 </section>
@@ -182,6 +167,7 @@
     <div id="error" class="gs-error" hidden></div>
 
     <!-- ---------- Schritt 1 ---------- -->
+    <p class="tk-typechip tk-dazuchip" id="dazuChip" hidden><span id="dazuChipText"></span></p>
     <div class="gs-form tk-panel" data-panel="1">
       <a href="#" class="tk-zurwahl" id="zurWahl">&larr; Zur &Uuml;bersicht</a>
       <h2>Was m&ouml;chtest du buchen?</h2>
@@ -350,6 +336,25 @@
         <p class="tk-mails-werb"><b>Angebote per Mail:</b> Als Bestandskunde melde ich mich gelegentlich mit &auml;hnlichen Angeboten, zum Beispiel mit einem Gutschein f&uuml;r deinen n&auml;chsten Einzeltermin. Widersprechen kannst du jederzeit &ndash; mit einem Klick in jeder dieser Mails oder per Nachricht an mich; au&szlig;er den &Uuml;bermittlungskosten entstehen dir dabei keine Kosten. Mehr dazu in der <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerkl&auml;rung</a>.</p>
       </div>
 
+      <div class="tk-dazu" id="dazuBox" hidden>
+        <div class="gs-order-title">Gleich dazunehmen?</div>
+        <div class="tk-dz" id="dzKurse">
+          <label class="tk-dz-kopf"><input type="checkbox" id="dzKurseAn"><span><b>Kurse</b><small>Karte f&uuml;r alle Kurse in Solingen, Termine suchst du dir sp&auml;ter aus</small></span></label>
+          <div class="tk-dz-wahl" id="dzKarten" role="radiogroup" aria-label="Kurskarte" hidden></div>
+        </div>
+        <div class="tk-dz" id="dzErn">
+          <label class="tk-dz-kopf"><input type="checkbox" id="dzErnAn"><span><b>Ern&auml;hrung</b><small>Kostenloses Erstgespr&auml;ch, 30&nbsp;Minuten</small></span></label>
+          <div id="dzErnWahl" hidden>
+            <div class="tk-dz-wahl" id="dzArt" role="radiogroup" aria-label="Wann soll das Gespr&auml;ch sein?"></div>
+            <div class="tk-dz-zeit" id="dzVideo" hidden>
+              <select id="dzTag" aria-label="Tag f&uuml;r das Gespr&auml;ch"></select>
+              <select id="dzZeit" aria-label="Uhrzeit f&uuml;r das Gespr&auml;ch"></select>
+            </div>
+            <p class="small">Das Gespr&auml;ch f&uuml;hre ich &uuml;ber meinen Partner Foodiary und trage dort Name, E-Mail und Telefon f&uuml;r dich ein. <a href="datenschutz.html#foodiary" target="_blank" rel="noopener" style="color:var(--blitz)">Mehr dazu</a></p>
+          </div>
+        </div>
+      </div>
+
       <div class="gs-order">
         <div class="gs-order-title">Deine Buchung</div>
         <ul id="orderList"></ul>
@@ -357,7 +362,7 @@
 
       <div class="gs-check" id="consentBox" style="margin:22px 0 4px">
         <input type="checkbox" id="vorzeitig">
-        <label for="vorzeitig">Ich verlange ausdr&uuml;cklich, dass das Training schon vor Ablauf der 14-t&auml;gigen Widerrufsfrist beginnt. Mir ist bekannt, dass ich bei einem Widerruf f&uuml;r bereits erbrachte Trainings Wertersatz leiste und mein Widerrufsrecht erlischt, sobald alle Trainings erbracht sind. <span class="req">*</span></label>
+        <label for="vorzeitig">Ich verlange ausdr&uuml;cklich, dass <span id="vzWas">das Training</span> schon vor Ablauf der 14-t&auml;gigen Widerrufsfrist <span id="vzTun">beginnt</span>. Mir ist bekannt, dass ich bei einem Widerruf f&uuml;r bereits erbrachte Trainings Wertersatz leiste und mein Widerrufsrecht erlischt, sobald alle Trainings erbracht sind. <span class="req">*</span></label>
       </div>
       <p class="small" style="margin:6px 0 18px">Es gelten meine <a href="buchungsbedingungen.html" target="_blank" rel="noopener" style="color:var(--blitz)">Buchungsbedingungen</a>. Alles zu deinem Widerrufsrecht steht in der <a href="buchungsbedingungen.html#widerruf" target="_blank" rel="noopener" style="color:var(--blitz)">Widerrufsbelehrung</a>.</p>
 
@@ -434,6 +439,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     step: 1, type: 'probe', slots: [], locations: [], city: 'Solingen',
     analyseSlots: [], months: [], monthIndex: 0, day: '', chosen: null, picked: [], way: 'later',
     prices: {}, cards: {}, voucher: null,
+    dazu: { kurse: '', ern: false, art: '', tag: '', zeit: '' }, dazuInfo: null, offen: 0,   // Kurse und Ernährung in derselben Buchung
     card: null,   // geladene 4er-/8er-Karte, mit der Termine eingelöst werden
   };
 
@@ -478,6 +484,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       pay: pay === undefined ? !!(prev && prev.pay) : pay,
       step: state.step, type: state.type, way: state.way, city: state.city,
       chosen: slim(state.chosen), picked: state.picked.map(slim),
+      dazu: state.dazu,
       cardCode: state.card ? state.card.code : '',
       voucherCode: state.card ? '' : el('voucher').value.trim(),
       name: el('name').value, email: el('email').value, phone: el('phone').value, note: el('note').value,
@@ -629,6 +636,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     state.step = n;
     renderIron();
     renderTypeChip();
+    renderDazu();
     Array.prototype.forEach.call(document.querySelectorAll('.tk-panel'), function (p) {
       p.hidden = Number(p.getAttribute('data-panel')) !== n;
     });
@@ -693,6 +701,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       state.locations = d.locations || [];
       state.prices = d.prices || { training: 11900, probe: 3900 };
       state.cards = d.cards || {};
+      state.dazuInfo = d.dazu || null;   // ältere Worker-Fassung: Block bleibt aus
+      dazuVorgabe();
       state.multiOk = !!d.multi_book;   // ältere Worker-Fassung: Karte nur Termin für Termin
       var t = document.querySelector('[data-price="training"]');
       var p = document.querySelector('[data-price="probe"]');
@@ -703,7 +713,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
         document.querySelector('.tk-type[data-type="analyse"]').hidden = false;
         el('wahlAnalysePreis').textContent = eur(state.prices.analyse);
       } else {
-        el('wahlAnalyse').hidden = true;
+        el('wahlAnalyse').parentNode.hidden = true;
         if (state.type === 'analyse') { state.nachLaden = null; typKlick('probe'); goStep(1); }
       }
       Object.keys(state.cards).forEach(function (k) {
@@ -1148,8 +1158,133 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       });
   };
 
+  /* ---------- Dazunehmen: Kurskarte und Erstgespräch Ernährung ----------
+     Eine Buchung, eine Dateneingabe, eine Zahlung. Der Worker rechnet nach und legt beides an. */
+  function dazuErlaubt() { return !!state.dazuInfo && !isRedeem() && !(state.voucher && state.voucher.inklusiv); }
+  function dazuKarte() {
+    if (!dazuErlaubt() || !state.dazu.kurse) return null;
+    return state.dazuInfo.kurskarten.filter(function (k) { return k.art === state.dazu.kurse; })[0] || null;
+  }
+  function min(t) { return Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)); }
+  function dazuDanach() { return !isCard() && state.chosen && state.chosen.danach; }
+  // Vorschlag: direkt nach dem Training, wenn die halbe Stunde frei ist, sonst Video. Die eigene Wahl geht vor.
+  function dazuArt() { return dazuDanach() ? (state.dazu.art || 'danach') : 'video'; }
+  function danachZeit() {
+    var m = min(state.chosen.end) + 30, z = function (n) { return ('0' + n).slice(-2); };
+    return state.chosen.end + '\u2013' + z(Math.floor(m / 60)) + ':' + z(m % 60);
+  }
+  // Video-Zeiten, die sich nicht mit dem gewählten Training überschneiden
+  function dazuVideo() {
+    var t = isCard() ? state.picked : state.chosen ? [state.chosen] : [];
+    return state.dazuInfo.ernaehrung.video.filter(function (z) {
+      return !t.some(function (s) { return s.date === z.date && min(s.start) < min(z.end) && min(z.start) < min(s.end); });
+    });
+  }
+  function dazuSlot() {
+    return dazuVideo().filter(function (z) { return z.date === state.dazu.tag && z.slotId === state.dazu.zeit; })[0] || null;
+  }
+  // Was an den Worker geht
+  function dazuBody() {
+    if (!dazuErlaubt()) return undefined;
+    var o = {}, k = dazuKarte();
+    if (k) o.kurskarte = k.art;
+    if (state.dazu.ern) o.ernaehrung = dazuArt() === 'danach' ? { art: 'danach' } : { art: 'video', date: state.dazu.tag, slotId: state.dazu.zeit };
+    return o;
+  }
+  function dazuFehlt() { return dazuErlaubt() && state.dazu.ern && dazuArt() !== 'danach' && !dazuSlot(); }
+
+  // Am Anfang schon mitgewählt (Startseite oder Auswahl hier): Haken sind gesetzt, im letzten Schritt nur noch Karte und Zeit
+  var dazuWunsch = query0('dazu').split(',').filter(Boolean);
+  function query0(k) { return new URLSearchParams(location.search).get(k) || ''; }
+  function dazuVorgabe() {
+    if (!state.dazuInfo) return;
+    if (!state.dazuInfo.kurskarten.length) el('dzKurse').hidden = true;
+    if (dazuWunsch.indexOf('kurse') >= 0 && !state.dazu.kurse && state.dazuInfo.kurskarten.length) state.dazu.kurse = state.dazuInfo.kurskarten[0].art;
+    if (dazuWunsch.indexOf('ernaehrung') >= 0) state.dazu.ern = true;
+  }
+  function wahlKnopf(titel, text, an, fn) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tk-dzw' + (an ? ' on' : '');
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', an ? 'true' : 'false');
+    b.innerHTML = '<span class="h">' + esc(titel) + '</span><span class="d">' + esc(text) + '</span>';
+    b.onclick = fn;
+    return b;
+  }
+  function fuelle(sel, werte, wert) {
+    sel.innerHTML = werte.map(function (w) { return '<option value="' + esc(w[0]) + '">' + esc(w[1]) + '</option>'; }).join('');
+    sel.value = wert;
+  }
+  function renderDazu() {
+    var an = dazuErlaubt(), d = state.dazu;
+    el('dazuBox').hidden = !an;
+    var namen = [];
+    if (an && d.kurse) namen.push('Kurse');
+    if (an && d.ern) namen.push('Ern\u00e4hrung');
+    el('dazuChip').hidden = !namen.length || state.step === 3;
+    el('dazuChipText').textContent = 'Dazu: ' + namen.join(' + ') + ' \u00b7 w\u00e4hlst du im letzten Schritt';
+    if (!an) return;
+    el('dzKurseAn').checked = !!d.kurse;
+    el('dzKurse').classList.toggle('on', !!d.kurse);
+    el('dzKarten').hidden = !d.kurse;
+    el('dzKarten').innerHTML = '';
+    state.dazuInfo.kurskarten.forEach(function (k) {
+      el('dzKarten').appendChild(wahlKnopf(k.label, eur(k.cents) + ', ' + eur(k.cents / k.termine).replace(' ', '\u00a0') + '\u00a0pro\u00a0Kurs', d.kurse === k.art,
+        function () { d.kurse = k.art; dazuNeu(); }));
+    });
+    el('dzErnAn').checked = d.ern;
+    el('dzErn').classList.toggle('on', d.ern);
+    el('dzErnWahl').hidden = !d.ern;
+    if (d.ern) {
+      var video = dazuVideo();
+      var art = dazuArt();
+      if (!dazuSlot() && video.length) {
+        var gleich = video.filter(function (z) { return z.date === d.tag; })[0];
+        var erste = gleich || video[0];
+        d.tag = erste.date; d.zeit = erste.slotId;
+      }
+      el('dzArt').innerHTML = '';
+      if (dazuDanach()) {
+        el('dzArt').appendChild(wahlKnopf('Direkt danach', danachZeit() + ' Uhr, vor Ort', art === 'danach', function () { d.art = 'danach'; dazuNeu(); }));
+        el('dzArt').appendChild(wahlKnopf('Per Video', 'Tag und Uhrzeit w\u00e4hlen', art === 'video', function () { d.art = 'video'; dazuNeu(); }));
+      }
+      el('dzVideo').hidden = art !== 'video';
+      var tage = [];
+      video.forEach(function (z) { if (tage.indexOf(z.date) < 0) tage.push(z.date); });
+      fuelle(el('dzTag'), tage.map(function (t) { return [t, kurzDate(t)]; }), d.tag);
+      fuelle(el('dzZeit'), video.filter(function (z) { return z.date === d.tag; }).map(function (z) { return [z.slotId, z.start + ' Uhr']; }), d.zeit);
+    }
+  }
+  function kurzDate(iso) { var d = longDate(iso); return d.slice(0, 2) + d.slice(d.indexOf(',')); }
+  function dazuNeu() { renderSummary(); saveDraft(); }
+  el('dzKurseAn').onchange = function () { state.dazu.kurse = this.checked ? state.dazuInfo.kurskarten[0].art : ''; dazuNeu(); };
+  el('dzErnAn').onchange = function () { state.dazu.ern = this.checked; dazuNeu(); };
+  el('dzTag').onchange = function () { state.dazu.tag = this.value; state.dazu.zeit = ''; dazuNeu(); };
+  el('dzZeit').onchange = function () { state.dazu.zeit = this.value; dazuNeu(); };
+
   /* ---------- Zusammenfassung ---------- */
   function renderSummary() {
+    renderKern();
+    renderDazu();
+    var k = dazuKarte(), box = el('orderList');
+    el('vzWas').textContent = k ? 'Training und Kurse' : 'das Training';
+    el('vzTun').textContent = k ? 'beginnen' : 'beginnt';
+    if (!dazuErlaubt()) return;
+    var mehr = [];
+    if (k) mehr.push('Kurse: ' + k.label + ', ' + k.termine + ' Termine: ' + eur(k.cents));
+    if (state.dazu.ern) {
+      var z = dazuSlot();
+      mehr.push('Erstgespr\u00e4ch Ern\u00e4hrung, ' + (dazuArt() === 'danach' ? 'direkt nach dem Training, ' + danachZeit() + ' Uhr'
+        : z ? longDate(z.date) + ', ' + z.start + '\u2013' + z.end + ' Uhr per Video' : 'Zeit noch w\u00e4hlen') + ': 0 \u20ac');
+    }
+    box.insertAdjacentHTML('beforeend', mehr.map(function (t) { return '<li class="tk-plus">' + esc(t) + '</li>'; }).join(''));
+    if (k) {
+      el('sumValue').textContent = eur(state.offen + k.cents);
+      if (!isCard()) el('bookBtn').textContent = 'Zahlungspflichtig buchen';
+    }
+  }
+  function renderKern() {
     renderIron();
     if (isCard()) {
       var c = cardInfo();
@@ -1173,6 +1308,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       items.push('Verschieben kostenlos bis 12 Stunden vorher');
 
       el('orderList').innerHTML = items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+      state.offen = c.total_cents || 0;
       el('sumValue').textContent = eur(c.total_cents || 0);
       el('bookBtn').textContent = 'Zahlungspflichtig kaufen';
       renderSplit(c.total_cents || 0);
@@ -1217,12 +1353,23 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     items.push('Verschieben kostenlos bis 12 Stunden vorher');
 
     el('orderList').innerHTML = items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    state.offen = open;
     el('sumValue').textContent = open > 0 ? eur(open) : 'kostenlos';
     el('bookBtn').textContent = open > 0 ? 'Zahlungspflichtig buchen' : 'Verbindlich buchen';
     renderSplit(open);
   }
 
   function renderSplit() {}   // Ratenzahlung (Klarna) gibt es nicht mehr
+
+  // Zeit fürs Gespräch gerade vergeben: neue Zeiten holen, alles andere bleibt stehen
+  function dazuFrisch(text) {
+    return fetch(API_BASE + '/api/slots').then(function (x) { return x.json(); }).then(function (d) {
+      state.dazuInfo = d.dazu || null;
+      state.slots = d.slots || [];
+      state.analyseSlots = d.analyse_slots || [];
+      if (state.chosen) state.chosen = findSlot({ date: state.chosen.date, slotId: state.chosen.slotId }) || state.chosen;
+    }).catch(function () {}).then(function () { renderSummary(); fail(text); });
+  }
 
   /* ---------- Absenden ---------- */
   el('bookForm').onsubmit = function (e) {
@@ -1240,6 +1387,8 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       return fail('Bitte bestätige, dass das Training schon vor Ablauf der Widerrufsfrist beginnen darf.');
     }
 
+    if (dazuFehlt()) { el('dazuBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); return fail('Bitte wähle eine Zeit für das Erstgespräch Ernährung.'); }
+
     if (isCard()) {
       btn.disabled = true;
       btn.textContent = 'Einen Moment …';
@@ -1254,12 +1403,14 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
           phone: el('phone').value,
           note: el('note').value,
           slots: state.picked.map(function (s) { return { slotId: s.slotId, date: s.date }; }),
+          dazu: dazuBody(),
         }),
       })
         .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
         .then(function (res) {
           if (res.s !== 200) {
             btn.disabled = false; btn.textContent = original;
+            if (res.d.dazu) return dazuFrisch(res.d.error);
             if (res.s === 409) {
               return fetch(API_BASE + '/api/slots').then(function (x) { return x.json(); }).then(function (d) {
                 state.slots = d.slots || [];
@@ -1351,6 +1502,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
         name: el('name').value, email: el('email').value,
         phone: el('phone').value, note: el('note').value,
         voucherCode: state.voucher ? state.voucher.code : '',
+        dazu: dazuBody(),
       }),
     })
       .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
@@ -1358,6 +1510,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
         if (res.s !== 200) {
           btn.disabled = false;
           btn.textContent = original;
+          if (res.d.dazu) return dazuFrisch(res.d.error);
           if (res.s === 409) {
             return fetch(API_BASE + '/api/slots').then(function (r) { return r.json(); }).then(function (d) {
               state.slots = d.slots || [];
@@ -1498,10 +1651,20 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   // Termine evtl. noch nicht geladen: dann die Wahl nach dem Laden noch einmal anwenden (ein alter Entwurf würde sie sonst überschreiben)
   function waehle(fn) { fn(); if (!state.geladen) state.nachLaden = fn; }
   function typKlick(t) { document.querySelector('.tk-type[data-type="' + t + '"]').click(); }
-  el('wahlPt').onclick = function () {
+  el('wahl').addEventListener('auswahl', function (e) {
+    var w = e.detail;
+    if (w.indexOf('pt') < 0) return;   // ohne Personal Training: auf die passende Seite
+    e.preventDefault();
+    dazuWunsch = w.filter(function (x) { return x !== 'pt'; });
+    state.dazu.kurse = ''; state.dazu.ern = false;
+    dazuVorgabe();
+    ptOeffnen();
+    renderSummary();
+  });
+  function ptOeffnen() {
     wahlSchliessen();
     waehle(function () { if (state.type === 'analyse') { typKlick('probe'); goStep(1); } });
-  };
+  }
   // Körperanalyse ist mit der Kachel schon gewählt: direkt zur Terminwahl
   el('wahlAnalyse').onclick = function () {
     wahlSchliessen();
@@ -1555,6 +1718,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       if (way) way.click();
     }
     if (d.city !== undefined && (d.city === '' || state.slots.some(function (s) { return s.city === d.city; }))) state.city = d.city;
+    if (d.dazu && !dazuWunsch.length) state.dazu = Object.assign(state.dazu, d.dazu);
     el('name').value = d.name || '';
     el('email').value = d.email || '';
     el('phone').value = d.phone || '';
@@ -1633,6 +1797,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="kontakt-merken.js?v=2" defer></script>
 <script src="menue.js?v=1" defer></script>
+<script src="auswahl.js?v=1" defer></script>
 <script src="nav2.js?v=2" defer></script>
 </body>
 </html>

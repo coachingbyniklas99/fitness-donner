@@ -131,11 +131,27 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
   function fail(t) { loading.hidden = true; errBox.textContent = t; errBox.hidden = false; }
   function fmtDate(iso) { var p = String(iso).slice(0, 10).split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
 
+  // Gleich mitgebucht: Kurskarte und Erstgespräch Ernährung
+  function zeigeDazu(d, nach) {
+    if (!d) return;
+    function zeile(k, v) {
+      var z = document.createElement('div');
+      z.className = 'tk-line';
+      z.innerHTML = '<span class="k">' + k + '</span><span class="v"></span>';
+      z.lastChild.textContent = v;
+      nach.parentNode.insertBefore(z, nach);
+    }
+    if (d.kurs) zeile('Kurse', d.kurs.label + ', ' + d.kurs.termine + ' Termine \u00b7 der Code kommt per Mail');
+    var e = d.ernaehrung;
+    if (e && e.date) zeile('Erstgespr\u00e4ch Ern\u00e4hrung', e.date.split('-').reverse().join('.') + ', ' + e.start + '\u2013' + e.end + ' Uhr, ' + (e.art === 'video' ? 'per Video' : 'direkt nach dem Training'));
+  }
+
   function show(k) {
     loading.hidden = true;
     document.getElementById('cTitle').textContent = k.label;
     document.getElementById('cSessions').textContent = k.sessions_total + ' Einheiten \u00e0 60 Minuten';
     document.getElementById('cPaid').textContent = k.amount_formatted;
+    zeigeDazu(k.dazu, document.getElementById('cPaid').parentNode);
     if (sessionId && window.fdConversion) window.fdConversion('karte', k.amount_formatted, k.code);
     document.getElementById('cExpires').textContent = fmtDate(k.expires);
     var total = k.sessions_total, left = k.sessions_left == null ? total : k.sessions_left;

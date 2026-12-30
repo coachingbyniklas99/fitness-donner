@@ -411,3 +411,29 @@ html:not(.wahl) .slot-hero .hero-sub{display:none}
 }
 .tk-mehr summary{text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;display:block;padding:0;border:0}
 .tk-mehr summary::after,.tk-mehr summary::before{content:none}
+
+/* Gleich dazunehmen: Kurskarte und Erstgespräch Ernährung */
+.tk-dazu{margin-top:22px;border:1px solid rgba(239,185,46,.45);background:rgba(239,185,46,.05);padding:18px 20px}
+.tk-dz{border:1px solid var(--line);background:var(--bg);margin-top:12px}
+.tk-dz.on{border-color:var(--blitz)}
+.tk-dz-kopf{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;cursor:pointer}
+.tk-dz-kopf input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:#EFB92E}
+.tk-dz-kopf b{display:block;font-size:16px;color:var(--bone)}
+.tk-dz-kopf small{display:block;margin-top:2px;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.tk-dz-wahl{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 14px}
+.tk-dz-wahl:empty{display:none}
+.tk-dzw{text-align:left;border:1px solid var(--line);background:none;color:var(--bone);padding:11px 13px;cursor:pointer;font:inherit}
+.tk-dzw:hover{border-color:var(--bone)}
+.tk-dzw.on{border-color:var(--blitz);background:rgba(239,185,46,.09)}
+.tk-dzw .h{display:block;font-size:15px;font-weight:700}
+.tk-dzw.on .h{color:var(--blitz)}
+.tk-dzw .d{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--muted)}
+.tk-dz-zeit{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;padding:0 16px 14px}
+.tk-dz-zeit select{width:100%;min-width:0;min-height:48px;padding:0 10px;font:inherit;font-size:16px;color:var(--bone);background:#15171C;border:1px solid var(--line);border-radius:0}
+.tk-dz-wahl[hidden],.tk-dz-zeit[hidden]{display:none}
+.tk-dz .small{padding:0 16px 14px;margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.gs-order li.tk-plus{color:var(--blitz)}
+.tk-dazuchip{border-color:rgba(239,185,46,.5);color:var(--blitz)}
+.wahl-section .aw-g{margin-top:18px}
+@media(max-width:860px){.tk-dazu{margin-top:16px;padding:0;border:0;background:none}.tk-dz-kopf{padding:12px}.tk-dz-wahl,.tk-dz-zeit{padding:0 12px 12px}.tk-dz .small{padding:0 12px 12px}}
+@media(max-width:360px){.tk-dz-wahl{grid-template-columns:1fr}}
