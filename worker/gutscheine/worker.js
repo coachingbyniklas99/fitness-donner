@@ -265,7 +265,7 @@ function analyseSlotsForDate(date) {
 /* PLUS-HOOK: Training oder Probetraining um die Messung verlängern (60 + 30 Minuten, ein Termin, eine Buchung).
  * Nur im Forged Studio. Ob die halbe Stunde danach frei ist, prüft wie immer die Überschneidung mit belegten Zeiten. */
 function plusSlotsForDate(date) {
-  return slotsForDate(date).filter((s) => s.city === ANALYSE_ORT && toMinutes(s.end) + ANALYSE_MINUTEN < 24 * 60).map((s) => {
+  return slotsForDate(date).filter((s) => s.city === ANALYSE_ORT && toMinutes(s.end) + ANALYSE_MINUTEN <= DAZU_BIS).map((s) => {
     const minutes = s.minutes + ANALYSE_MINUTEN;
     return { ...s, slotId: `${slotPrefix(s.city)}-${s.start.replace(':', '')}-${minutes}`, end: fromMinutes(toMinutes(s.end) + ANALYSE_MINUTEN), minutes };
   });
@@ -558,7 +558,7 @@ async function handleSlots(env) {
         const startsAt = berlinToUtc(date, s.start).getTime();
         if (startsAt < earliest || startsAt > latest) continue;
         if (overlapsAny(s, busy)) continue;
-        if (!overlapsAny(dazuFensterDanach(s), busy)) s.danach = true;   // DAZU-HOOK: halbe Stunde danach ist frei
+        if (toMinutes(s.end) + DAZU_MINUTEN <= DAZU_BIS && !overlapsAny(dazuFensterDanach(s), busy)) s.danach = true;   // DAZU-HOOK: halbe Stunde danach ist frei
         liste.push(s);
       }
     }
@@ -649,6 +649,7 @@ function slotPrefix(city) {
  * Verträge über PLUS, PRO oder den Online-Kurs entstehen hier nicht, die schließt die Person direkt mit Foodiary. */
 
 const DAZU_MINUTEN = 30;
+const DAZU_BIS = 22 * 60;   // Körperanalyse und Gespräch direkt danach enden spätestens um 22 Uhr
 /* Zeiten für das Video-Gespräch, gleich wie die Verfügbarkeit in Foodiary (Stand 30.12.2026). Wochentag 1 = Montag */
 const DAZU_VIDEO_ZEITEN = {
   1: [['18:30', '21:00']],
@@ -711,6 +712,7 @@ async function dazuPruefen(env, wunsch, person, trainings, nurVideo) {
     let ern;
     if (w.art === 'danach' && !nurVideo) {
       const t = trainings[0];
+      if (toMinutes(t.end) + DAZU_MINUTEN > DAZU_BIS) return { error: 'So spät geht das Erstgespräch nicht mehr. Bitte wähle eine Zeit per Video.' };
       const f = dazuFensterDanach(t);
       ern = { art: 'danach', date: t.date, start: f.start, end: f.end, ort: `${t.place}, ${t.city}` };
     } else if (w.art === 'video') {
@@ -831,7 +833,7 @@ async function dazuMitziehen(env, b, nb) {
   const taken = await takenState(env, nb.date, nb.date);
   const alteZeiten = [b, alt].filter((x) => x.date === nb.date).map((x) => `${toMinutes(x.start)}-${toMinutes(x.end)}`);
   const busy = (taken.busy.get(nb.date) || []).filter(([v, t]) => !alteZeiten.includes(`${v}-${t}`));
-  if (toMinutes(f.end) >= 24 * 60 || overlapsAny(f, busy)) return { ...b.dazu, ern: { art: 'offen' } };
+  if (toMinutes(nb.end) + DAZU_MINUTEN > DAZU_BIS || overlapsAny(f, busy)) return { ...b.dazu, ern: { art: 'offen' } };
   const ern = { ...alt, date: nb.date, start: f.start, end: f.end, ort: `${nb.place}, ${nb.city}`,
     key: `blockslot:${nb.date}:ernaehrung-${f.start.replace(':', '')}-${DAZU_MINUTEN}` };
   await dazuGespraechFest(env, { ern }, nb);

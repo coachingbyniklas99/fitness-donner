@@ -172,5 +172,7 @@ kv.m.set('voucher:FD-TEST-0002', JSON.stringify({ kind: 'karte', label: '4er-Kar
 r = await post('/api/book', { ...person, hold, type: 'training', analyse: true, slotId: pl.slotId, date: pl.date, voucherCode: 'FD-TEST-0002' });
 check('Karteneinheit mit Messung wird erklärt', r.status === 400 && (await r.json()).error.includes('eigenen Termin'));
 
+check('Zusätze enden bis 22 Uhr', (await get('/api/slots')).plus_slots.every((s) => s.end <= '22:00' && (!s.danach || s.end <= '21:30')));
+
 console.log(fails ? `\n${fails} Fehler` : '\nAlles in Ordnung');
 process.exit(fails ? 1 : 0);
