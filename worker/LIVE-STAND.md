@@ -69,3 +69,8 @@ Neue Kundenmail `kursMailErstattungBestaetigung` (Datei `worker/patches/mail-ers
 ## 2026-12-18 vier schlanke Termin-Mails im hellen Design (LIVE)
 Version 840d69ea-e3dd-4f87-9f63-1d0cb04408cc. Per `apply-pt.js` mit only=[sendBookingMail, sendCardBookingsMail, sendReminderMail, sendMovedMail, whatsappBlockHtml] auf den Live-Code aufgesetzt. whatsappBlockHtml ohne Early-Bird-Zeile (gilt auch fuer die dunklen Mails, die ihn nutzen).
 Noch dunkel (kommen als naechstes): sendCancelMail, sendBuyerMail, sendGiftMail, sendCardMail, sendInvoiceMail, sendVerfallenMail, karteMailHtml, Terminliste, Probetraining, PT-Absage.
+
+## 2026-12-30 Gemeinsame Buchung (PR 28)
+Beide Worker aus `main` (Commit 297357f) per GitHub Action. Rückfall: Stand vor diesem Commit (5c1d40e, PR 27) erneut deployen.
+Neu in `gutscheine`: DAZU-HOOK (Kurskarte und Erstgespräch Ernährung in derselben Zahlung), PLUS-HOOK (30 Min. Körperanalyse davor/danach), FRIST-HOOK (Verschieben 24 Std. kostenlos, bis 12 Std. 25 €), PUFFER-HOOK (15/30/60 Min. je nach Ort im Google-Kalender), Kurskarte mit bis zu 3 Kursen (`weitere_termine`). Tests: `worker/test/dazu.test.mjs`.
+Reihenfolge beim Live-Schalten: erst der Worker, dann die Webseite, weil die neue Buchungsseite die neuen Felder braucht.
