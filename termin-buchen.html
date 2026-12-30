@@ -939,6 +939,13 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
     var lead = (first.getUTCDay() + 6) % 7;           // Montag als erster Tag
     var days = new Date(Date.UTC(year, mon + 1, 0, 12)).getUTCDate();
 
+    // Schon vergangene Wochen weglassen, sonst steht am Monatsende nur Leeres über den freien Tagen
+    var ab = 1, jetzt = new Date();
+    if (jetzt.getFullYear() === year && jetzt.getMonth() === mon) {
+      ab = jetzt.getDate() - (jetzt.getDay() + 6) % 7;
+      if (ab > 1) lead = 0; else ab = 1;
+    }
+
     var grid = el('calGrid');
     grid.innerHTML = '';
     for (var i = 0; i < lead; i++) {
@@ -946,7 +953,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       pad.className = 'tk-cal-pad';
       grid.appendChild(pad);
     }
-    for (var d = 1; d <= days; d++) {
+    for (var d = ab; d <= days; d++) {
       var iso = year + '-' + String(mon + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
       var has = Boolean(open[iso]);
       var b = document.createElement('button');

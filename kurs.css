@@ -178,3 +178,4 @@ body.ku-embed .wrap{padding:0 2px}
   .ku-ang:not(.erstes) .ku-pkt li:nth-child(n+3){display:none}
   .ku-ang .ku-ang-aktion{grid-column:1/-1}
 }
+#widerrufBox .gs-check input{width:24px;height:24px;margin-top:0}
