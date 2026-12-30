@@ -290,6 +290,7 @@ section.pz-galsec{padding:0 0 20px}
 .pr-nav a{display:block;padding:14px 16px;border:1px solid rgba(236,233,226,.22);background:rgba(21,23,28,.72);color:var(--bone);text-decoration:none}
 .pr-nav a:hover,.pr-nav a:focus-visible{border-color:var(--blitz)}
 .pr-nav b{display:block;font-family:var(--display);font-weight:400;font-size:21px;line-height:1.15;text-transform:uppercase}
+.pr-nav i{font-style:normal}
 .pr-nav span{display:block;margin-top:3px;font-size:14px;font-weight:700;color:var(--blitz)}
 section.pr-sec{padding:44px 0 56px;background:var(--bg)}
 .pr-b{margin-bottom:30px;border:1px solid var(--line);background:var(--panel);scroll-margin-top:90px}

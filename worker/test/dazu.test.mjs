@@ -1,7 +1,7 @@
 /* Tests für DAZU-HOOK: Personal Training + Kurskarte + Erstgespräch Ernährung in einer Buchung.
    Start: node worker/test/dazu.test.mjs */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createHmac } from 'node:crypto';
+import { createHmac, generateKeyPairSync } from 'node:crypto';
 const quelle = new URL('../gutscheine/worker.js', import.meta.url);
 writeFileSync('/tmp/worker-dazu-test.mjs', readFileSync(quelle));
 const worker = (await import('/tmp/worker-dazu-test.mjs?' + Date.now())).default;
@@ -21,7 +21,7 @@ function neu() {
   env = { VOUCHERS: kv, STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_testsecret', RESEND_API_KEY: 're_test', SITE_ORIGIN: 'https://fitnessdonner.de', OWNER_EMAIL: 'info@fitnessdonner.de' };
   sent = { stripe: [], mails: [] };
 }
-let nr = 0;
+let nr = 0, privat = [];
 globalThis.fetch = async (url, opts) => {
   const u = String(url), J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
   if (u.includes('api.stripe.com')) {
@@ -29,6 +29,9 @@ globalThis.fetch = async (url, opts) => {
     if (u.endsWith('checkout/sessions')) { const b = Object.fromEntries(new URLSearchParams(opts && opts.body)); sent.stripe.push(b); return J({ id: 'cs_test_' + (++nr), url: 'https://checkout.stripe.com/pay/x' }); }
     return J({ data: [] });
   }
+  if (u.includes('oauth2.googleapis.com')) return J({ access_token: 't' });
+  if (u.endsWith('/freeBusy')) return J({ calendars: { [env.GOOGLE_CALENDAR_ID]: { busy: privat } } });
+  if (u.includes('www.googleapis.com')) return J({ id: 'ev' });
   if (u.includes('api.resend.com')) { sent.mails.push(JSON.parse(opts.body)); return J({ id: 'm' }); }
   return new Response('x', { status: 404 });
 };
@@ -259,6 +262,22 @@ Date.now = () => b2 - 11 * 3600e3;
 j = await get('/api/termin?id=' + fb.id);
 check('alte Buchung kostet nie Gebühr', j.can_move === false && j.gebuehr_cents === 0, j);
 Date.now = echt;
+
+console.log('\n12) Google-Kalender: ein eigener Termin sperrt nur die halbe Stunde, in der er liegt');
+neu();
+d = await get('/api/slots');
+check('Gespräche beim Training erst ab 2. Januar', !d.slots.some((s) => s.date < '2027-01-02' && (s.davor || s.danach)));
+const g1 = d.slots.find((s) => s.davor && s.danach && s.city === 'Solingen');
+const zeit = (t) => new Date(`${g1.date}T${t}:00+01:00`).toISOString();
+const minus30 = (t) => { const m = Number(t.slice(0, 2)) * 60 + Number(t.slice(3)) - 30; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+neu();
+Object.assign(env, { GOOGLE_SA_EMAIL: 'x@test', GOOGLE_CALENDAR_ID: 'kal@test', GOOGLE_SA_KEY: generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' }) });
+privat = [{ start: zeit(minus30(g1.start)), end: zeit(g1.start) }];
+const g2 = (await get('/api/slots')).slots.find((s) => s.date === g1.date && s.slotId === g1.slotId);
+check('davor belegt, danach wird weiter angeboten', !!g2 && !g2.davor && g2.danach === true, g2);
+r = await post('/api/book', { ...person, hold, type: 'training', slotId: g1.slotId, date: g1.date, dazu: { ernaehrung: { art: 'davor' } } });
+check('davor lässt sich auch nicht erzwingen', r.status >= 400, r.status);
+privat = [];
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlles in Ordnung');
 process.exit(fails ? 1 : 0);

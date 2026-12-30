@@ -719,6 +719,7 @@ function istFeiertagNrw(date) {
 
 /** Halbe Stunde direkt vor oder nach dem Training, null wenn sie zu früh oder zu spät läge. */
 function dazuFenster(slot, seite) {
+  if (slot.date < DAZU_VIDEO_AB) return null;   // Erstgespräche erst ab 2. Januar (Niklas)
   const von = seite === 'davor' ? toMinutes(slot.start) - DAZU_MINUTEN : toMinutes(slot.end);
   if (von < DAZU_AB || von + DAZU_MINUTEN > DAZU_BIS) return null;
   return { start: fromMinutes(von), end: fromMinutes(von + DAZU_MINUTEN) };
