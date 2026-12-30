@@ -5836,6 +5836,7 @@ async function kursListe(url, env) {
     gueltig_monate: first.s.gueltig_monate,
     absage_stunden: KARTE_ABSAGE_H,
     karte_termin: true,   // KARTE-TERMIN-HOOK: Beim Kartenkauf lässt sich der erste Kurs gleich mitbuchen (erster_termin)
+    karte_termine_max: DAZU_KURSE_MAX,   // so viele Kurse gehen beim Kartenkauf mit (weitere_termine)
     inklusiv,
     kurse: out,
   });
@@ -7967,11 +7968,13 @@ async function kursKarteCheckout(env, p, body) {
   const preis = c.cents;
 
   // KARTE-TERMIN-HOOK: gewünschter erster Kurs, wird nach der Zahlung mit einer Einheit gebucht
-  let erster = null;
-  if (body.erster_termin) {
-    const e = await kursErsterPruefen(env, p, s, body.erster_termin, now);
-    if (e.error) return json({ error: `${e.error} Du kannst die Karte ohne Termin kaufen oder einen anderen wählen.`, termin_weg: true }, 409);
-    erster = e.erster;
+  const erste = [];
+  const wuensche = (body.erster_termin ? [body.erster_termin] : []).concat(body.erster_termin && Array.isArray(body.weitere_termine) ? body.weitere_termine : []);
+  for (const w of wuensche.slice(0, DAZU_KURSE_MAX)) {
+    const e = await kursErsterPruefen(env, p, s, w, now);
+    const weg = `${clean(w && w.kurs, 40)}|${String((w && w.datum) || '').slice(0, 10)}`;
+    if (e.error) return json({ error: `${e.error} Du kannst die Karte ohne diesen Termin kaufen oder einen anderen wählen.`, termin_weg: true, weg }, 409);
+    if (!erste.some((x) => x.kurs === e.erster.kurs && x.datum === e.erster.datum)) erste.push(e.erster);
   }
 
   let gutschein = null;
@@ -7990,7 +7993,8 @@ async function kursKarteCheckout(env, p, body) {
     gueltig_bis: addMonths(kursHeute(now), s.gueltig_monate),
     widerruf_ausgeschlossen: false, vorzeitig_at: stamp, texte_version: KURS_TEXTE.version, hold: '', erstattungen: [],
   };
-  if (erster) o.erster = erster;
+  if (erste.length) o.erster = erste[0];
+  if (erste.length > 1) o.weitere = erste.slice(1);
 
   if (offen <= 0) {
     await kursPutBestellung(env, p.id, o);
@@ -8023,7 +8027,7 @@ function kursStripeParamsKarte(p, o, s) {
   q.set('line_items[0][price_data][product_data][name]', `${o.label} für Kurse · ${p.name}`);
   q.set('line_items[0][price_data][product_data][description]',
     (`${o.anzahl} Kurstermine nach freier Wahl, ${s.gueltig_monate} Monate gültig` +
-      (o.erster ? ` · Erster Termin (Wunsch): ${o.erster.kurs_titel}, ${kursDatumLang(o.erster.datum)} ${o.erster.start} Uhr` : '') +
+      (o.erster ? ` · ${o.weitere ? 'Erste Termine' : 'Erster Termin'} (Wunsch): ${kursErsteKurse(o).map((x) => `${x.kurs_titel}, ${kursDatumLang(x.datum)} ${x.start} Uhr`).join(' · ')}` : '') +
       (o.gutschein ? ` · Gutschein ${o.gutschein.code} über ${fmtEur(o.gutschein.cents)} angerechnet` : '')).slice(0, 900));
   q.set('payment_intent_data[description]', `Kurskarte ${o.label} (${p.name})`);
   if (p.kontoauszug) q.set('payment_intent_data[statement_descriptor_suffix]', p.kontoauszug.slice(0, 22));
@@ -8099,7 +8103,7 @@ async function kursKarteBezahlt(env, p, o, session) {
   for (const b of ersteBuchungen) await kursNachKauf(env, p, b.kurs, b.o);   // Bestätigung mit Kalenderdatei
 }
 
-/** Gleich mitgebuchte Kurse einer Karte: einer beim Kartenkauf, bis zu drei zusammen mit einem Training (DAZU-HOOK). */
+/** Gleich mitgebuchte Kurse einer Karte: bis zu drei, beim Kartenkauf oder zusammen mit einem Training (DAZU-HOOK). */
 function kursErsteKurse(o) {
   return (o.erster ? [o.erster] : []).concat(o.weitere || []);
 }
@@ -8454,6 +8458,9 @@ async function kursMailKarteAbsageAlt(env, p, card, g, mitGutschrift) {
 
 /* ---------------- Ansicht nach dem Kauf ---------------- */
 
+function kursErsterSicht(x) {
+  return { kurs: x.kurs, kurs_titel: x.kurs_titel, ort: x.ort, datum: x.datum, start: x.start, ende: x.ende, status: x.status, o: x.bestellung || '', t: x.token || '' };
+}
 function kursKarteBestellSicht(p, o) {
   return {
     status: 'confirmed', flex: true, o: o.id, t: o.token, code: o.karte_code, art: o.art, label: o.label, anzahl: o.anzahl,
@@ -8461,10 +8468,8 @@ function kursKarteBestellSicht(p, o) {
     gutschein: o.gutschein ? { code: o.gutschein.code, cents: o.gutschein.cents } : null,
     gueltig_bis: o.gueltig_bis, widerruf_ausgeschlossen: false, anbieterin: kursProviderPublic(p),
     portal: `${p.site}/mitglied.html?p=${p.id}&code=${encodeURIComponent(o.karte_code || '')}`,
-    erster: o.erster ? {
-      kurs: o.erster.kurs, kurs_titel: o.erster.kurs_titel, ort: o.erster.ort, datum: o.erster.datum, start: o.erster.start, ende: o.erster.ende,
-      status: o.erster.status, o: o.erster.bestellung || '', t: o.erster.token || '',
-    } : null,
+    erster: o.erster ? kursErsterSicht(o.erster) : null,
+    weitere: (o.weitere || []).map(kursErsterSicht),
   };
 }
 

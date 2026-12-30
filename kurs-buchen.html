@@ -14,8 +14,8 @@
 <link rel="stylesheet" href="style.css?v=63">
 <link rel="stylesheet" href="gutschein.css?v=5">
 <link rel="stylesheet" href="termin.css?v=27">
-<link rel="stylesheet" href="kursplan.css?v=6">
-<link rel="stylesheet" href="kurs.css?v=9">
+<link rel="stylesheet" href="kursplan.css?v=7">
+<link rel="stylesheet" href="kurs.css?v=10">
 <script src="consent.js?v=4" defer></script>
 </head>
 <body>
@@ -60,120 +60,147 @@
   </div>
 </nav>
 
-<header class="page-hero tk-hero ku-hero">
+<header class="page-hero tk-hero slot-hero">
+  <picture class="slot-hero-bild">
+    <img src="kurse-stunde-1600.webp" srcset="kurse-stunde-1000.webp 1000w, kurse-stunde-1600.webp 1600w" sizes="(min-width:900px) 75vw, 100vw" alt="Kursstunde in Solingen" width="1600" height="901">
+  </picture>
   <div class="wrap">
-    <div class="eyebrow">Kurse &middot; Solingen</div>
-    <h1>Kurs buchen.</h1>
-    <p class="hero-sub">Termin w&auml;hlen, dann Einzelticket oder Karte.</p>
+    <div class="eyebrow">Kurs buchen</div>
+    <h1>Such dir<br>deinen Kurs.</h1>
   </div>
 </header>
 
 <div class="tk-steps" id="stepBar">
-  <div class="wrap tk-steps-inner">
-    <button type="button" class="tk-step is-now" data-goto="1"><span class="n">1</span><span class="l">Termin</span></button>
-    <span class="tk-step-line"></span>
-    <button type="button" class="tk-step" data-goto="2"><span class="n">2</span><span class="l">Angebot</span></button>
-    <span class="tk-step-line"></span>
-    <button type="button" class="tk-step" data-goto="3"><span class="n">3</span><span class="l">Daten</span></button>
-  </div>
+  <div class="wrap tk-steps-inner tk-weg" id="stepInner"></div>
 </div>
 
 <section class="tk-section">
   <div class="wrap">
     <div id="error" class="gs-error" hidden></div>
     <div id="notice" class="tk-cardnote" hidden></div>
-    <div class="tk-cardnote" id="dazuErn" hidden><b>Erstgespr&auml;ch Ern&auml;hrung:</b> Buch erst deinen Kurs, den Link f&uuml;rs kostenlose Gespr&auml;ch bekommst du direkt danach.</div>
     <div id="loading" class="gs-loading">Kursplan wird geladen &hellip;</div>
 
-    <!-- ---------- Schritt 1: Termin ---------- -->
-    <div class="tk-panel" data-panel="1" hidden>
+    <!-- ---------- Schritt 1: Kurs ---------- -->
+    <div class="gs-form tk-panel" data-panel="1" hidden>
+      <div class="tk-kopf">
+        <img src="kurse-stunde-1000.webp" style="object-position:30% 34%" width="1000" height="563" alt="" decoding="async">
+        <div class="tk-kopf-t">
+          <span class="tk-kopf-n" data-nr="1"></span>
+          <h2>W&auml;hle deinen Kurs</h2>
+          <p>Such dir einen Tag und einen Kurs aus.</p>
+        </div>
+      </div>
       <div id="plan"></div>
+      <a class="tk-zurueck ku-only-page" id="zurWahl" href="termin-buchen.html?wahl=kurse">&larr; Zur&uuml;ck</a>
     </div>
 
-    <!-- ---------- Schritt 2: Angebot ---------- -->
+    <!-- ---------- Schritt 2: Karte oder Einzelticket ---------- -->
     <div class="gs-form tk-panel" data-panel="2" hidden>
-      <button type="button" class="ku-zurueck" data-back="1">&larr; Anderen Termin w&auml;hlen</button>
-      <div class="ku-kopf">
-        <div>
-          <div class="eyebrow" id="aKurs"></div>
-          <h2 id="aTermin" style="margin-top:10px"></h2>
-          <p class="gs-sub" id="aMeta" style="margin:6px 0 0"></p>
+      <div class="tk-kopf">
+        <img src="preis-kurse-1000.webp" style="object-position:55% 62%" width="1000" height="563" alt="" loading="lazy" decoding="async">
+        <div class="tk-kopf-t">
+          <span class="tk-kopf-n" data-nr="2"></span>
+          <h2>Karte oder Ticket</h2>
+          <p>Die Karte gilt f&uuml;r alle Kurse, das Ticket nur f&uuml;r diesen.</p>
         </div>
-        <div id="aPill"></div>
       </div>
-      <figure class="ku-bild" id="aBild" hidden></figure>
-      <div class="ku-angebote" id="angebote"></div>
+      <p class="tk-typechip"><span>Dein Kurs: <b id="aKurs"></b></span> <button type="button" class="tk-ortlink" data-back="1">&auml;ndern</button></p>
 
       <div class="ku-wl" id="wlBox" hidden>
-        <h3>Warteliste</h3>
+        <h3>Dieser Kurs ist ausgebucht</h3>
         <p id="wlText"></p>
         <div class="gs-row">
           <div class="gs-field"><label for="wlName">Name <span class="req">*</span></label><input type="text" id="wlName" autocomplete="name"></div>
-          <div class="gs-field"><label for="wlMail">E-Mail <span class="req">*</span></label><input type="email" id="wlMail" autocomplete="email"></div>
+          <div class="gs-field"><label for="wlMail">E-Mail <span class="req">*</span></label><input type="email" id="wlMail" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></div>
         </div>
         <div class="gs-field"><label for="wlPhone">Telefon <span class="req">*</span></label><input type="tel" id="wlPhone" autocomplete="tel"></div>
         <div class="gs-check"><input type="checkbox" id="wlOk"><label for="wlOk" id="wlOkText"></label></div>
-        <div style="margin-top:16px"><button type="button" class="btn btn-ghost" id="wlBtn">Auf die Warteliste</button></div>
+        <div style="margin-top:16px"><button type="button" class="btn btn-blitz" id="wlBtn">Auf die Warteliste</button></div>
         <div class="ku-ok" id="wlDone" hidden></div>
       </div>
+
+      <p class="tk-kw-t ku-oder" id="oderKarte" hidden>Oder gleich eine Karte f&uuml;r andere Kurse</p>
+      <div class="tk-kk ku-drei" id="angebote"></div>
+
+      <div class="tk-kw" id="kursWahl" hidden>
+        <b class="tk-kw-t" id="kwH"></b>
+        <p class="tk-kw-p" id="kwP"></p>
+        <div id="kwListe"></div>
+        <button type="button" class="tk-ortlink" id="kwMehr" hidden>Weitere Kurse anzeigen</button>
+      </div>
+      <button type="button" class="tk-zurueck" data-back="1">&larr; Zur&uuml;ck</button>
     </div>
 
-    <!-- ---------- Schritt 3: Daten ---------- -->
-    <form class="gs-form tk-panel" data-panel="3" id="form" hidden>
-      <button type="button" class="ku-zurueck" data-back="2">&larr; Andere M&ouml;glichkeit w&auml;hlen</button>
-      <h2>Deine Daten</h2>
-      <p class="gs-sub" id="s3Sub"></p>
+    <!-- ---------- Schritt 3: Kasse ---------- -->
+    <form class="tk-panel tk-kasse" data-panel="3" id="form" hidden>
+      <button type="button" class="tk-kurz" id="kurz"><span><b id="kurzWas"></b><small>Warenkorb ansehen</small></span><strong id="kurzPreis"></strong></button>
+      <div class="tk-kasse-l">
+        <section class="gs-form">
+          <h2>Deine Daten</h2>
+          <div class="gs-row">
+            <div class="gs-field"><label for="name">Name <span class="req">*</span></label><input type="text" id="name" required autocomplete="name"></div>
+            <div class="gs-field"><label for="email">E-Mail <span class="req">*</span></label><input type="email" id="email" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></div>
+          </div>
+          <div class="gs-field"><label for="phone">Telefon <span class="req">*</span></label><input type="tel" id="phone" required autocomplete="tel" inputmode="tel" maxlength="25" placeholder="z. B. 0177 1234567"><div class="small">Nur falls ein Termin ausf&auml;llt.</div></div>
+          <div class="tk-mails">
+            <p class="tk-mails-kurz">Per Mail bekommst du die Best&auml;tigung mit Kalenderdatei, die Rechnung und eine Erinnerung am Vortag.</p>
+          </div>
+        </section>
 
-      <div class="gs-row">
-        <div class="gs-field"><label for="name">Name <span class="req">*</span></label><input type="text" id="name" required autocomplete="name"></div>
-        <div class="gs-field"><label for="email">E-Mail <span class="req">*</span></label><input type="email" id="email" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></div>
+        <section class="gs-form tk-vor" id="vorBox" hidden>
+          <h2>Passt gut dazu</h2>
+          <div id="vorListe"></div>
+        </section>
       </div>
-      <div class="gs-field"><label for="phone">Telefon <span class="req">*</span></label><input type="tel" id="phone" required autocomplete="tel"><div class="small">Nur falls ein Termin ausf&auml;llt.</div></div>
 
-      <div class="gs-field" id="gsField">
-        <details id="gsBox"><summary>Gutscheincode einl&ouml;sen</summary>
-        <label for="gutschein" class="sr-only">Gutscheincode</label>
-        <div class="tk-voucher">
-          <input type="text" id="gutschein" placeholder="FD-XXXX-XXXX" autocomplete="off">
-          <button type="button" class="btn btn-ghost btn-sm" id="gsBtn">Einl&ouml;sen</button>
+      <aside class="gs-form tk-kasse-r" id="korbBox">
+        <h2>Dein Warenkorb</h2>
+        <div class="tk-posten" id="korbListe"></div>
+        <div class="gs-field" id="voucherField">
+          <details class="tk-mehr tk-code" id="gsBox"><summary>Gutscheincode einl&ouml;sen</summary>
+          <label for="gutschein" class="sr-only">Gutscheincode</label>
+          <div class="tk-voucher">
+            <input type="text" id="gutschein" placeholder="FD-XXXX-XXXX" autocomplete="off">
+            <button type="button" class="btn btn-ghost btn-sm" id="gsBtn">Einl&ouml;sen</button>
+          </div>
+          <div class="small" id="gsMsg"></div>
+          </details>
         </div>
-        <div class="small" id="gsMsg"></div>
-        </details>
-      </div>
-
-      <div class="ku-box" id="mitBox" hidden>
-        <div class="gs-check" id="mitWahl" style="margin:0"><input type="checkbox" id="mitTermin" checked><label for="mitTermin" id="mitLabel"></label></div>
-        <p id="mitOhne" style="margin:0" hidden></p>
-      </div>
-
-      <div class="gs-order">
-        <div class="gs-order-title">Deine Buchung</div>
-        <ul id="orderList"></ul>
-      </div>
-
-      <div class="tk-mails">
-        <div class="tk-mails-title">Per Mail</div>
-        <p class="tk-mails-kurz">Best&auml;tigung mit Kalenderdatei, Rechnung und eine Erinnerung am Vortag.</p>
-      </div>
-
-      <div class="ku-box" id="regeln"></div>
-
-      <div class="ku-widerruf" id="widerrufBox">
-        <p id="widerrufText"></p>
-        <div class="gs-check"><input type="checkbox" id="widerrufOk"><label for="widerrufOk" id="widerrufLabel"></label></div>
-      </div>
-      <p class="ku-hinweis">Es gelten die <a href="buchungsbedingungen.html" target="_blank" rel="noopener" style="color:var(--blitz)">Buchungsbedingungen</a> und die <a href="datenschutz.html" target="_blank" rel="noopener" style="color:var(--blitz)">Datenschutzerkl&auml;rung</a>.</p>
-
-      <div class="gs-summary">
-        <div><div class="gs-sum-label">Zu zahlen</div><div class="gs-sum-value" id="sumValue">&ndash;</div></div>
-        <div class="gs-pay">
-          <button type="submit" class="btn btn-blitz" id="payBtn">Zahlungspflichtig buchen</button>
-          <div class="secure" id="secure"><img src="zahlarten.svg" width="412" height="38" alt="Apple Pay, Google Pay, PayPal, SEPA-Lastschrift, Visa und Mastercard"></div>
+        <div class="tk-summe"><span>Zu zahlen</span><b id="sumValue"></b></div>
+        <ul class="tk-gut" id="orderList"></ul>
+        <details class="tk-mehr ku-regeln" id="regeln"><summary>Absagen, Ausfall, G&uuml;ltigkeit</summary><ul id="regelnListe"></ul></details>
+        <div class="gs-check" id="consentBox" style="margin:18px 0 4px">
+          <input type="checkbox" id="widerrufOk">
+          <label for="widerrufOk"><span id="widerrufLabel"></span> <span class="req">*</span></label>
         </div>
-      </div>
+        <p class="small tk-recht"><a href="buchungsbedingungen.html" target="_blank" rel="noopener">Buchungsbedingungen</a> <a href="buchungsbedingungen.html#widerruf" target="_blank" rel="noopener">Widerrufsbelehrung</a> <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p>
+        <button type="submit" class="btn btn-blitz tk-kaufen" id="payBtn">Zahlungspflichtig buchen</button>
+        <div class="tk-sicher" id="secure"><img src="zahlarten.svg" width="412" height="38" alt="Apple Pay, Google Pay, PayPal, SEPA-Lastschrift, Visa und Mastercard"></div>
+        <p class="tk-google" id="googleStern" hidden><img src="google-g.svg" width="22" height="22" alt="Google-Bewertung"><b>5,0</b><i aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</i></p>
+        <button type="button" class="tk-zurueck" data-back="2">&larr; Zur&uuml;ck</button>
+      </aside>
     </form>
+
+    <!-- Warenkorb-Leiste: klebt unten, bis zur Kasse -->
+    <div class="tk-korb" id="korb" hidden>
+      <div class="tk-korb-t"><b id="korbZahl"></b><span id="korbWas"></span></div>
+      <div class="tk-korb-p" id="korbPreis"></div>
+      <button type="button" class="btn btn-blitz" id="weiter">Weiter</button>
+    </div>
   </div>
 </section>
+
+<!-- Kurswahl: nachfragen, dann gr&uuml;ner Haken -->
+<div class="tk-sheet" id="sheet" hidden>
+  <div class="tk-sheet-bg" id="sheetBg"></div>
+  <div class="tk-sheet-box" role="dialog" aria-modal="true" aria-labelledby="sheetH" tabindex="-1">
+    <svg class="tk-sheet-ok" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25"/><path d="M15 27l8 8 15-17"/></svg>
+    <div class="tk-sheet-e" id="sheetE" aria-live="polite"></div>
+    <h3 id="sheetH"></h3>
+    <p id="sheetP"></p>
+    <div class="tk-sheet-k"><button type="button" class="btn btn-blitz" id="sheetJa"></button><button type="button" class="btn btn-ghost" id="sheetNein"></button></div>
+  </div>
+</div>
 
 <footer class="ft">
   <div class="wrap">
@@ -204,8 +231,8 @@
 (function(){var n=document.getElementById('navLinks'),b=document.querySelector('.menu-btn');
 if(n&&b){n.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&!a.classList.contains('sub-toggle')){n.classList.remove('open');b.textContent='☰';}});}})();
 </script>
-<script src="kursplan.js?v=10"></script>
-<script src="kurs-buchen.js?v=9"></script>
+<script src="kursplan.js?v=11"></script>
+<script src="kurs-buchen.js?v=10"></script>
 <script src="kontakt-merken.js?v=3" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d721903bce9e4bb1b2e31002e9c3d559"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="menue.js?v=1" defer></script>

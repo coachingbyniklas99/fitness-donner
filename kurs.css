@@ -83,44 +83,6 @@ body.ku-embed .wrap{padding:0 2px}
 .ku-hinweis{font-size:13px;color:var(--muted);margin:6px 0 18px}
 .ku-kurs{display:flex;flex-direction:column;justify-content:flex-start}
 
-/* ---------- Neuer Ablauf (24.10.): Termin → Angebot → Daten ---------- */
-.ku-hero{padding-bottom:26px}
-.ku-zurueck{background:none;border:0;color:var(--muted);font-family:var(--body);font-size:14px;padding:0;margin:0 0 18px;cursor:pointer}
-.ku-zurueck:hover{color:var(--bone)}
-.ku-kopf{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-end;margin-bottom:22px}
-.ku-kopf h2{font-size:clamp(22px,4vw,32px)}
-.ku-angebote{display:grid;gap:14px}
-.ku-ang{position:relative;border:1px solid var(--line);background:var(--bg);padding:20px;display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:start}
-.ku-ang.erstes{border-color:var(--blitz);background:rgba(239,185,46,.08)}
-.ku-ang.zu{opacity:.62}
-.ku-ang.mit-info{cursor:pointer}
-.ku-ang.mit-info .btn{pointer-events:none}
-.ku-ang.mit-info:focus-visible{outline:2px solid var(--blitz);outline-offset:2px}
-.ku-ang-info{grid-column:1/-1;margin-top:10px;padding:12px 14px;border:1px solid var(--blitz);background:rgba(239,185,46,.08);color:var(--bone);font-size:14px;line-height:1.5}
-.ku-ang-info[hidden]{display:none}
-.ku-ang.zu.info-offen{opacity:1}
-.ku-vorrang{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13.5px}
-.ku-ang.mit-flag .ku-ang-aktion{margin-top:22px}
-.ku-flag{position:absolute;top:-1px;right:-1px;background:var(--blitz);color:#15171C;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 11px}
-.ku-ang-name{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.ku-ang.erstes .ku-ang-name{color:var(--blitz)}
-.ku-ang-preis{font-family:var(--display);font-size:34px;line-height:1.05;margin-top:4px}
-.ku-ang-preis small{font-family:var(--body);font-size:13px;color:var(--muted);margin-left:6px}
-.ku-ang-text{color:#c9cbd0;font-size:14.5px;margin-top:6px;max-width:58ch}
-.ku-ang-text b{color:var(--bone)}
-.ku-ang-aktion{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-.ku-ang-termine{grid-column:1/-1;margin:8px 0 0;padding:12px 0 0 0;border-top:1px solid var(--line);list-style:none;counter-reset:t;
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 14px;font-size:14px;font-variant-numeric:tabular-nums}
-.ku-ang-termine li::before{content:counter(t) ". ";counter-increment:t;color:var(--muted)}
-.ku-grund{color:#ff9d8f}
-@media(max-width:600px){
-  .ku-ang{grid-template-columns:1fr}
-  .ku-ang.mit-flag{padding-top:38px}
-  .ku-ang.mit-flag .ku-ang-aktion{margin-top:0}
-  .ku-ang-aktion{align-items:stretch}
-  .ku-ang-aktion .btn{width:100%}
-}
-
 /* Bestätigung: in den Kalender */
 .ku-kal{border:1px solid var(--blitz);background:rgba(239,185,46,.07);padding:18px 20px;margin-top:4px}
 .ku-kal-titel{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blitz);margin-bottom:6px}
@@ -128,55 +90,24 @@ body.ku-embed .wrap{padding:0 2px}
 .ku-kal .ku-act{margin-top:0}
 .ku-glink{font-size:12.5px;color:var(--blitz);text-decoration:underline;margin-left:10px;white-space:nowrap}
 
-/* ---------- Angebotskarten im Stil der Gutschein-Kästen (gutschein-danke) ---------- */
-.ku-bild{margin:0 0 22px;border-radius:14px;overflow:hidden;border:1px solid var(--line);line-height:0;background:#15171C}
-.ku-bild img{display:block;width:100%;height:auto;aspect-ratio:16/5.5;object-fit:cover;object-position:50% 45%}
-@media(max-width:600px){.ku-bild img{aspect-ratio:16/9}}
-.ku-angebote{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;align-items:stretch}
-.ku-ang{display:flex;flex-direction:column;align-items:stretch;gap:0;position:relative;padding:26px 24px 24px;border-radius:18px;overflow:hidden;isolation:isolate;
-  background:radial-gradient(120% 90% at 100% 0%,rgba(239,185,46,.13),transparent 60%),linear-gradient(165deg,#262932,#181A20);
-  border:1px solid rgba(239,185,46,.28);box-shadow:0 18px 40px rgba(0,0,0,.35);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
-.ku-ang::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#EFB92E,#F5D061 55%,rgba(239,185,46,0));z-index:1}
-.ku-ang:hover{transform:translateY(-3px);border-color:rgba(239,185,46,.6)}
-.ku-ang.erstes{border-color:var(--blitz);box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 0 0 1px var(--blitz)}
-.ku-ang.zu{opacity:.7}
-.ku-ang.zu:hover{transform:none}
-.ku-ico{width:52px;height:52px;display:grid;place-items:center;border-radius:14px;margin-bottom:16px;color:#15171C;background:linear-gradient(145deg,#F5D061,#EFB92E);box-shadow:0 8px 20px rgba(239,185,46,.25)}
-.ku-ico svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.ku-tag{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#EFB92E;margin-bottom:6px}
-.ku-ang .ku-ang-name{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:34px;line-height:1;margin:0 0 10px;color:var(--bone)}
-.ku-ang.erstes .ku-ang-name{color:var(--bone)}
-.ku-ang .ku-ang-preis{font-family:var(--display);font-size:30px;line-height:1.05;margin:0 0 16px;color:var(--blitz)}
-.ku-ang .ku-ang-preis small{font-family:var(--body);font-size:13px;color:#D5D6DA;margin-left:8px}
-.ku-pkt{list-style:none;margin:0 0 22px;padding:0;font-size:15px;line-height:1.45;color:#D5D6DA}
-.ku-pkt li{position:relative;padding:0 0 9px 26px}
-.ku-pkt li::before{content:"";position:absolute;left:2px;top:.38em;width:11px;height:6px;border-left:2.4px solid #EFB92E;border-bottom:2.4px solid #EFB92E;transform:rotate(-45deg)}
-.ku-ang .ku-ang-aktion{margin-top:auto;align-items:stretch}
-.ku-ang .ku-ang-aktion .btn{width:100%;text-align:center;justify-content:center}
-.ku-ang .ku-flag{top:14px;right:14px;border-radius:999px;padding:5px 11px;z-index:2}
-@media(max-width:600px){.ku-ang{padding:24px 20px 20px}.ku-ang.mit-flag{padding-top:24px}.ku-ang .ku-ang-name{font-size:32px}}
-
-/* ---------- Am Handy kürzer (30.12.2026): alle Angebote auf einen Blick ---------- */
-#gsBox>summary,#regeln summary{display:block;padding:0;border:0;font-family:var(--body);font-size:15px;font-weight:400;letter-spacing:0;text-transform:none;text-decoration:underline;color:var(--bone);cursor:pointer}
-#gsBox>summary::after,#regeln summary::after{content:none}
-#gsBox,#regeln details{border:0;padding:0;margin:0}
-#gsBox[open]>summary{margin-bottom:10px}
-#regeln details[open] summary{margin-bottom:8px}
-@media(max-width:600px){
-  html.ku-weiter .ku-hero{display:none}
-  .ku-bild{display:none}
-  .ku-angebote{gap:12px}
-  .ku-ang{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:16px;border-radius:14px}
-  .ku-ang .ku-ico{display:none}
-  .ku-ang .ku-flag{position:static;grid-column:1/-1;grid-row:1;justify-self:start;margin-bottom:10px}
-  .ku-ang .ku-tag{grid-column:1/-1;margin-bottom:4px;letter-spacing:.12em}
-  .ku-ang .ku-ang-name{font-size:27px;margin:0;align-self:end}
-  .ku-ang .ku-ang-preis{font-size:27px;margin:0;text-align:right;align-self:end}
-  .ku-ang .ku-ang-preis small{display:block;margin:2px 0 0;font-size:12.5px;line-height:1.3}
-  .ku-ang .ku-pkt{grid-column:1/-1;margin:12px 0;font-size:14px}
-  .ku-ang .ku-pkt li{padding-bottom:5px}
-  .ku-ang:not(.erstes) .ku-pkt li:nth-child(n+3){display:none}
-  .ku-ang .ku-ang-aktion{grid-column:1/-1}
+/* ---------- Kursweg im Aufbau der Trainingsbuchung (30.12.2026) ---------- */
+[data-panel="1"] .kp-zeile{background:var(--bg)}
+[data-panel="1"] .kp-zeile.an{background:rgba(31,157,85,.14)}
+[data-panel="1"] a.tk-zurueck{text-decoration:none}
+.ku-oder{margin:26px 0 12px;font-weight:700}
+.tk-typechip+.ku-wl{margin-top:0}
+.ku-wl p{color:#c9cbd0}
+#angebote .tk-type:disabled{opacity:.55;cursor:default;border-style:dashed}
+#angebote .tk-type:disabled:hover{border-color:var(--line)}
+.ku-regeln{margin-top:10px!important}
+.ku-regeln ul{margin:6px 0 0 18px;padding:0}
+.ku-regeln li{padding:3px 0;font-size:13.5px;line-height:1.5;color:#c9cbd0}
+.tk-kasse .ku-regeln>summary{font-size:14px;padding:6px 0;text-align:left;color:var(--muted)}
+.tk-kasse .tk-mails{margin-top:4px}
+@media(min-width:821px){
+  .ku-drei{grid-template-columns:repeat(3,1fr)}
+  #angebote .tk-type{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;padding-top:30px}
 }
-#widerrufBox .gs-check input{width:24px;height:24px;margin-top:0}
-.secure img{display:block;width:100%;max-width:330px;height:auto;margin:6px auto 0}
+/* eingebettet auf Partnerseiten: nichts klebt, der Rahmen scrollt nicht selbst */
+body.ku-embed .tk-korb,body.ku-embed .tk-kasse-r{position:static}
+body.ku-embed .tk-korb{margin-left:0;margin-right:0;margin-top:14px}

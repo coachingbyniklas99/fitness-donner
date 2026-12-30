@@ -309,6 +309,20 @@ r = await post('/api/book', { ...person, hold: 'd'.repeat(32), type: 'training',
 check('ohne Karte zählen Kurse nicht', r.status === 200 && summe(sent.stripe.at(-1)) === PT);
 r = await post('/api/kurse/checkout', { p: 'niklas', art: 'karte5', ...person, erster_termin: { kurs: wk[1].kurs, datum: kt.at(-1).kurs === wk[1].kurs ? kt.at(-1).datum : wk[1].datum } });
 check('Kartenkauf auf der Kursseite wie bisher', r.status === 200, await r.clone().json());
+const kd = await get('/api/kurse?p=niklas');
+check('Kursplan nennt, wie viele Kurse mitgehen', kd.karte_termine_max === 3);
+const frei3 = kd.kurse.flatMap((k) => k.termine.filter((t) => t.buchbar !== false && !t.abgesagt && t.frei > 0).map((t) => ({ kurs: k.id, datum: t.datum }))).slice(-4);
+r = await post('/api/kurse/checkout', { p: 'niklas', art: 'karte10', ...person, vorzeitig: true, erster_termin: frei3[0], weitere_termine: frei3.slice(1) });
+j = await r.json(); p = sent.stripe.at(-1); m = metadaten(p);
+check('Kursseite: 10er-Karte mit mehreren Kursen geht zur Zahlung', r.status === 200 && summe(p) === 14000 && p['line_items[0][price_data][product_data][description]'].includes('Erste Termine'), j);
+await hook('checkout.session.completed', { ...sess, id: 'cs_kk', amount_total: 14000, metadata: m });
+ko = bestellungen().find((o) => o.id === m.order);
+check('höchstens drei Kurse, alle gebucht', ko.weitere.length === 2 && [ko.erster, ...ko.weitere].every((x) => x.status === 'gebucht'), ko);
+d = await get(`/api/kurse/bestellung?p=niklas&o=${ko.id}&t=${ko.token}`);
+check('Bestätigung zeigt alle drei Kurse', d.erster.status === 'gebucht' && d.weitere.length === 2 && d.weitere.every((x) => x.o && x.t), d);
+r = await post('/api/kurse/checkout', { p: 'niklas', art: 'karte5', ...person, vorzeitig: true, erster_termin: frei3[0], weitere_termine: [{ kurs: frei3[1].kurs, datum: '2020-01-01' }] });
+j = await r.json();
+check('vergangener Kurs: Antwort nennt, welcher raus muss', r.status === 409 && j.termin_weg && j.weg === `${frei3[1].kurs}|2020-01-01`, j);
 
 console.log('\n14) Puffer und Fahrzeit rund um die Zusatz-halbe-Stunde');
 neu();

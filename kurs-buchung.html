@@ -176,13 +176,13 @@ var API_BASE = window.FD_API_BASE || 'https://fitnessdonner-gutscheine.coaching-
     var link = d.portal + (!e && DRAFT && DRAFT.k && DRAFT.d ? '&k=' + encodeURIComponent(DRAFT.k) + '&d=' + encodeURIComponent(DRAFT.d) : '');
     el('vKal').hidden = true;
     var erster = '';
-    if (e) {
-      var wann = esc(dl(e.datum)) + ', ' + esc(e.start) + '&ndash;' + esc(e.ende) + ' Uhr';
-      erster = fest
+    (e ? [e].concat(d.weitere || []) : []).forEach(function (e) {
+      var fest = e.status === 'gebucht', wann = esc(dl(e.datum)) + ', ' + esc(e.start) + '&ndash;' + esc(e.ende) + ' Uhr';
+      erster += fest
         ? '<li><div><div class="d">' + wann + '</div><div class="z">' + esc(e.kurs_titel) + (e.ort ? ' &middot; ' + esc(e.ort) : '') + '</div></div><div><span class="ku-badge ok">gebucht</span></div>'
           + '<div class="ku-act" style="flex-basis:100%"><a class="btn btn-ghost" href="' + API_BASE + '/api/kurse/bestellung.ics?p=' + encodeURIComponent(P) + '&amp;o=' + encodeURIComponent(e.o) + '&amp;t=' + encodeURIComponent(e.t) + '">In den Kalender</a></div></li>'
         : '<li style="display:block"><div class="d">Dein Wunschtermin hat leider nicht geklappt</div><div class="z">' + esc(e.kurs_titel) + ' am ' + wann + (e.status === 'voll' ? ' war inzwischen ausgebucht' : ' lie&szlig; sich nicht buchen') + '. Es wurde keine Einheit abgezogen. Such dir einfach einen anderen Kurs aus.</div></li>';
-    }
+    });
     el('vTermine').innerHTML = erster + '<li style="display:block"><div class="z" style="letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--muted)">Dein Kartencode</div>'
       + '<div class="d" style="font-family:var(--display);font-size:34px;letter-spacing:.08em;color:var(--blitz);margin:6px 0 4px">' + esc(d.code) + '</div>'
       + '<div class="z">Den Code und deine E-Mail-Adresse brauchst du zum Buchen. Beides steht auch in deiner Best&auml;tigungsmail.</div>'
