@@ -11,7 +11,7 @@
 .h3 h1{font-size:clamp(46px,6.6vw,92px);line-height:1.13;margin-top:16px}
 .h3 h1 em{font-style:normal;color:var(--blitz);display:block}
 .h3 h1 .eyebrow{font-family:var(--body);margin-bottom:16px;line-height:1.3}
-.aw-start{background:#101217;padding:56px 0 60px;border-bottom:1px solid var(--line)}
+.aw-start{background:#101217;padding:56px 0 60px;border-top:1px solid var(--line)}
 @media(max-width:700px){.aw-start{padding:30px 0 34px}}
 .h3-lead{font-size:clamp(17px,1.7vw,21px);color:#e4e1da;max-width:32ch;margin:18px 0 24px;line-height:1.45}
 .h3-btns{display:flex;gap:12px;flex-wrap:wrap}
