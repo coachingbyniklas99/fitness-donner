@@ -79,6 +79,7 @@ const kunde = sent.mails.filter((x) => [].concat(x.to).includes(person.email)), 
 check('Kundenmails: Termin und Kurskarte', kunde.length === 2, kunde.map((x) => x.subject));
 check('Kundenmail nennt das Gespräch, Kalenderdatei hängt an', kunde[0].html.includes('Erstgespräch Ernährung') && kunde[0].attachments.some((a) => /Ernaehrung/.test(a.filename)), kunde[0].attachments.map((a) => a.filename));
 check('Kundenmail ohne Foodiary-Link', !kunde[0].html.includes('coach.foodiary.app'));
+check('Online bezahlt: Mail sagt Bezahlt, nicht Noch zu zahlen', kunde[0].html.includes('>Bezahlt<') && !kunde[0].html.includes('Noch zu zahlen'));
 check('Inhabermail mit Weg zu Foodiary', chef.some((x) => x.html.includes('coach.foodiary.app')));
 d = await get('/api/booking?session_id=cs_a');
 check('Bestätigungsseite: Gesamtbetrag und beides', d.paid_formatted.includes(String((PT + 8000) / 100)) && d.dazu.kurs.label === '5er-Karte' && d.dazu.ernaehrung.art === 'danach', d);
