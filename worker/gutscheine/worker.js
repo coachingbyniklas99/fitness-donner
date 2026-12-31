@@ -3004,7 +3004,8 @@ async function sendBookingMail(b, env, credit, alle, extra) {
     (b.voucher_code && b.voucher_cents ? row('Gutschein', `${b.voucher_code} · ${fmtEur(b.voucher_cents)} angerechnet`) : '') +
     (b.promo_code ? row('Aktionscode', `${esc(b.promo_code)} · ${fmtEur(b.promo_cents)} Rabatt`) : '') +
     dazuZeilen(b.dazu) +
-    (extra && extra.rechnungOffen ? row('Bezahlung', 'per Rechnung') : (b.open_cents > 0 ? row('Noch zu zahlen', fmtEur(b.open_cents)) : ''));
+    (extra && extra.rechnungOffen ? row('Bezahlung', 'per Rechnung')
+      : (b.open_cents > 0 ? row('Bezahlt', fmtEur(b.open_cents) + (b.pay_status === 'unpaid' ? ' per Lastschrift (wird noch eingezogen)' : '')) : ''));   // open_cents = online bezahlt, Buchungen von Hand haben 0
 
   const inner = `
     <p style="margin:0 0 18px">Hallo ${esc(firstName(b.name))},</p>
