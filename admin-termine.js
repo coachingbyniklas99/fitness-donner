@@ -108,14 +108,22 @@
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
 
-  /* vor: { code, art, name, email, phone }  – neukunde:true = Probetraining für eine neue Person (ohne Karte, ohne Auswahl) */
+  /* vor: { code, art, name, email, phone }  (art: 'karte' | 'bar' | 'gutschein') – neukunde:true = Probetraining für eine neue Person (ohne Karte, ohne Auswahl) */
   function eintragen(vor, fertig) {
     vor = vor || {};
     var neukunde = vor.neukunde === true;
     var intern = vor.intern === true;   /* Kunde ohne eigene E-Mail: interner Schlüssel in vor.email, Feld bleibt leer und gesperrt */
+    info = null;   // Karten und Gutscheine frisch holen: online kann inzwischen etwas verkauft worden sein
     laden().then(function (d) {
       var karten = d.cards.slice();
-      var mitKarte = neukunde ? false : (vor.code ? true : karten.length > 0 && vor.art !== 'bar');
+      var gutscheine = neukunde ? [] : (d.gutscheine || []);
+      var mitGut = vor.art === 'gutschein';
+      var mitKarte = neukunde || mitGut ? false : (vor.code ? true : karten.length > 0 && vor.art !== 'bar');
+      var gopt = '<option value="">' + (gutscheine.length ? 'Gutschein wählen …' : 'Kein offener Gutschein') + '</option>' + gutscheine.map(function (g) {
+        var wer = g.eingeloest_name || g.recipient_name || (g.probe ? g.buyer_name : '');
+        return '<option value="' + esc(g.code) + '"' + (mitGut && g.code === vor.code ? ' selected' : '') + '>' +
+          esc((wer ? 'Für ' + wer + ' · ' : '') + (g.probe ? 'Gutschrift' : 'von ' + (g.buyer_name || '–')) + ' · ' + A.eur(g.rest) + ' · ' + g.code) + '</option>';
+      }).join('');
       var kopt = '<option value="">Karte wählen …</option>' + karten.map(function (c) {
         return '<option value="' + esc(c.code) + '"' + (c.code === vor.code ? ' selected' : '') + '>' + esc((c.name || c.email || '–') + ' · ' + c.label + ' · ' + c.left + ' von ' + c.total + ' frei · ' + c.code) + '</option>';
       }).join('');
@@ -126,7 +134,10 @@
         (neukunde ? '<p class="ad-hint" style="margin:0 0 14px">Der Kunde wird mit seinem ersten Termin angelegt: ein Probetraining. Er erscheint danach im Reiter &bdquo;Kunden&ldquo;.</p>' : '') +
         '<div class="ad-field" id="tmArtF"' + (neukunde ? ' hidden' : '') + '><label for="tmArt">Bezahlung</label><select id="tmArt">' +
         '<option value="karte"' + (mitKarte ? ' selected' : '') + '>Mit Karte (pro Termin eine Einheit)</option>' +
-        '<option value="bar"' + (mitKarte ? '' : ' selected') + '>Ohne Karte (bar oder privat bezahlt)</option></select></div>' +
+        '<option value="gutschein"' + (mitGut ? ' selected' : '') + '>Mit Gutschein (einlösen)</option>' +
+        '<option value="bar"' + (mitKarte || mitGut ? '' : ' selected') + '>Ohne Karte (bar oder privat bezahlt)</option></select></div>' +
+        '<div class="ad-field" id="tmGsF" hidden><label for="tmGs">Gutschein</label><select id="tmGs">' + gopt + '</select>' +
+        '<div class="ad-sub">Name und E-Mail unten sind die Person, die trainiert. An sie geht die Bestätigung.</div></div>' +
         '<div class="ad-field" id="tmKarteF"><label for="tmKarte">Karte</label><select id="tmKarte">' + kopt + '</select></div>' +
         '<div class="ad-field" id="tmTypF"' + (neukunde ? ' hidden' : '') + '><label for="tmTyp">Art des Termins</label><select id="tmTyp">' +
         '<option value="training"' + (vor.typ === 'probe' ? '' : ' selected') + '>Personal Training</option>' +
@@ -135,11 +146,12 @@
         '<option value="nein" selected>Nein, noch nicht bezahlt (nur intern vermerkt)</option>' +
         '<option value="ja">Ja, schon bezahlt (bar oder privat)</option></select>' +
         '<div class="ad-sub" id="tmPayHint">Nichts wird berechnet, keine Gutschrift. Der Kunde bekommt nur die Terminbestätigung, du vermerkst „noch nicht bezahlt“ intern.</div></div>' +
-        '<div class="ad-field"><label for="tmName">Name</label><input type="text" id="tmName" autocomplete="off" value="' + esc(vor.name || '') + '"></div>' +
+        '<div class="ad-field"><label for="tmName">Name</label><input type="text" id="tmName" autocomplete="off" list="tmKunden" value="' + esc(vor.name || '') + '"><datalist id="tmKunden"></datalist></div>' +
         '<div class="ad-field"><label for="tmEmail">E-Mail' + (intern ? '' : ' <span class="ad-meta" style="margin:0">optional</span>') + '</label><input type="email" id="tmEmail" autocomplete="off"' + (intern ? ' disabled placeholder="Kunde ohne E-Mail-Adresse"' : ' placeholder="leer lassen, wenn keine vorhanden"') + ' value="' + (intern ? '' : esc(vor.email || '')) + '"></div>' +
         '<div class="ad-field"><label for="tmPhone">Telefon (optional)</label><input type="tel" id="tmPhone" autocomplete="off" value="' + esc(vor.phone || '') + '"></div>' +
         '<div class="tm-sec"><div class="tm-lab"><span id="tmTermLab">Termine</span> <span id="tmZahl"></span></div><div class="tm-rows" id="tmRows"></div>' +
-        '<button type="button" class="ad-mini" id="tmAdd">+ Weiteren Termin</button><div class="tm-sum" id="tmSum"></div></div>' +
+        '<button type="button" class="ad-mini" id="tmAdd">+ Weiteren Termin</button><div class="tm-sum" id="tmSum"></div>' +
+        '<label class="tm-check" id="tmRestF" hidden><input type="checkbox" id="tmRest"> <span>Der Rest ist schon erledigt (bezahlt oder geschenkt) – in der Mail steht dann nichts „noch zu zahlen“</span></label></div>' +
         '<label class="tm-check"><input type="checkbox" id="tmMail" checked> <span id="tmMailT">Kunden <b>eine</b> Mail mit allen Terminen schicken (mit Kalenderdateien)</span></label>' +
         '<div id="tmMailBox">' +
         '<div class="tm-pending" id="tmPend" hidden><label class="tm-check"><input type="checkbox" id="tmPendOn" checked> <span id="tmPendT"></span></label>' +
@@ -155,6 +167,10 @@
       var art = o.querySelector('#tmArt'), kf = o.querySelector('#tmKarteF'), ks = o.querySelector('#tmKarte');
       var typ = o.querySelector('#tmTyp'), typF = o.querySelector('#tmTypF'), payF = o.querySelector('#tmPayF'), pay = o.querySelector('#tmPay');
       var mailEl = o.querySelector('#tmMail'), hintEl = o.querySelector('#tmHint');
+      var gsF = o.querySelector('#tmGsF'), gs = o.querySelector('#tmGs'), restF = o.querySelector('#tmRestF'), restEl = o.querySelector('#tmRest');
+      var nameEl = o.querySelector('#tmName'), mailFeld = o.querySelector('#tmEmail'), telEl = o.querySelector('#tmPhone');
+      var vomGs = { name: '', email: '' }, kunden = [];
+      function gutschein() { return art.value === 'gutschein' ? gutscheine.filter(function (x) { return x.code === gs.value; })[0] : null; }
       var autoKey = '';   /* ohne E-Mail: Kunde wird beim Speichern nur mit Namen angelegt, dieser interne Schlüssel steht dann statt der Adresse */
       function getippt() { return intern ? '' : String(o.querySelector('#tmEmail').value || '').trim(); }
       function emailWert() { return intern ? String(vor.email || '') : (getippt() || autoKey); }
@@ -169,15 +185,25 @@
       function istProbe() { return art.value === 'bar' && typ.value === 'probe'; }
 
       function summe() {
-        var c = karte(), s = o.querySelector('#tmSum'), n = rows.length;
+        var c = karte(), g = gutschein(), s = o.querySelector('#tmSum'), n = rows.length;
         o.querySelector('#tmZahl').textContent = istProbe() ? '' : '(' + n + ')';
-        if (c) {
+        restF.hidden = true;
+        if (g) {
+          var preis = d.training_cents * n, ab = Math.min(g.rest, preis), offen = preis - ab;
+          var reicht = g.rest > d.training_cents * (n - 1);
+          restF.hidden = !offen || !reicht;
+          s.className = 'tm-sum' + (reicht ? '' : ' bad');
+          s.textContent = !reicht ? 'Das Guthaben von ' + A.eur(g.rest) + ' reicht nicht für ' + n + ' Termine.'
+            : A.eur(ab) + ' werden vom Gutschein abgezogen (' + n + ' × ' + A.eur(d.training_cents) + '). ' +
+              (offen ? (restEl.checked ? 'Der Rest ist erledigt.' : A.eur(offen) + ' sind noch zu zahlen.') : g.rest > ab ? 'Danach bleiben ' + A.eur(g.rest - ab) + ' Restguthaben.' : 'Der Gutschein ist damit aufgebraucht.');
+        } else if (c) {
           var bad = n > c.left;
           s.className = 'tm-sum' + (bad ? ' bad' : '');
           s.textContent = n + (n === 1 ? ' Einheit wird' : ' Einheiten werden') + ' abgezogen – auf der Karte sind ' + c.left + ' von ' + c.total + ' frei' + (bad ? ' (zu wenig!)' : '') + '.';
         } else { s.className = 'tm-sum'; s.textContent = ''; }
         o.querySelector('#tmGo').textContent = neukunde ? 'Kunde anlegen und Probetraining eintragen'
           : istProbe() ? 'Probetraining eintragen'
+          : art.value === 'gutschein' ? (n === 1 ? 'Gutschein einlösen und Termin eintragen' : 'Gutschein einlösen und ' + n + ' Termine eintragen')
           : n === 1 ? 'Termin eintragen' : n + ' Termine eintragen';
       }
 
@@ -237,13 +263,40 @@
         summe();
       }
 
+      /* Gutschein gewählt: Name und E-Mail der beschenkten Person vorschlagen, Getipptes nie überschreiben */
+      function gsUebernehmen() {
+        var g = gutschein();
+        var n = g ? (g.eingeloest_name || g.recipient_name || (g.probe ? g.buyer_name : '')) : '';
+        var m = g ? (g.eingeloest_email || g.gift_email || (g.probe ? g.recipient_name : '')) : '';
+        if (!/@/.test(m) || /@kunde\.invalid$/i.test(m)) m = '';
+        if (!intern && (!nameEl.value || nameEl.value === vomGs.name)) { nameEl.value = n; vomGs.name = n; }
+        if (!intern && (!mailFeld.value || mailFeld.value === vomGs.email)) { mailFeld.value = m; vomGs.email = m; mailUi(); }
+        summe();
+      }
       function artWechsel() {
         kf.hidden = art.value !== 'karte';
+        gsF.hidden = art.value !== 'gutschein';
         typF.hidden = neukunde || art.value !== 'bar';
         probeInfo();
         if (!istProbe()) kartenInfo();
       }
-      art.onchange = artWechsel;
+      art.onchange = function () { artWechsel(); if (art.value === 'gutschein') gsUebernehmen(); };
+      gs.onchange = gsUebernehmen;
+      restEl.onchange = summe;
+      /* Bestehende Kunden zur Auswahl: Name antippen füllt E-Mail und Telefon */
+      if (!intern && !neukunde) A.api('kunden/liste').then(function (r) {
+        kunden = (r.kunden || []).filter(function (k) { return k.name; });
+        o.querySelector('#tmKunden').innerHTML = kunden.map(function (k) {
+          return '<option value="' + esc(k.name) + '">' + esc(/@kunde\.invalid$/i.test(k.email) ? (k.phone || 'ohne E-Mail') : k.email) + '</option>';
+        }).join('');
+      }).catch(function () {});
+      nameEl.addEventListener('change', function () {
+        var t = kunden.filter(function (k) { return k.name === nameEl.value; });
+        if (t.length !== 1) return;
+        var k = t[0];
+        if (!telEl.value) telEl.value = k.phone || '';
+        if (!/@kunde\.invalid$/i.test(k.email) && (!mailFeld.value || mailFeld.value === vomGs.email)) { mailFeld.value = k.email; vomGs.email = k.email; mailUi(); }
+      });
       typ.onchange = function () { hinweisAngefasst = false; probeInfo(); if (!istProbe()) kartenInfo(); };
       pay.onchange = function () {
         o.querySelector('#tmPayHint').textContent = pay.value === 'ja' ? 'Der Kunde bekommt eine Gutschrift über den Preis des Probetrainings (wird auf das nächste Training angerechnet, Code steht in der Mail).'
@@ -303,7 +356,8 @@
 
       function los(force) {
         if (istProbe()) { losProbe(force); return; }
-        var mk = art.value === 'karte';
+        var mk = art.value === 'karte', mg = art.value === 'gutschein';
+        if (mg && !gs.value) { meldung('Bitte einen Gutschein wählen.', true); return; }
         if (mk && !ks.value) { meldung('Bitte eine Karte wählen oder „Ohne Karte“ einstellen.', true); return; }
         for (var i = 0; i < rows.length; i++) {
           if (!rows[i].date || !rows[i].start) { meldung('Bitte bei Termin ' + (i + 1) + ' Tag und Uhrzeit angeben.', true); return; }
@@ -316,14 +370,15 @@
         var gob2 = force === true ? o.querySelector('#tmForce') : o.querySelector('#tmGo'); gob2.disabled = true;
         schluessel(nm).then(function (schl) {
         absenden('termin/eintragen-mehrere', {
-          art: mk ? 'karte' : 'bar', code: mk ? ks.value : '', name: o.querySelector('#tmName').value, email: schl,
+          art: mk ? 'karte' : mg ? 'gutschein' : 'bar', code: mk ? ks.value : mg ? gs.value : '', rest_erledigt: mg && restEl.checked, name: o.querySelector('#tmName').value, email: schl,
           phone: o.querySelector('#tmPhone').value,
           termine: rows.map(function (r) { return { date: r.date, start: r.start, minutes: Number(r.minutes), ort: r.ort }; }),
           mail: mail, hinweis: mail ? hintEl.value : '', mitOffenen: pendEl.hidden ? true : o.querySelector('#tmPendOn').checked, force: force === true
         }, force === true ? o.querySelector('#tmForce') : o.querySelector('#tmGo'), function (r) {
           info = null;   // Karten-Stand hat sich geändert
           return (r.count === 1 ? 'Eingetragen: ' : r.count + ' Termine eingetragen: ') + r.termine.map(function (x) { return fd(x.date) + ' ' + x.start; }).join(', ') + '.' +
-            (r.karte ? ' Auf der Karte sind noch ' + r.karte.left + ' von ' + r.karte.total + ' frei.' : '') + kalenderText(r) +
+            (r.karte ? ' Auf der Karte sind noch ' + r.karte.left + ' von ' + r.karte.total + ' frei.' : '') +
+            (r.gutschein ? ' Gutschein eingelöst' + (r.gutschein.rest_cents ? ', Restguthaben ' + A.eur(r.gutschein.rest_cents) : '') + (r.gutschein.offen_cents ? ', noch zu zahlen ' + A.eur(r.gutschein.offen_cents) : '') + '.' : '') + kalenderText(r) +
             (r.mail ? ' Der Kunde hat EINE Mail mit ' + (r.mail_anzahl > 1 ? 'allen ' + r.mail_anzahl + ' Terminen' : 'dem Termin') + ' bekommen.'
               : mail ? ' Achtung: Die Mail ging nicht raus – sie steht aus (Termine unter „Termin eintragen“ später mailen).' : ' Keine Mail verschickt – die Termine warten auf die nächste Mail.');
         }, fertig);
@@ -357,6 +412,7 @@
       artWechsel();
       internMail();
       mailUi();
+      if (mitGut) gsUebernehmen();
       art.addEventListener('change', internMail); typ.addEventListener('change', internMail);
       art.addEventListener('change', mailUi); typ.addEventListener('change', mailUi);
     }).catch(function (e) { if (e && e.message !== 'abgemeldet') A.note(e.message || 'Das hat nicht geklappt.', true); });

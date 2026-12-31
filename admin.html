@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="FD Verwaltung">
 <meta name="theme-color" content="#15171C">
 <link rel="stylesheet" href="style.css?v=63">
-<link rel="stylesheet" href="admin.css?v=28">
+<link rel="stylesheet" href="admin.css?v=29">
 </head>
 <body class="ad-body">
 
@@ -109,7 +109,7 @@
         <button type="button" class="mh-row" data-go="abbrueche"><span class="mh-ico">&#9888;</span><span class="mh-txt"><b>Abgebrochene Buchungen</b><small>Zahlung angefangen, nicht abgeschlossen. Kurz per WhatsApp nachfragen</small></span><span class="hd-chev">&rsaquo;</span></button>
         <button type="button" class="mh-row" data-go="rechnungen"><span class="mh-ico">&euro;</span><span class="mh-txt"><b>Rechnungen</b><small id="mhRechSub">Offen und bezahlt, als bezahlt markieren</small></span><span class="hd-chev">&rsaquo;</span></button>
         <button type="button" class="mh-row" data-go="reserviert"><span class="mh-ico">&#9203;</span><span class="mh-txt"><b>Offene Zahlungen</b><small id="mhResSub">Termine, bei denen gerade jemand bezahlt</small></span><span class="hd-chev">&rsaquo;</span></button>
-        <button type="button" class="mh-row" data-go="karten"><span class="mh-ico">&#127915;</span><span class="mh-txt"><b>Karten &amp; Gutscheine</b><small>Alle Codes suchen, Einheiten korrigieren, Wertgutschein ausstellen</small></span><span class="hd-chev">&rsaquo;</span></button>
+        <button type="button" class="mh-row" data-go="karten"><span class="mh-ico">&#127915;</span><span class="mh-txt"><b>Karten &amp; Gutscheine</b><small>Gutschein einl&ouml;sen, Codes suchen, Einheiten korrigieren</small></span><span class="hd-chev">&rsaquo;</span></button>
       </div>
       <div class="mh-group">
       <h3 class="mh-h">Einstellungen</h3>
@@ -818,9 +818,14 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
           + (c.kind === 'karte' && c.zahlstatus
             ? '<div class="ad-meta"><span class="st ' + (c.zahlstatus === 'offen' ? 'offen' : 'ok') + '">' + (c.zahlstatus === 'offen' ? 'Nicht bezahlt' : 'Bezahlt') + '</span>'
               + (c.rechnung ? ' &middot; Rechnung ' + esc(c.rechnung) : (c.zahlstatus === 'offen' ? ' &middot; Rechnung folgt' : '')) + '</div>' : '')
-          + '<div class="ad-meta">' + esc(shownMail(c.email)) + (c.status !== 'active' ? ' &middot; ' + esc(c.status) : '') + '</div>'
+          + '<div class="ad-meta">' + esc(shownMail(c.email)) + (c.status !== 'active' ? ' &middot; ' + esc({ redeemed: 'eingelöst', cancelled: 'storniert' }[c.status] || c.status) : '') + '</div>'
           + gsDetails(c)
+          + (c.kind === 'gutschein' && (c.eingeloest_name || (c.einloesungen || []).length)
+            ? '<div class="ad-meta"><span class="st ok">Eingel&ouml;st</span>' + (c.eingeloest_name ? ' von <b>' + esc(c.eingeloest_name) + '</b>' : '')
+              + ((c.einloesungen || []).length ? ' &middot; Termin ' + c.einloesungen.map(fmtD).join(', ') : '') + '</div>' : '')
           + '<div class="ad-actions">'
+          + (c.kind === 'gutschein' && c.status === 'active' && c.left_cents > 0
+            ? '<button type="button" class="ad-mini ad-mini-gold" data-gutschein="' + esc(c.code) + '">Einl&ouml;sen &amp; Termin</button>' : '')
           + (c.kind === 'karte'
             ? '<button type="button" class="ad-mini" data-code="' + esc(c.code) + '" data-aktion="einheit_zurueck">+1 Einheit</button>'
               + '<button type="button" class="ad-mini" data-code="' + esc(c.code) + '" data-aktion="einheit_abziehen">−1 Einheit</button>'
@@ -848,6 +853,11 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
       Array.prototype.forEach.call(el('codes').querySelectorAll('[data-eintragen]'), function (b) {
         b.onclick = function () {
           if (window.FDTermine) window.FDTermine.eintragen({ code: b.getAttribute('data-eintragen') }, function () { load(); loadCodes(el('codeSearch').value); });
+        };
+      });
+      Array.prototype.forEach.call(el('codes').querySelectorAll('[data-gutschein]'), function (b) {
+        b.onclick = function () {
+          if (window.FDTermine) window.FDTermine.eintragen({ code: b.getAttribute('data-gutschein'), art: 'gutschein' }, function () { load(); loadCodes(el('codeSearch').value); });
         };
       });
       Array.prototype.forEach.call(el('codes').querySelectorAll('[data-aktion]'), function (b) {
@@ -961,7 +971,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
 </script>
 <script src="admin-kurse.js?v=22"></script>
 <script src="admin-wiedervorlage.js?v=3"></script>
-<script src="admin-termine.js?v=5"></script>
+<script src="admin-termine.js?v=6"></script>
 <script src="qr.js?v=1"></script>
 <script src="admin-karte.js?v=10"></script>
 <script src="admin-kunden.js?v=12"></script>
@@ -969,7 +979,7 @@ var API_BASE = 'https://fitnessdonner-gutscheine.coaching-by-niklas99.workers.de
 <script src="admin-infobox.js?v=3"></script>
 <script src="admin-analyse.js?v=1"></script>
 <script src="admin-push.js?v=3"></script>
-<script src="admin-hilfe.js?v=1"></script>
+<script src="admin-hilfe.js?v=2"></script>
 <script src="admin-auto.js?v=1"></script>
 <script src="admin-zahlen.js?v=1"></script>
 </body>

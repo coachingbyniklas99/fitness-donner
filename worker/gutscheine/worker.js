@@ -1646,7 +1646,7 @@ async function adminCancel(body, env) {
   return json({
     ok: true,
     refunded,
-    hinweis: b.open_cents > 0
+    hinweis: b.open_cents > 0 && b.zahlstatus !== 'offen'
       ? `Es wurden ${fmtEur(b.open_cents)} bezahlt – die Rückerstattung machst du in Stripe.`
       : '',
   });
@@ -1685,7 +1685,7 @@ async function adminCodes(url, env) {
     const raw = await env.VOUCHERS.get(k.name);
     if (!raw) continue;
     const v = JSON.parse(raw);
-    const hay = `${v.code} ${v.buyer_name || ''} ${v.buyer_email || ''} ${v.recipient_name || ''}`.toUpperCase();
+    const hay = `${v.code} ${v.buyer_name || ''} ${v.buyer_email || ''} ${v.recipient_name || ''} ${v.eingeloest_name || ''}`.toUpperCase();
     if (q && !hay.includes(q)) continue;
 
     out.push(v.kind === 'karte'
@@ -1699,6 +1699,7 @@ async function adminCodes(url, env) {
           amount: fmtEur(v.amount_cents), left_cents: v.amount_cents - (v.redeemed_cents || 0),
           left: fmtEur(v.amount_cents - (v.redeemed_cents || 0)),
           expires: v.expires, status: v.status, created: v.created,
+          eingeloest_name: v.eingeloest_name || '', einloesungen: (v.redemptions || []).map((r) => r.date),   // GUTSCHEIN-TERMIN-HOOK
           recipient_name: v.recipient_name || '', title: v.title || '', message: v.message || '', delivery: v.delivery || 'buyer', gift_email: v.gift_email || '', send_date: v.send_date || '', send_time: v.send_time || '', sent: !!v.sent,
           link: voucherLink(v, env), link_auspacken: auspackLink(v, env), t: v.token || '' });   // ADMIN-LINKS
   }
@@ -3002,6 +3003,8 @@ async function sendBookingMail(b, env, credit, alle, extra) {
     row('Leistung', b.label) +
     '' +
     (b.voucher_code && b.voucher_cents ? row('Gutschein', `${b.voucher_code} · ${fmtEur(b.voucher_cents)} angerechnet`) : '') +
+    (extra && extra.gutschein && extra.gutschein.rest > 0 ? row('Restguthaben', fmtEur(extra.gutschein.rest)) : '') +
+    (extra && extra.gutschein && extra.gutschein.offen > 0 ? row('Noch zu zahlen', fmtEur(extra.gutschein.offen)) : '') +
     (b.promo_code ? row('Aktionscode', `${esc(b.promo_code)} · ${fmtEur(b.promo_cents)} Rabatt`) : '') +
     dazuZeilen(b.dazu) +
     (extra && extra.rechnungOffen ? row('Bezahlung', 'per Rechnung') : (b.open_cents > 0 ? row('Noch zu zahlen', fmtEur(b.open_cents)) : ''));
@@ -3334,7 +3337,7 @@ async function xmPdfAlt(v, env) { const cfg = config(env), d = v.design, c = d ?
         <tr>
           <td style="padding-top:18px;vertical-align:top">
             <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA0AB">Gutschein-Code</div>
-            <div style="font-size:24px;font-weight:800;letter-spacing:.12em;color:#ECE9E2;margin-top:4px">${esc(v.code)}</div>
+            <div style="font-size:24px;font-weight:800;letter-spacing:.12em;color:#ECE9E2;margin-top:4px;white-space:nowrap">${esc(v.code)}</div>
           </td>
           <td style="padding-top:18px;text-align:right;font-size:12px;color:#9AA0AB;line-height:1.7;vertical-align:top">
             Gültig bis ${fmtDate(v.expires)}<br>${esc(cfg.siteOrigin.replace('https://', ''))}
@@ -10025,12 +10028,12 @@ async function kundenProfil(url, env) {
     .sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start));
   const zaehl = kartenZaehlungAus(scan.bookings);   // TERMIN-HOOK
 
-  const karten = scan.vouchers.filter((v) => kundenMail(v.buyer_email) === email || kundenMail(v.gift_email) === email || kundenMail(v.person) === email)   // KUNDE2-HOOK
+  const karten = scan.vouchers.filter((v) => kundenMail(v.buyer_email) === email || kundenMail(v.gift_email) === email || kundenMail(v.person) === email || kundenMail(v.eingeloest_email) === email)   // KUNDE2-HOOK
     .map((v) => {
       const istKarte = v.kind === 'karte';
       return {
         kind: istKarte ? 'karte' : 'gutschein',
-        rolle: kundenMail(v.buyer_email) === email ? 'Käufer:in' : (kundenMail(v.person) === email && kundenMail(v.gift_email) !== email) ? 'Trainierte Person' : 'Beschenkte:r',
+        rolle: kundenMail(v.buyer_email) === email ? 'Käufer:in' : (kundenMail(v.person) === email && kundenMail(v.gift_email) !== email) ? 'Trainierte Person' : (kundenMail(v.eingeloest_email) === email && kundenMail(v.gift_email) !== email) ? 'Löst ein' : 'Beschenkte:r',
         code: v.code,
         label: istKarte ? v.label : (v.origin === 'probetraining' ? 'Probetraining-Gutschrift' : 'Wertgutschein'),
         rest: istKarte ? `${(v.sessions_total || 0) - (v.sessions_used || 0)} von ${v.sessions_total || 0} Einheiten`
@@ -10412,15 +10415,22 @@ async function terminInfo(env) {
   const offenMail = await terminMailOffenKarten(env);   // RECHNUNG-OFFEN
   const list = await kundenListAll(env, 'voucher:');
   const cards = [];
+  const gutscheine = [];   // GUTSCHEIN-TERMIN-HOOK
   for (const x of await kundenGetMany(env, list)) {
     const v = x.v;
-    if (!v || v.kind !== 'karte' || v.status !== 'active' || !v.expires || v.expires < today) continue;
+    if (!v || v.status !== 'active' || !v.expires || v.expires < today) continue;
+    if (v.kind !== 'karte') {
+      const rest = (v.amount_cents || 0) - (v.redeemed_cents || 0);
+      if (rest > 0) gutscheine.push({ code: v.code, rest, buyer_name: v.buyer_name || '', recipient_name: v.recipient_name || '', gift_email: v.gift_email || '', eingeloest_name: v.eingeloest_name || '', eingeloest_email: v.eingeloest_email || '', title: v.title || '', expires: v.expires, probe: v.origin === 'probetraining', created: v.created || '' });
+      continue;
+    }
     const left = (v.sessions_total || 0) - (v.sessions_used || 0);
     if (left <= 0) continue;
     cards.push({ code: v.code, label: v.label, name: v.buyer_name || '', email: v.buyer_email || '', left, total: v.sessions_total || 0, expires: v.expires, zahlstatus: v.zahlstatus || '', rechnung: v.rechnung || '', mail_offen: offenMail.get(v.code) || 0 });
   }
   cards.sort((a, b) => String(a.name).localeCompare(String(b.name), 'de'));
-  return json({ ok: true, orte: terminOrte(), cards, training_cents: cfg.trainingCents, kalender: calendarReady(env) });
+  gutscheine.sort((a, b) => String(b.created).localeCompare(String(a.created)));
+  return json({ ok: true, orte: terminOrte(), cards, gutscheine, training_cents: cfg.trainingCents, kalender: calendarReady(env) });
 }
 
 async function terminVerschieben(body, env) {
@@ -11724,6 +11734,9 @@ async function sendTermineListeMail(bookings, env, alle, extra) {
     <table style="width:100%;border-collapse:collapse;margin-bottom:24px">
       ${gleicherOrt ? row('Ort', `${bookings[0].place}, ${bookings[0].city}`) : ''}
       ${row('Leistung', bookings[0].label)}
+      ${extra && extra.gutschein ? row('Gutschein', `${extra.gutschein.code} · ${fmtEur(extra.gutschein.angerechnet)} angerechnet`)
+        + (extra.gutschein.rest > 0 ? row('Restguthaben', fmtEur(extra.gutschein.rest)) : '')
+        + (extra.gutschein.offen > 0 ? row('Noch zu zahlen', fmtEur(extra.gutschein.offen)) : '') : ''}
     </table>
     ${rechnungHinweisHtml(extra && extra.hinweis)}
     <p style="margin:0 0 18px;font-size:14px;color:#9AA0AB">
@@ -11769,8 +11782,20 @@ async function terminSammelMail(list, env, opts) {
   const rechnungOffen = !!(card && card.zahlstatus === 'offen');
   const hinweis = typeof o.hinweis === 'string' ? o.hinweis : (rechnungOffen ? RECHNUNG_HINWEIS_STANDARD : '');
   const extra = { hinweis, rechnungOffen };
+  const gsCode = (sorted.find((b) => b.voucher_code) || {}).voucher_code;   // GUTSCHEIN-TERMIN-HOOK
+  if (gsCode) {
+    const raw = await env.VOUCHERS.get(`voucher:${gsCode}`);
+    if (raw) {
+      const v = JSON.parse(raw), mit = sorted.filter((b) => b.voucher_code === gsCode);
+      extra.gutschein = {
+        code: gsCode, rest: Math.max(0, (v.amount_cents || 0) - (v.redeemed_cents || 0)),
+        angerechnet: mit.reduce((a, b) => a + (b.voucher_cents || 0), 0), offen: mit.reduce((a, b) => a + (b.open_cents || 0), 0),
+      };
+    }
+  }
   if (card) return sendCardBookingsMail(sorted, card, env, alle, extra);
-  if (sorted.length === 1) return sendBookingMail(sorted[0], env, null, alle, extra);
+  // GUTSCHEIN-TERMIN-HOOK: open_cents heißt in der Einzelmail „online bezahlt“; der offene Rest eines Gutscheins steht als eigene Zeile da
+  if (sorted.length === 1) return sendBookingMail(sorted[0].zahlstatus === 'offen' ? { ...sorted[0], open_cents: 0 } : sorted[0], env, null, alle, extra);
   return sendTermineListeMail(sorted, env, alle, extra);
 }
 
@@ -11778,10 +11803,11 @@ async function terminSammelMail(list, env, opts) {
 async function terminEintragenMehrere(body, env) {
   const cfg = await liveConfig(env);
   const mitKarte = body.art === 'karte';
+  const mitGutschein = body.art === 'gutschein';   // GUTSCHEIN-TERMIN-HOOK
   let name = clean(body.name, 80);
   let email = String(body.email || '').trim().toLowerCase();
   const phone = clean(body.phone, 40);
-  let karte = null;
+  let karte = null, gutschein = null, guthaben = 0;
 
   if (mitKarte) {
     const v = await loadVoucher(body.code, env);
@@ -11790,6 +11816,14 @@ async function terminEintragenMehrere(body, env) {
     karte = v.voucher;
     name = name || clean(karte.buyer_name, 80);
     email = email || String(karte.buyer_email || '').trim().toLowerCase();
+  }
+  if (mitGutschein) {
+    // Bewusst kein Rückfall auf die Käufer-Adresse: die Bestätigung gehört der Person, die trainiert
+    const v = await loadVoucher(body.code, env);
+    if (v.error) return json({ error: v.error }, 400);
+    if (v.kind !== 'gutschein') return json({ error: 'Das ist kein Wertgutschein. Wähle dafür „Mit Karte“.' }, 400);
+    gutschein = v.voucher;
+    guthaben = v.remaining;
   }
   if (!name) return json({ error: 'Bitte einen Namen angeben.' }, 400);
   if (!isEmail(email)) return json({ error: 'Bitte eine gültige E-Mail-Adresse angeben.' }, 400);
@@ -11837,10 +11871,19 @@ async function terminEintragenMehrere(body, env) {
     if (konflikte.length) return json({ error: konflikte.join(' '), konflikt: true }, 409);
   }
 
+  if (gutschein && guthaben <= cfg.trainingCents * (rows.length - 1)) {
+    const n = Math.ceil(guthaben / cfg.trainingCents);
+    return json({ error: `Das Guthaben von ${fmtEur(guthaben)} reicht nur für ${n === 1 ? 'einen Termin' : `${n} Termine`}.` }, 400);
+  }
+
   // 2) Anlegen
   const mailJetzt = body.mail !== false;
   const bookings = [];
   for (const r of rows) {
+    // GUTSCHEIN-TERMIN-HOOK: Guthaben der Reihe nach verrechnen; „Rest erledigt“ = nichts mehr offen
+    const angerechnet = gutschein ? Math.min(guthaben, cfg.trainingCents) : 0;
+    guthaben -= angerechnet;
+    const offen = gutschein && body.rest_erledigt !== true ? cfg.trainingCents - angerechnet : 0;
     const booking = {
       id: randomToken(16),
       date: r.z.date, orig_date: r.z.date, slot_id: r.slotId, start: r.z.start, end: r.z.end, minutes: r.z.minutes,
@@ -11848,16 +11891,17 @@ async function terminEintragenMehrere(body, env) {
       type: 'training', label: BOOKING_TYPES.training.label,
       name, email, phone, note: clean(body.note, 300),
       price_cents: cfg.trainingCents,
-      voucher_code: '', card_code: karte ? karte.code : '', voucher_cents: karte ? cfg.trainingCents : 0,
-      open_cents: 0,
+      voucher_code: gutschein ? gutschein.code : '', card_code: karte ? karte.code : '', voucher_cents: karte ? cfg.trainingCents : angerechnet,
+      open_cents: offen,
+      ...(offen > 0 ? { zahlstatus: 'offen' } : {}),
       created: new Date().toISOString(), vorzeitig_at: '', frist_h: karte ? fristStunden(karte) : MOVE_HOURS,   // FRIST-HOOK
-      status: 'confirmed', manuell: mitKarte ? 'karte' : 'bar',
+      status: 'confirmed', manuell: mitKarte ? 'karte' : mitGutschein ? 'gutschein' : 'bar',
       reminded: false,
       ...(mailJetzt ? {} : { mail_offen: true }),
     };
     await env.VOUCHERS.put(r.key, JSON.stringify(booking));
     await indexBooking(booking, env);
-    if (karte) await applyVoucherRedemption(booking, env);
+    if (karte || gutschein) await applyVoucherRedemption(booking, env);
     try { await calendarInsert(booking, env); } catch (err) { console.error('Kalender (Eintragen, mehrere)', err); }
     bookings.push(booking);
   }
@@ -11885,10 +11929,21 @@ async function terminEintragenMehrere(body, env) {
     const cr = await env.VOUCHERS.get(`voucher:${karte.code}`);
     if (cr) { const v = JSON.parse(cr); rest = { left: (v.sessions_total || 0) - (v.sessions_used || 0), total: v.sessions_total || 0 }; }
   }
+  let gs = null;   // GUTSCHEIN-TERMIN-HOOK: Gutschein der Person zuordnen
+  if (gutschein) {
+    const cr = await env.VOUCHERS.get(`voucher:${gutschein.code}`);
+    if (cr) {
+      const v = JSON.parse(cr);
+      v.eingeloest_name = name;
+      v.eingeloest_email = email;
+      await env.VOUCHERS.put(`voucher:${v.code}`, JSON.stringify(v));
+      gs = { code: v.code, rest_cents: Math.max(0, v.amount_cents - (v.redeemed_cents || 0)), offen_cents: bookings.reduce((a, b) => a + b.open_cents, 0) };
+    }
+  }
   return json({
     ok: true, count: bookings.length, ids: bookings.map((b) => b.id),
     termine: bookings.map((b) => ({ date: b.date, start: b.start, end: b.end })),
-    mail, mail_anzahl: mailAnzahl, karte: rest,
+    mail, mail_anzahl: mailAnzahl, karte: rest, gutschein: gs,
     kalender: calendarReady(env) ? bookings.every((b) => !!b.gcal_id) : null,
   });
 }
