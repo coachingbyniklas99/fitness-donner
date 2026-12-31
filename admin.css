@@ -85,6 +85,7 @@
   font-size:12px;padding:9px 13px;cursor:pointer}
 .ad-mini:hover{border-color:var(--bone)}
 .ad-mini:disabled{opacity:.5;cursor:default}
+.ad-mini.ad-mini-gold{border-color:var(--blitz);color:var(--blitz);font-weight:700}
 
 /* Auswahlflächen */
 .ad-chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -232,6 +233,9 @@ body.tm-offen{overflow:hidden}
 .ad-more{margin:0 0 16px;border:1px solid var(--line);border-radius:12px;padding:0 14px}
 .ad-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--muted)}
 .ad-more[open] summary{margin-bottom:8px}
+/* style.css gestaltet summary als große FAQ-Zeile – in der Verwaltung schlicht halten */
+.ad-more summary{justify-content:space-between;gap:12px;padding:0;font-family:var(--body);font-size:14px;text-transform:none;letter-spacing:0}
+.ad-more summary::after{font-size:20px}
 .ad-push{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);max-width:none;margin:0}
 
 /* Großer Bildschirm: Navigation links */

@@ -31,6 +31,7 @@
     karten: ['Karten & Gutscheine', 'Alle ausgestellten Codes an einem Ort.', [
       'Suche nach Name, E-Mail oder Code.',
       'Du kannst Einheiten korrigieren oder einen Wertgutschein ausstellen.',
+      'Gutschein einlösen: beim Gutschein auf „Einlösen & Termin“ tippen, Name und E-Mail der Person eintragen, Tag und Uhrzeit wählen.',
       'Eine neue Karte stellst du am einfachsten über den Kunden aus (Reiter „Kunden“).']],
     rechnungen: ['Rechnungen', 'Offene und bezahlte Rechnungen.', [
       'Hat jemand bar oder per Überweisung bezahlt, markierst du die Rechnung als bezahlt.']],
